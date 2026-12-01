@@ -77,7 +77,9 @@
       .map(([t, n], i) => `<button class="pill" data-tag="${t}" aria-pressed="${i === 0}">${esc(t)} · ${n}</button>`).join('');
     const grid = $('#grid');
     for (const c of C) {
-      const a = document.createElement('article'); a.className = 'card'; a.dataset.tag = c.tag;
+      const a = document.createElement('article'); a.className = 'card in'; a.dataset.tag = c.tag;
+      const n = grid.children.length;   // cards arrive as one wave: quick steps for the first row, the rest together
+      a.style.cssText = `--y:14px;--d:640ms;--dl:${200 + Math.min(n, 3) * 70}ms`;
       const href = `c/${c.slug}.html`;
       a.innerHTML = `<div class="pv" style="background-image:url(${BG[c.card]})"><span class="live"><i></i>Live</span><a class="open" href="${href}">Open ↗</a></div>
         <a class="meta" href="${href}"><span><b>${esc(c.name)}</b><span class="d">${esc(c.blurb)}</span></span><span class="pill tag">${esc(c.tag)}</span></a>`;
@@ -98,7 +100,11 @@
     fl.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       fl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-      grid.querySelectorAll('.card').forEach(c => c.hidden = !(b.dataset.tag === 'All' || c.dataset.tag === b.dataset.tag));
+      grid.querySelectorAll('.card').forEach(c => {
+        const show = b.dataset.tag === 'All' || c.dataset.tag === b.dataset.tag;
+        c.hidden = !show; c.classList.remove('in', 'fin');
+        if (show) { void c.offsetWidth; c.classList.add('fin'); }
+      });
     });
   }
 
@@ -109,14 +115,14 @@
     document.title = `${c.name} · Micro-interactions · Ibraheem Olasupo`;
     const m = $('#main');
     m.innerHTML = `
-      <div class="play">
+      <div class="play in" style="--y:12px">
         <div class="stage" style="background-image:url(${BG.wave})"></div>
         <div class="ctrls">
           <div class="states"><button class="btn-play" id="play">↻ Play demo</button>${c.states.map(([v, l]) => `<button class="pill" data-s="${v}" aria-pressed="false">${esc(l)}</button>`).join('')}</div>
           <button class="rm" role="switch" aria-checked="${rmOn()}" id="rm">Reduce motion <span class="sw"></span></button>
         </div>
       </div>
-      <aside class="det">
+      <aside class="det in" style="--dl:90ms">
         <div>
           <div class="tags"><span class="pill tag">${esc(c.tag)}</span></div>
           <h1>${esc(c.name)}</h1>

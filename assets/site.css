@@ -94,4 +94,13 @@ h1{font-size:clamp(40px,6.4vw,64px);line-height:1.0625}
 
 @media (max-width:1100px){.body{flex-direction:column}.play,.det{flex:none;width:100%}}
 @media (max-width:720px){.top{padding:0 20px;height:64px}.crumbs img{width:32px;height:32px}.crumbs .hide-s{display:none}.hero{padding-top:48px;gap:32px}h1 br{display:none}.btn-o{display:none}}
-@media (prefers-reduced-motion:reduce){*{transition-duration:0s!important}.card.taken .live i{animation:none}}
+/* entrances: one gentle rise per block, staggered by importance (lead first), never on chrome that persists */
+@keyframes rise{from{opacity:0;transform:translateY(var(--y,8px))}}
+@keyframes fadein{from{opacity:0}}
+.in{animation:rise var(--d,560ms) cubic-bezier(.23,1,.32,1) var(--dl,0ms) both}
+.fin{animation:fadein 220ms cubic-bezier(.23,1,.32,1) both}
+/* press feedback */
+.pill,.theme button,.btn-o,.open,.pn a{transition-property:color,box-shadow,background-color,opacity,transform;transition-duration:.14s;transition-timing-function:cubic-bezier(.23,1,.32,1)}
+button.pill:active,.theme button:active,.btn-o:active,.open:active,.rm:active .sw{transform:scale(.97)}
+.card:hover .open:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){*{transition-duration:0s!important}.card.taken .live i{animation:none}.in{animation-name:fadein;animation-duration:300ms}}
