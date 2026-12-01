@@ -29,7 +29,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 
 /* hero */
 .hero{padding:88px 0 40px;display:flex;flex-direction:column;gap:48px}
-.hero-t{display:flex;flex-direction:column;gap:20px}
+.hero-t{display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
 .badge{align-self:flex-start;padding:4px 10px;border-radius:999px;background:var(--subtle);font-size:12px;line-height:16px;font-weight:500;color:var(--t2)}
 h1,.serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;margin:0}
 h1{font-size:clamp(40px,6.4vw,64px);line-height:1.0625}

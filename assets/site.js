@@ -71,8 +71,6 @@
 
   /* ── home: a grid of live components that play on their own until you take over ── */
   if (page === 'home') {
-    const batches = new Set(C.map(c => c.batch));
-    $('#badge').textContent = `Batch ${[...batches].pop()} · ${C.length} component${C.length > 1 ? 's' : ''}`;
     const tags = [...new Set(C.map(c => c.tag))];
     const fl = $('#filters');
     fl.innerHTML = [['All', C.length], ...tags.map(t => [t, C.filter(c => c.tag === t).length])]
