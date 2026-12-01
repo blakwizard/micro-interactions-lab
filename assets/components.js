@@ -1,0 +1,68 @@
+/* The library. Add a component here (plus its scene in /lab and a stub page in /c) and the
+   home grid, filters, counts and prev/next update themselves. */
+window.MIL = {
+  links: {
+    portfolio: 'https://dribbble.com/ibraheemolasupo',
+    behance: 'https://www.behance.net/olasupoibraheem',
+    linkedin: 'https://www.linkedin.com/in/ibraheemolasupo',
+    x: 'https://x.com/Chumskiii'
+  },
+  components: [
+    {
+      slug: 'chat', scene: 'chat', batch: '01', tag: 'AI', card: 'wave',
+      name: 'AI chat input',
+      blurb: 'Send, stream, stop, and switch models mid-thought.',
+      about: 'The composer of an AI assistant. Send becomes Stop while the answer streams, you can pick up where you stopped, and the model picker opens right from the composer.',
+      tryIt: ['Type a message and press ↵', 'Stop it mid-answer, then hit Continue', 'Open the “Thought” row to see the steps', 'Switch models from the chip under the input'],
+      why: [
+        'The thread is anchored to the composer, so new messages push history up without a jump.',
+        'Send turns into Stop in place: the control you need is already under your cursor.',
+        'The answer streams in word by word with a soft fade, never a wall of text.',
+        'The model picker grows from its chip, and only the label that changes morphs.'
+      ],
+      states: [['empty', 'Empty'], ['thinking', 'Thinking'], ['streaming', 'Streaming'], ['stopped', 'Stopped'], ['steps', 'Steps'], ['picker', 'Model picker']]
+    },
+    {
+      slug: 'agent', scene: 'agent', batch: '01', tag: 'AI', card: 'wave',
+      name: 'Agent run card',
+      blurb: 'Steps run live, one fails, retry, then it folds into a summary.',
+      about: 'A card that shows an AI agent working through a task: live step timers, a failure you can retry without leaving the card, and a one-line summary when it’s done.',
+      tryIt: ['Click the card to start a run', 'Retry when the last step fails', 'Click the summary to open it again', 'Press R to reset'],
+      why: [
+        'Each step’s timer ticks live, so the wait always feels accounted for.',
+        'The status pill reveals its new label from the left; the dot rides the edge.',
+        'A failure stays in its row with the reason and a Retry. No modal.',
+        'When it’s done the card folds into a summary. It’s an accordion, so height is allowed to move.'
+      ],
+      states: [['a-starting', 'Starting'], ['a-running', 'Running'], ['a-attention', 'Needs attention'], ['a-done', 'Done'], ['a-collapsed', 'Collapsed']]
+    },
+    {
+      slug: 'kpi', scene: 'kpi', batch: '01', tag: 'Data', card: 'swirl',
+      name: 'Usage KPI card',
+      blurb: 'Totals roll, bars rise in a wave, and the cap alert confirms inline.',
+      about: 'An AI credits card that answers three questions at a glance: how much you’ve used, how fast, and what to do about it.',
+      tryIt: ['Switch 7D, 30D and 90D', 'Scrub across the bars', 'Click the cap meter to add usage', 'Hit “Set a limit”, then Undo'],
+      why: [
+        'Only the digits that change roll, so your eye lands on the difference.',
+        'Bars leave together and rise as one wave: one change, not thirty.',
+        'The meter turns amber as it crosses 80%, when the meaning changes.',
+        'The alert confirms in place. No toast to chase.'
+      ],
+      states: [['k-30', '30 days'], ['k-7', '7 days'], ['k-hover', 'Hover'], ['k-over', 'Over 80%'], ['k-limit', 'Limit set']]
+    },
+    {
+      slug: 'cmdk', scene: 'cmdk', batch: '01', tag: 'Navigation', card: 'swirl',
+      name: '⌘K palette',
+      blurb: 'Instant where it should be. Drill in, run inline, or ask Atlas.',
+      about: 'A command palette for an AI workspace. Everything you do dozens of times a day is instant; motion only shows up where it explains where you are.',
+      tryIt: ['Click inside, then type “chu”', 'Arrow down to the export and press ↵', 'Open “Change model ›”, then ⌫ to go back', 'Ask something no command matches'],
+      why: [
+        'Open, close, typing and ↑↓ are instant. A 100-times-a-day shortcut shouldn’t make you wait.',
+        'Drilling in slides forward and going back slides the other way, so you always know which level you’re on.',
+        'Actions finish inside their row: spinner, live count, then ✓. No toast.',
+        'When nothing matches, Atlas takes the question instead of a dead end.'
+      ],
+      states: [['x-open', 'Open'], ['x-typing', 'Typing'], ['x-drill', 'Drill in'], ['x-ask', 'Ask Atlas'], ['x-running', 'Running'], ['x-done', 'Done']]
+    }
+  ]
+};
