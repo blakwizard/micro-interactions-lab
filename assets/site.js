@@ -118,7 +118,7 @@
       </div>
       <aside class="det">
         <div>
-          <div class="tags"><span class="pill tag">${esc(c.tag)}</span><span class="pill tag">Batch ${c.batch}</span></div>
+          <div class="tags"><span class="pill tag">${esc(c.tag)}</span></div>
           <h1>${esc(c.name)}</h1>
           <p>${esc(c.about)}</p>
         </div>
