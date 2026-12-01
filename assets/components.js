@@ -37,7 +37,7 @@ window.MIL = {
       states: [['a-starting', 'Starting'], ['a-running', 'Running'], ['a-attention', 'Needs attention'], ['a-done', 'Done'], ['a-collapsed', 'Collapsed']]
     },
     {
-      slug: 'kpi', scene: 'kpi', batch: '01', tag: 'Data', card: 'swirl',
+      slug: 'kpi', scene: 'kpi', batch: '01', tag: 'Data', card: 'wave',
       name: 'Usage KPI card',
       blurb: 'Totals roll, bars rise in a wave, and the cap alert confirms inline.',
       about: 'An AI credits card that answers three questions at a glance: how much you’ve used, how fast, and what to do about it.',
@@ -51,7 +51,7 @@ window.MIL = {
       states: [['k-30', '30 days'], ['k-7', '7 days'], ['k-hover', 'Hover'], ['k-over', 'Over 80%'], ['k-limit', 'Limit set']]
     },
     {
-      slug: 'cmdk', scene: 'cmdk', batch: '01', tag: 'Navigation', card: 'swirl',
+      slug: 'cmdk', scene: 'cmdk', batch: '01', tag: 'Navigation', card: 'wave',
       name: '⌘K palette',
       blurb: 'Instant where it should be. Drill in, run inline, or ask Atlas.',
       about: 'A command palette for an AI workspace. Everything you do dozens of times a day is instant; motion only shows up where it explains where you are.',

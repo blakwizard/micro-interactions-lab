@@ -4,7 +4,7 @@
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const base = document.body.dataset.base || '';           // '' on home, '../' on component pages
-  const BG = { wave: base + 'img/bg-wave.jpg', swirl: base + 'img/bg-swirl.jpg' };
+  const BG = { wave: base + 'img/bg-wave.jpg' };
 
   /* ── theme: remembered per visitor, defaults to the system setting ── */
   let mode = 'light';
