@@ -80,21 +80,16 @@
     for (const c of C) {
       const a = document.createElement('article'); a.className = 'card'; a.dataset.tag = c.tag;
       const href = `c/${c.slug}.html`;
-      a.innerHTML = `<div class="pv" style="background-image:url(${BG[c.card]})"><span class="live"><i></i>Live</span><a class="open" href="${href}">Open ↗</a></div>
+      a.innerHTML = `<div class="pv" style="background-image:url(${BG[c.card]})"><a class="pv-hit" href="${href}" aria-label="Open ${esc(c.name)}"></a><span class="live"><i></i>Live</span><span class="open" aria-hidden="true">Open ↗</span></div>
         <a class="meta" href="${href}"><span><b>${esc(c.name)}</b><span class="d">${esc(c.blurb)}</span></span><span class="pill tag">${esc(c.tag)}</span></a>`;
       const f = embed(c); a.querySelector('.pv').prepend(f);
       grid.append(a);
-      // autoplay while on screen; hovering hands it to you; leaving gives it back after a beat
-      const st = frames.get(f); let vis = false, hov = false, t;
-      const play = () => { if (vis && !hov) send(f, { type: 'play' }); };
+      // the home page is a showcase: components play on their own while on screen, and opening one hands you the controls
+      f.tabIndex = -1;
+      const st = frames.get(f);
       new IntersectionObserver(([en]) => {
-        vis = en.isIntersecting;
-        if (vis) play(); else if (st.ready) send(f, { type: 'live' });
+        if (en.isIntersecting) send(f, { type: 'play' }); else if (st.ready) send(f, { type: 'live' });
       }, { threshold: .35 }).observe(a.querySelector('.pv'));
-      const pv = a.querySelector('.pv');
-      pv.addEventListener('pointerenter', e => { if (e.pointerType === 'touch') return; hov = true; clearTimeout(t); a.classList.add('taken'); send(f, { type: 'live' }); });
-      pv.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; hov = false; a.classList.remove('taken'); clearTimeout(t); t = setTimeout(play, 1400); });
-      pv.addEventListener('touchstart', () => { if (!hov) { hov = true; a.classList.add('taken'); send(f, { type: 'live' }); } }, { passive: true });
     }
     fl.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;

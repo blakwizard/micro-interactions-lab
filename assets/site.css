@@ -45,13 +45,13 @@ h1{font-size:clamp(40px,6.4vw,64px);line-height:1.0625}
 .card[hidden]{display:none}
 .card{display:flex;flex-direction:column;gap:16px}
 .pv{position:relative;aspect-ratio:552/420;border-radius:20px;overflow:hidden;background:var(--canvas) center/cover no-repeat;isolation:isolate}
+.pv iframe{pointer-events:none}
+.pv-hit{position:absolute;inset:0;z-index:1;border-radius:inherit}
 .pv iframe,.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
 .live{position:absolute;left:16px;top:16px;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:999px;background:var(--surface);font-size:12px;line-height:16px;color:var(--t2);pointer-events:none}
 .live i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
-.card.taken .live i{animation:blink 1.2s ease-in-out infinite alternate}
-@keyframes blink{to{opacity:.35}}
-.open{position:absolute;right:16px;top:16px;z-index:1;padding:4px 10px;border-radius:999px;background:var(--surface);font-size:12px;line-height:16px;font-weight:500;opacity:0;transform:translateY(-2px);transition:opacity .16s cubic-bezier(.23,1,.32,1),transform .16s cubic-bezier(.23,1,.32,1)}
-.card:hover .open,.open:focus-visible{opacity:1;transform:none}
+.open{position:absolute;right:16px;top:16px;z-index:2;pointer-events:none;padding:4px 10px;border-radius:999px;background:var(--surface);font-size:12px;line-height:16px;font-weight:500;opacity:0;transform:translateY(-2px);transition:opacity .16s cubic-bezier(.23,1,.32,1),transform .16s cubic-bezier(.23,1,.32,1)}
+.card:hover .open,.card:has(.pv-hit:focus-visible) .open{opacity:1;transform:none}
 @media (hover:none){.open{opacity:1;transform:none}}
 .meta{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:0 4px}
 .meta b{display:block;font-size:16px;line-height:24px;font-weight:500}
@@ -104,6 +104,6 @@ h1{font-size:clamp(40px,6.4vw,64px);line-height:1.0625}
 .fin{animation:fadein 220ms cubic-bezier(.23,1,.32,1) both}
 /* press feedback */
 .pill,.theme button,.btn-o,.open,.pn a{transition-property:color,box-shadow,background-color,opacity,transform;transition-duration:.14s;transition-timing-function:cubic-bezier(.23,1,.32,1)}
-button.pill:active,.theme button:active,.btn-o:active,.open:active,.rm:active .sw{transform:scale(.97)}
-.card:hover .open:active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){*{transition-duration:0s!important}.card.taken .live i{animation:none}.in{animation-duration:300ms}}
+button.pill:active,.theme button:active,.btn-o:active,.rm:active .sw{transform:scale(.97)}
+
+@media (prefers-reduced-motion:reduce){*{transition-duration:0s!important}.in{animation-duration:300ms}}
