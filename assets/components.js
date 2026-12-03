@@ -63,6 +63,21 @@ window.MIL = {
         'When nothing matches, Atlas takes the question instead of a dead end.'
       ],
       states: [['x-open', 'Open'], ['x-typing', 'Typing'], ['x-drill', 'Drill in'], ['x-ask', 'Ask Atlas'], ['x-running', 'Running'], ['x-done', 'Done']]
+    },
+    {
+      slug: 'toast', scene: 'toast', tag: 'Feedback', card: 'wave',
+      name: 'Toast stack',
+      blurb: 'Toasts pile up, fan out on hover, swipe away, and finish their work in place.',
+      about: 'Notifications for a SaaS workspace. A new toast pushes the pile back, hovering fans it out and pauses every timer, and a toast that’s still working turns into its own result.',
+      tryIt: ['Fire a few toasts from the buttons', 'Hover the pile to fan it out; the timers stop', 'Drag a toast sideways to throw it away', 'Sync HubSpot, then hit Reconnect'],
+      why: [
+        'Depth is pure transform: each toast behind scales down 5% and lifts 10px, so the pile reads at a glance.',
+        'Hovering pauses every timer. You can’t read a toast that’s leaving.',
+        'The swipe follows your pointer 1:1, a quick flick is enough, and it leaves the way you threw it.',
+        'A working toast finishes in place: its progress bar becomes the countdown, which only starts once the work is done.',
+        'Fired from the keyboard, a toast just appears. No motion on keyboard actions.'
+      ],
+      states: [['t-enter', 'Enter'], ['t-stacked', 'Stacked'], ['t-expanded', 'Expanded'], ['t-working', 'Working'], ['t-swipe', 'Swipe'], ['t-error', 'Error']]
     }
   ]
 };

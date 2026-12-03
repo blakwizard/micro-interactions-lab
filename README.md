@@ -2,7 +2,7 @@
 
 A growing library of live micro-interactions for AI and SaaS products, by [Ibraheem Olasupo](https://dribbble.com/ibraheemolasupo). Each one is designed in Figma first, then built to play with. Nothing here is a video.
 
-**Batch 01:** AI chat input · Agent run card · Usage KPI card · ⌘K palette
+**Components:** AI chat input · Agent run card · Usage KPI card · ⌘K palette · Toast stack
 
 ## How it's put together
 

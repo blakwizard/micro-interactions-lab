@@ -408,6 +408,48 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .cx-h{display:flex;align-items:center;gap:6px}
 @media (prefers-reduced-motion:reduce){.cx-chip.enter,.cx-in-a,.cx-out-a{animation-name:fade}}
 
+/* ── Toast stack (Figma: Toast stack · draft v1; toast 360, radius 14) ──
+   Motion budget: toasts are occasional, so they get standard motion; fired from the keyboard they appear instantly.
+   Transitions, not keyframes: a toast can be fired twice a second, so every move retargets instead of restarting.
+   Depth, fan-out, swipe and exit are all transform + opacity; timers and progress are scaleX. */
+.frame[data-scene=toast] #chat,.frame:not([data-scene=toast]) #toast{display:none}
+.ts{--eo:cubic-bezier(.23,1,.32,1);position:relative;width:600px;height:480px}
+.ts-acts{position:absolute;left:0;right:0;top:96px;display:flex;justify-content:center;gap:8px}
+.ts-b{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px 0 10px;border-radius:8px;background:var(--surface);border:1px solid var(--hair);font-size:13px;font-weight:500;white-space:nowrap;transition:transform calc(160ms*var(--t)) var(--eo)}
+.ts-b .i{color:var(--icon)}
+.ts-b:active,.ts-b.press,.tq-a:active,.tq-a.press{transform:scale(.97)}
+.toaster{position:absolute;left:120px;bottom:32px;width:360px;height:68px}
+.tq{position:absolute;left:0;right:0;bottom:0;background:var(--elevated);border:1px solid var(--hair);border-radius:14px;box-shadow:var(--shadow);transform-origin:50% 0;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  transition:transform calc(400ms*var(--t)) var(--eo),opacity calc(400ms*var(--t)) var(--eo)}
+.toaster.fast .tq,.tq.back{transition-duration:calc(250ms*var(--t))}   /* collapsing and springing back: faster than the fan-out */
+.tq.out{transition-duration:calc(200ms*var(--t));pointer-events:none}   /* exits are faster than entries */
+.tq.drag{transition:none}                                                  /* the pointer owns it: 1:1, no lag */
+.tq-c{display:flex;align-items:center;gap:12px;padding:13px;transition:opacity calc(150ms*var(--t)) ease}
+.tq.hide .tq-c,.tq.hide .tq-bar{opacity:0}
+.tq-bar{transition:opacity calc(150ms*var(--t)) ease}
+.tq-i{display:grid;flex:none;width:20px;height:20px}
+.tq-i>*{grid-area:1/1}
+.tq-i .ok{color:var(--ok)}.tq-i .err{color:var(--err)}.tq-i .neu{color:var(--icon)}
+.tq-x{flex:1;display:flex;flex-direction:column;gap:2px}
+.tq-t,.tq-d{display:grid}
+.tq-t>*,.tq-d>*{grid-area:1/1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tq-t{font-weight:500}
+.tq-d{font-size:13px;line-height:18px;color:var(--t2);font-variant-numeric:tabular-nums}
+.tq-a{flex:none;height:26px;padding:0 10px;border-radius:8px;background:var(--subtle);font-size:12px;line-height:16px;font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
+.tq-a[hidden]{display:none}
+.tq-bar{position:absolute;left:14px;right:14px;bottom:0;height:2px;border-radius:1px;background:var(--accent);transform-origin:0 50%}
+.tq-bar.prog{transition:transform calc(300ms*var(--t)) var(--eo),opacity calc(150ms*var(--t)) ease}
+.tq-bar[hidden]{display:none}
+.tq-close{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--elevated);border:1px solid var(--hair);color:var(--icon);opacity:0;pointer-events:none;transition:opacity calc(150ms*var(--t)) ease}
+.tq.hov .tq-close,.tq[data-type=err] .tq-close,.tq:focus-within .tq-close{opacity:1;pointer-events:auto}
+@media (hover:hover) and (pointer:fine){.toaster.x .tq:hover .tq-close{opacity:1;pointer-events:auto}.tq-close:hover{color:var(--t1)}}
+/* in-toast morphs: the old icon or line leaves as the new one arrives, in the same cell (one thing changing, no reflow) */
+.tq-m{transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
+.tq-m.in{opacity:0;transform:translateY(4px)}
+.tq-m.out{opacity:0;transform:translateY(-4px);transition-duration:calc(140ms*var(--t))}
+.tq-i .tq-m.in,.tq-i .tq-m.out{transform:scale(.8)}
+@media (prefers-reduced-motion:reduce){.tq{transition-property:opacity}.ts .spin{animation:none}.tq-m.in,.tq-m.out,.tq-i .tq-m.in,.tq-i .tq-m.out{transform:none}}
+
 /* ── embed mode (library site) ── */
 body.embed{background:transparent}
 body.embed .frame{background:transparent!important;border-radius:0}
@@ -425,6 +467,9 @@ html.rm .afoot.rise,html.rm .sum.rise{animation-name:fade}
 html.rm .roll .rst,html.rm .kb,html.rm .avg,html.rm .mfill,html.rm .tt.live{transition-duration:0s!important}
 html.rm .seg .on{transition-duration:0s}
 html.rm .cx-chip.enter,html.rm .cx-in-a,html.rm .cx-out-a{animation-name:fade}
+html.rm .tq{transition-property:opacity}
+html.rm .ts .spin{animation:none}
+html.rm .tq-m.in,html.rm .tq-m.out{transform:none!important}
 </style>
 </head>
 <body>
@@ -436,18 +481,19 @@ html.rm .cx-chip.enter,html.rm .cx-in-a,html.rm .cx-out-a{animation-name:fade}
     <button data-set="scene" data-v="agent">Agent run</button>
     <button data-set="scene" data-v="cmdk">⌘K palette</button>
     <button data-set="scene" data-v="kpi">Usage KPI</button>
+    <button data-set="scene" data-v="toast">Toast stack</button>
   </div>
   <button class="play" id="play"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Play demo <kbd>D</kbd></button>
   <div class="grp"><span class="lbl">State</span>
     <select id="snap" aria-label="Jump to a still state">
-      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup>
+      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup>
     </select></div>
   <div class="grp"><button data-set="mode" data-v="light">Light</button><button data-set="mode" data-v="dark">Dark</button></div>
   <div class="grp"><span class="lbl">Frame</span><button data-set="ratio" data-v="fill">Fill</button><button data-set="ratio" data-v="1:1">1:1</button><button data-set="ratio" data-v="4:5">4:5</button><button data-set="ratio" data-v="4:3">4:3</button><button data-set="ratio" data-v="16:9">16:9</button></div>
   <div class="grp"><span class="lbl">Size</span><button data-set="size" data-v="1">1×</button><button data-set="size" data-v="1.25">1.25×</button><button data-set="size" data-v="1.5">1.5×</button></div>
   <div class="grp"><span class="lbl">Speed</span><button data-set="slow" data-v="1">1×</button><button data-set="slow" data-v="2">0.5×</button></div>
   <div class="grp"><button data-tog="cursor">Cursor</button><button data-tog="keys">Keys</button><button data-tog="loop">Loop</button></div>
-  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · <kbd>R</kbd> reset</span>
+  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · <kbd>R</kbd> reset</span>
 </header>
 
 <main class="frame" id="frame">
@@ -541,6 +587,15 @@ html.rm .cx-chip.enter,html.rm .cx-in-a,html.rm .cx-out-a{animation-name:fade}
         <div class="cx-res" id="cxres" role="listbox"></div>
         <div class="cx-ft"><div class="cx-hs" id="cxhs"></div><div class="cx-h">Ask Atlas <span class="kc">Tab</span></div></div>
       </div>
+    </section>
+    <section class="ts" id="toast" aria-label="Toast stack">
+      <div class="ts-acts" id="tsacts">
+        <button class="ts-b" type="button" data-k="export"><span class="i" style="--s:16px;--m:url(assets/file-download.svg)"></span>Export report</button>
+        <button class="ts-b" type="button" data-k="invite"><span class="i" style="--s:16px;--m:url(assets/user-add-01.svg)"></span>Invite Ada</button>
+        <button class="ts-b" type="button" data-k="sync"><span class="i" style="--s:16px;--m:url(assets/database-sync.svg)"></span>Sync contacts</button>
+        <button class="ts-b" type="button" data-k="hubspot"><span class="i" style="--s:16px;--m:url(assets/reload.svg)"></span>Sync HubSpot</button>
+      </div>
+      <div class="toaster" id="toaster" role="region" aria-label="Notifications" aria-live="polite"></div>
     </section>
   </div>
   <div class="cur" id="cur"><svg viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.3 3 6.6 2.7-1.2-3-6.5h6.2z" fill="#0A0A0A" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
@@ -1302,6 +1357,210 @@ async function cmdkTake(id){
 }
 function cmdkReset(){cxClose();X.model='Atlas 2'}
 
+/* ── Toast stack ──
+   Choreography (choreograph skill): the new toast is the lead; the pile steps back on the same beat, so one
+   push reads as one move. Every position is computed here and written to the toast's own transform
+   (never a variable on the parent), so a drag, a fan-out and a reflow all retarget from where the toast is. */
+const T={el:$('#toast'),box:$('#toaster'),list:[],x:false,hov:null,frozen:false,drag:null};
+const TW=360,GAP=10,PEEK=10,MAXV=3,LIFE=7000,RISE=16;
+const TOASTS={
+  export:{type:'ok',icon:'check-circle',title:'Report exported',desc:'Q3 churn analysis.pdf · 2.4 MB',action:'Open',timed:true},
+  invite:{type:'neu',icon:'user-add-01',title:'Invite sent to Ada Okafor',desc:'Editor access · Growth workspace',action:'Undo',timed:true},
+  sync:{type:'work',title:'Syncing contacts',desc:'0 of 1,284 rows',work:{total:1284,ms:2600,done:{type:'ok',icon:'check-circle',title:'Synced 1,284 contacts',desc:'HubSpot → Atlas · just now',action:'View'}}},
+  hubspot:{type:'err',icon:'alert-circle',title:'Couldn’t sync HubSpot',desc:'Access token expired',action:'Reconnect'}
+};
+const tLine=s=>{const e=el('span','tq-m');e.textContent=s;return e};
+const tIcon=c=>{const e=el('span','tq-m '+(c.type==='work'?'neu':c.type));e.innerHTML=c.type==='work'?`<span class="spin">${icon('loading-03',20)}</span>`:icon(c.icon,20);return e};
+function tBuild(t){
+  const c=t.c,e=el('div','tq');e.dataset.type=c.type;e._t=t;
+  e.innerHTML=`<div class="tq-c"><span class="tq-i"></span><div class="tq-x"><span class="tq-t"></span><span class="tq-d"></span></div><button class="tq-a" type="button"></button></div><div class="tq-bar"></div><button class="tq-close" type="button" aria-label="Dismiss">${icon('cancel-01',12)}</button>`;
+  e.querySelector('.tq-i').append(tIcon(c));e.querySelector('.tq-t').append(tLine(c.title));e.querySelector('.tq-d').append(tLine(c.desc));
+  const a=e.querySelector('.tq-a');a.textContent=c.action||'';a.hidden=!c.action;
+  t.bar=e.querySelector('.tq-bar');t.bar.hidden=!(c.timed||c.work);
+  if(c.work){t.bar.classList.add('prog');t.bar.style.transform='scaleX(.04)'}
+  return e;
+}
+const tLive=()=>T.list.filter(t=>!t.out);
+function tLayout(){
+  const live=tLive();let acc=0;
+  live.forEach((t,i)=>{
+    const h=t.h||(t.h=t.el.offsetHeight||68),k=Math.min(i,MAXV-1);
+    let y=T.x?-acc-i*GAP:-k*PEEK,s=T.x?1:1-.05*Math.min(i,MAXV),o=i<MAXV?1:0;
+    acc+=h;
+    if(t.pre){y+=RISE;o=0}
+    if(t.dx)o*=1-Math.min(1,Math.abs(t.dx)/TW)*.6;
+    t.i=i;t.y=y;t.s=s;
+    t.el.style.transform=`translateX(${t.dx}px) translateY(${y}px) scale(${s})`;
+    t.el.style.opacity=o;t.el.style.zIndex=100-i;
+    t.el.classList.toggle('hide',!T.x&&i>0);
+    t.el.classList.toggle('hov',T.hov===t);
+    t.el.inert=i>=MAXV;
+  });
+  const vis=live.slice(0,MAXV);
+  T.box.style.height=(!vis.length?68:T.x?vis.reduce((a,t)=>a+t.h,0)+GAP*(vis.length-1):vis[0].h+PEEK*(vis.length-1))+'px';
+}
+/* timers: a 7s scaleX on the hairline. Paused while the pile is open, while a toast is held, for toasts
+   waiting behind the third, and while the tab is hidden; they resume from where they stopped. */
+function tTimers(){
+  tLive().forEach((t,i)=>{
+    if(!t.c.timed)return;
+    if(!t.anim){
+      const f=t.from??1;t.bar.hidden=false;t.bar.classList.remove('prog');t.bar.style.transform='';
+      t.anim=t.bar.animate([{transform:`scaleX(${f})`},{transform:'scaleX(0)'}],{duration:LIFE*f*S.slow,easing:'linear',fill:'forwards'});
+      t.anim.onfinish=()=>tDismiss(t);
+    }
+    const go=!T.frozen&&!T.x&&i<MAXV&&!t.drag&&!document.hidden;
+    if(go&&t.anim.playState==='paused')t.anim.play();
+    else if(!go&&t.anim.playState==='running')t.anim.pause();
+  });
+}
+function tAdd(k,{quiet=false,work=true}={}){
+  const t={c:Object.assign({},TOASTS[k]),dx:0};t.el=tBuild(t);
+  T.box.append(t.el);T.list.unshift(t);T.frozen=false;
+  if(quiet||instant){   // fired from the keyboard (or a still): no motion, the pile just is
+    root.classList.add('instant');tLayout();
+    if(!instant)requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));
+  }else{   // pin the from-state with no transition, commit it, then release to the slot
+    t.pre=true;t.el.classList.add('drag');tLayout();t.el.offsetWidth;
+    t.el.classList.remove('drag');t.pre=false;tLayout();
+  }
+  tTimers();
+  if(t.c.work&&work)tWork(t,run).catch(noop);
+  return t;
+}
+function tDismiss(t,how='fade',dir=1){
+  if(!t||t.out)return;t.out=true;t.anim?.cancel();
+  const e=t.el;e.classList.remove('drag','back','hov');e.classList.add('out');
+  const tx=how==='swipe'?t.dx+dir*TW*.6:t.dx,ty=t.y+(how==='swipe'?0:8);
+  e.style.transform=`translateX(${tx}px) translateY(${ty}px) scale(${t.s})`;e.style.opacity=0;
+  if(T.hov===t)T.hov=null;
+  if(!tLive().length&&T.x)setX(false);else tLayout();
+  tTimers();
+  setTimeout(()=>{e.remove();T.list=T.list.filter(x=>x!==t)},(instant?0:220)*S.slow);
+}
+function setX(on){
+  if(T.x===on)return;T.x=on;T.box.classList.toggle('x',on);
+  if(!on&&!instant){T.box.classList.add('fast');clearTimeout(T.fT);T.fT=setTimeout(()=>T.box.classList.remove('fast'),260*S.slow)}
+  tLayout();tTimers();
+}
+function swapIn(box,n){
+  const old=[...box.children].filter(x=>!x.classList.contains('out'));
+  if(instant){box.replaceChildren(n);return}
+  n.classList.add('in');box.append(n);n.offsetWidth;
+  requestAnimationFrame(()=>{old.forEach(o=>o.classList.add('out'));n.classList.remove('in')});
+  setTimeout(()=>old.forEach(o=>o.remove()),200*S.slow);
+}
+/* a toast changes in place: icon, title and line cross-fade in their own cells; the toast never moves */
+function tMorph(t,c){
+  Object.assign(t.c,c);t.el.dataset.type=t.c.type;
+  swapIn(t.el.querySelector('.tq-i'),tIcon(t.c));
+  swapIn(t.el.querySelector('.tq-t'),tLine(t.c.title));
+  swapIn(t.el.querySelector('.tq-d'),tLine(t.c.desc));
+  const a=t.el.querySelector('.tq-a');a.hidden=!t.c.action;
+  if(t.c.action&&a.textContent!==t.c.action){a.textContent=t.c.action;if(!instant)a.animate([{opacity:0},{opacity:1}],{duration:200*S.slow,easing:EO})}
+}
+const nfmt2=n=>n.toLocaleString('en-US');
+const tDesc=(t,s)=>{const d=t.el.querySelector('.tq-d .tq-m:not(.out)');if(d)d.textContent=s};
+/* working → done: the progress bar fills, then the same line becomes the countdown. The timer never runs during work. */
+async function tWork(t,id){
+  const W=t.c.work,t0=performance.now();
+  for(;;){
+    const p=Math.min(1,(performance.now()-t0)/(W.ms*S.slow));
+    tDesc(t,`${nfmt2(Math.round(W.total*p))} of ${nfmt2(W.total)} rows`);   // ticks many times a second: no motion on the digits
+    t.bar.style.transform=`scaleX(${Math.max(.04,p)})`;
+    if(p>=1)break;await sleep(120,id);if(t.out)return;
+  }
+  await sleep(320,id);if(t.out)return;
+  tMorph(t,Object.assign({timed:true},W.done));t.from=1;tTimers();
+}
+async function tReconnect(t,id){
+  t.c.timed=false;
+  tMorph(t,{type:'work',title:'Reconnecting HubSpot',desc:'Checking access…',action:null});
+  t.bar.hidden=false;t.bar.classList.add('prog');t.bar.style.transform='scaleX(.04)';t.bar.offsetWidth;t.bar.style.transform='scaleX(.35)';
+  await sleep(700,id);if(t.out)return;tDesc(t,'Token refreshed');t.bar.style.transform='scaleX(.8)';
+  await sleep(600,id);if(t.out)return;t.bar.style.transform='scaleX(1)';
+  await sleep(320,id);if(t.out)return;
+  tMorph(t,{type:'ok',icon:'check-circle',title:'HubSpot reconnected',desc:'Sync resumes in the background',action:null,timed:true});t.from=1;tTimers();
+}
+function tReset(){
+  T.list.forEach(t=>t.anim?.cancel());T.box.replaceChildren();T.list=[];T.hov=null;T.drag=null;T.frozen=false;
+  T.x=false;T.box.classList.remove('x','fast');tLayout();
+}
+/* pointer: hover (or focus) opens the pile; leaving closes it after 120ms, so crossing a gap never collapses it */
+T.box.addEventListener('pointerenter',e=>{if(playing||e.pointerType!=='mouse')return;clearTimeout(T.xT);setX(true)});
+T.box.addEventListener('pointerleave',e=>{if(playing||e.pointerType!=='mouse'||T.drag)return;clearTimeout(T.xT);T.xT=setTimeout(()=>setX(false),120)});
+T.box.addEventListener('focusin',()=>{if(!playing)setX(true)});
+T.box.addEventListener('focusout',e=>{if(!playing&&!T.box.contains(e.relatedTarget))setX(false)});
+/* swipe: tracks the pointer 1:1; a flick (>0.11px/ms) or 45% of the width dismisses, otherwise it springs back */
+T.box.addEventListener('pointerdown',e=>{
+  if(playing||T.drag||e.button!==0||e.target.closest('button'))return;
+  const t=e.target.closest('.tq')?._t;if(!t||t.out||(!T.x&&t.i!==0))return;
+  T.drag={t,x0:e.clientX,t0:performance.now(),moved:false,pid:e.pointerId};
+  t.drag=true;t.el.classList.add('drag');t.el.setPointerCapture(e.pointerId);tTimers();
+});
+T.box.addEventListener('pointermove',e=>{
+  const d=T.drag;if(!d||e.pointerId!==d.pid)return;
+  const dx=(e.clientX-d.x0)/scale;if(Math.abs(dx)>3)d.moved=true;
+  d.t.dx=dx;tLayout();
+});
+const tEndDrag=e=>{
+  const d=T.drag;if(!d||e.pointerId!==d.pid)return;T.drag=null;
+  const t=d.t,v=Math.abs(t.dx)/Math.max(1,performance.now()-d.t0);
+  t.drag=false;t.el.classList.remove('drag');
+  if(Math.abs(t.dx)>=TW*.45||(v>.11&&Math.abs(t.dx)>12)){tDismiss(t,'swipe',Math.sign(t.dx));return}
+  if(!d.moved&&e.pointerType!=='mouse')setX(!T.x);   // touch has no hover: a tap opens or closes the pile
+  t.el.classList.add('back');t.dx=0;tLayout();tTimers();setTimeout(()=>t.el.classList.remove('back'),260*S.slow);
+  if(e.pointerType==='mouse'&&!T.box.matches(':hover'))setX(false);
+};
+T.box.addEventListener('pointerup',tEndDrag);T.box.addEventListener('pointercancel',tEndDrag);
+T.box.addEventListener('click',e=>{
+  if(playing)return;const b=e.target.closest('button'),t=b?.closest('.tq')?._t;if(!t||t.out)return;
+  if(b.classList.contains('tq-close'))tDismiss(t);
+  else if(b.classList.contains('tq-a')){if(t.c.action==='Reconnect')tReconnect(t,run).catch(noop);else tDismiss(t)}
+});
+$('#tsacts').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||playing)return;tAdd(b.dataset.k,{quiet:e.detail===0})});
+document.addEventListener('visibilitychange',tTimers);
+
+/* still states matching Figma frames 01–06 (07 is the Dark toggle) */
+function toastSnap(state){
+  tReset();const i0=instant;instant=true;root.classList.add('instant');
+  const put=(k,f)=>{const t=tAdd(k,{work:false});if(t.c.work){tDesc(t,'312 of 1,284 rows');t.bar.style.transform=`scaleX(${f})`}else if(t.c.timed){t.anim?.cancel();t.anim=null;t.from=f}return t};
+  T.frozen=true;
+  if(state==='t-enter')put('export',.62);
+  else if(state==='t-stacked'||state==='t-expanded'){put('sync',.24);const s=put('export',.62);put('invite',.86);if(state==='t-expanded'){T.hov=s;setX(true)}}
+  else if(state==='t-working'){put('export',.62);put('invite',.86);put('sync',.24)}
+  else if(state==='t-swipe'){put('sync',.24);put('export',.62);const f=put('invite',.86);f.dx=112}
+  else if(state==='t-error'){put('export',.62);put('invite',.86);put('hubspot')}
+  T.frozen=true;tLayout();tTimers();
+  instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));
+}
+async function tPress(id,k){const b=T.el.querySelector(`[data-k=${k}]`);curTo(b,650);await sleep(700,id);await click(id,b);tAdd(k)}
+async function tSwipe(id,t,dist){
+  cur.classList.add('down');t.drag=true;t.el.classList.add('drag');tTimers();
+  const x0=cx,y0=cy,n=12;
+  for(let k=1;k<=n;k++){const p=k/n;t.dx=dist*(1-(1-p)*(1-p));tLayout();curTo({x:x0+t.dx*scale,y:y0},0);await sleep(18,id)}
+  t.drag=false;t.el.classList.remove('drag');cur.classList.remove('down');tDismiss(t,'swipe',1);
+}
+async function toastTake(id,home){
+  await tPress(id,'export');await sleep(900,id);
+  await tPress(id,'invite');await sleep(800,id);
+  await tPress(id,'sync');await sleep(600,id);
+  // hover the pile: it fans out and every timer pauses; the sync finishes in place while it's open
+  curTo(T.list[0].el,800,.55,.5);await sleep(650,id);setX(true);await sleep(450,id);
+  const mid=tLive()[1];curTo(mid.el,450,.6,.45);await sleep(450,id);T.hov=mid;tLayout();
+  const sy=T.list.find(t=>t.c.work);await waitFor(()=>!sy||sy.out||sy.c.timed,id);await sleep(1300,id);
+  T.hov=null;curTo({x:cx,y:cy-150},600);await sleep(200,id);setX(false);await sleep(1000,id);
+  // swipe the front toast away
+  const f=tLive()[0];if(f){curTo(f.el,700,.4,.5);await sleep(800,id);await tSwipe(id,f,150)}
+  await sleep(450,id);
+  // an error stays until you act on it
+  await tPress(id,'hubspot');await sleep(1300,id);
+  const er=tLive()[0],rc=er.el.querySelector('.tq-a');curTo(rc,750);await sleep(800,id);await click(id,rc);tReconnect(er,id).catch(noop);
+  curTo(home,900);
+  await waitFor(()=>!tLive().length,id);await sleep(900,id);
+}
+async function toastClear(id){tLive().forEach(t=>tDismiss(t));await sleep(400,id);tReset();await sleep(300,id)}
+
 /* stage */
 function layout(){
   const off=body.classList.contains('ui-off');
@@ -1311,7 +1570,7 @@ function layout(){
   let w=aw,h=ah;
   if(r){if(aw/ah>r){w=ah*r}else{h=aw/r}}
   Object.assign(frame.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',top:top+(ah-h)/2+'px'});
-  const ag=S.scene==='agent',kp=S.scene==='kpi',bw=ag?520:600,bh=ag?440:kp?500:700;const cm=S.scene==='cmdk';
+  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast',bw=ag?520:600,bh=ag?440:kp?500:tsc?480:700;const cm=S.scene==='cmdk';
   scale=cm?Math.min(S.size,(w*.9)/700,(h*.92)/660):Math.min(S.size,(w*.9)/bw,(h*.92)/bh);
   zoom.style.transform=`translate(-50%,-50%) scale(${scale})`;
   cur.style.width=cur.style.height=Math.round(22*Math.max(1,scale*.85))+'px';
@@ -1384,7 +1643,7 @@ async function pickerTake(id,home){
 }
 async function demo(){
   $('#snap').value='';
-  await reset(true);resetPicker();aReset();kReset();cmdkReset();
+  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();
   const id=run;playing=true;
   frame.classList.add('demo');body.classList.add('ui-off');layout();
   try{
@@ -1392,12 +1651,13 @@ async function demo(){
       const f=frame.getBoundingClientRect(),home={x:f.width*.8,y:f.height*.9};
       curTo(home,0);if(S.cursor)cur.classList.add('show');
       await sleep(600,id);
-      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else await chatTake(id,home);
+      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else await chatTake(id,home);
       if(!S.loop)break;
       cur.classList.remove('show');
       if(S.scene==='agent'){await agentClear(id);continue}
       if(S.scene==='kpi'){await kpiClear(id);continue}
       if(S.scene==='cmdk'){cmdkReset();await sleep(700,id);continue}
+      if(S.scene==='toast'){await toastClear(id);continue}
       await clear(true,id);
       if(S.scene==='picker'){resetPicker();await sleep(300,id)}
       await sleep(500,id);
@@ -1414,12 +1674,13 @@ $('#play').addEventListener('click',()=>demo().catch(noop));
 /* still states, for pairing a clip with a static shot */
 async function jump(state){
   if(playing)endDemo(false);
-  await reset(false);resetPicker();aReset();kReset();cmdkReset();
+  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();
   if(!state)return;
   if(state.startsWith('a-')){if(S.scene!=='agent'){S.scene='agent';save();sync()}agentSnap(state);return}
   if(state.startsWith('k-')){if(S.scene!=='kpi'){S.scene='kpi';save();sync()}kpiSnap(state);return}
   if(state.startsWith('x-')){if(S.scene!=='cmdk'){S.scene='cmdk';save();sync()}cmdkSnap(state);return}
-  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'){S.scene='chat';save();sync()}
+  if(state.startsWith('t-')){if(S.scene!=='toast'){S.scene='toast';save();sync()}toastSnap(state);return}
+  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'){S.scene='chat';save();sync()}
   const id=run;instant=true;root.classList.add('instant');
   try{
     if(state==='typed'){C.ta.value=DEMO_TEXT;onInput();C.comp.classList.add('focus')}
@@ -1446,7 +1707,7 @@ addEventListener('keydown',e=>{
   if(S.scene==='cmdk'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!playing)X.toggle();return}
   if(e.target===X.inp&&!playing)return;
   if(e.key==='Escape'){
-    if(playing){reset(false);endDemo(!EMBED)}
+    if(playing){reset(false);tReset();endDemo(!EMBED)}
     else if(C.pop.classList.contains('open'))closePicker();
     else if(body.classList.contains('ui-off')){body.classList.remove('ui-off');layout()}
     else if(typing)C.ta.blur();
@@ -1459,6 +1720,7 @@ addEventListener('keydown',e=>{
   else if(k==='r'&&S.scene==='agent'&&!playing){run++;aReset()}
   else if(k==='r'&&S.scene==='kpi'&&!playing){run++;kReset()}
   else if(k==='r'&&S.scene==='cmdk'&&!playing){run++;cmdkReset()}
+  else if(k==='r'&&S.scene==='toast'&&!playing){run++;tReset()}
 });
 
 if(EMBED){
