@@ -1491,28 +1491,41 @@ T.box.addEventListener('pointerenter',e=>{if(playing||e.pointerType!=='mouse')re
 T.box.addEventListener('pointerleave',e=>{if(playing||e.pointerType!=='mouse'||T.drag)return;clearTimeout(T.xT);T.xT=setTimeout(()=>setX(false),120)});
 T.box.addEventListener('focusin',()=>{if(!playing)setX(true)});
 T.box.addEventListener('focusout',e=>{if(!playing&&!T.box.contains(e.relatedTarget))setX(false)});
-/* swipe: tracks the pointer 1:1; a flick (>0.11px/ms) or 45% of the width dismisses, otherwise it springs back */
+/* swipe: tracks the pointer 1:1. Release decides: past 90px, or a flick (>0.11px/ms over the last ~100ms,
+   in the direction of travel), throws it; anything else springs back. A drag always ends, even when the
+   release never reaches us (let go outside the frame, focus lost, capture lost), so a toast can't stay held. */
+const SWIPE=90;
 T.box.addEventListener('pointerdown',e=>{
-  if(playing||T.drag||e.button!==0||e.target.closest('button'))return;
+  if(playing||e.button!==0||e.target.closest('button'))return;
+  if(T.drag)tRelease();                                   // a stale drag never blocks a new one
   const t=e.target.closest('.tq')?._t;if(!t||t.out||(!T.x&&t.i!==0))return;
-  T.drag={t,x0:e.clientX,t0:performance.now(),moved:false,pid:e.pointerId};
-  t.drag=true;t.el.classList.add('drag');t.el.setPointerCapture(e.pointerId);tTimers();
+  e.preventDefault();                                     // no text selection or native drag stealing the gesture
+  const now=performance.now();
+  T.drag={t,x0:e.clientX,moved:false,pid:e.pointerId,type:e.pointerType,trail:[[now,0]]};
+  t.drag=true;t.el.classList.add('drag');try{t.el.setPointerCapture(e.pointerId)}catch{}tTimers();
 });
-T.box.addEventListener('pointermove',e=>{
+window.addEventListener('pointermove',e=>{
   const d=T.drag;if(!d||e.pointerId!==d.pid)return;
+  if(d.type==='mouse'&&e.buttons===0){tRelease();return} // the button came up somewhere we didn't hear about
   const dx=(e.clientX-d.x0)/scale;if(Math.abs(dx)>3)d.moved=true;
-  d.t.dx=dx;tLayout();
+  d.t.dx=dx;const now=performance.now();d.trail.push([now,dx]);while(d.trail.length>2&&now-d.trail[0][0]>100)d.trail.shift();
+  tLayout();
 });
-const tEndDrag=e=>{
-  const d=T.drag;if(!d||e.pointerId!==d.pid)return;T.drag=null;
-  const t=d.t,v=Math.abs(t.dx)/Math.max(1,performance.now()-d.t0);
-  t.drag=false;t.el.classList.remove('drag');
-  if(Math.abs(t.dx)>=TW*.45||(v>.11&&Math.abs(t.dx)>12)){tDismiss(t,'swipe',Math.sign(t.dx));return}
-  if(!d.moved&&e.pointerType!=='mouse')setX(!T.x);   // touch has no hover: a tap opens or closes the pile
+function tRelease(e){
+  const d=T.drag;if(!d||(e&&e.pointerId!==undefined&&e.pointerId!==d.pid))return;T.drag=null;
+  const t=d.t;t.drag=false;t.el.classList.remove('drag');
+  try{t.el.releasePointerCapture(d.pid)}catch{}
+  if(t.out)return;
+  const a=d.trail[0],now=performance.now(),v=(t.dx-a[1])/Math.max(16,now-a[0]);   // recent velocity, signed
+  if(Math.abs(t.dx)>=SWIPE||(Math.abs(v)>.11&&Math.sign(v)===Math.sign(t.dx)&&Math.abs(t.dx)>12)){tDismiss(t,'swipe',Math.sign(t.dx)||1);return}
+  if(!d.moved&&d.type!=='mouse')setX(!T.x);              // touch has no hover: a tap opens or closes the pile
   t.el.classList.add('back');t.dx=0;tLayout();tTimers();setTimeout(()=>t.el.classList.remove('back'),260*S.slow);
-  if(e.pointerType==='mouse'&&!T.box.matches(':hover'))setX(false);
-};
-T.box.addEventListener('pointerup',tEndDrag);T.box.addEventListener('pointercancel',tEndDrag);
+  if(d.type==='mouse'&&!T.box.matches(':hover'))setX(false);
+}
+window.addEventListener('pointerup',tRelease);window.addEventListener('pointercancel',tRelease);
+T.box.addEventListener('lostpointercapture',e=>{if(T.drag&&e.pointerId===T.drag.pid)tRelease()});
+window.addEventListener('blur',()=>T.drag&&tRelease());
+document.documentElement.addEventListener('pointerleave',()=>T.drag&&tRelease());
 T.box.addEventListener('click',e=>{
   if(playing)return;const b=e.target.closest('button'),t=b?.closest('.tq')?._t;if(!t||t.out)return;
   if(b.classList.contains('tq-close'))tDismiss(t);
