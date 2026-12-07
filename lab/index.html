@@ -536,7 +536,7 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .uf-r{flex:none;display:grid;width:28px;height:28px}
 .uf-r>*{grid-area:1/1;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
 .ux{border-radius:8px;color:var(--icon)}.us{color:var(--icon)}.uo{color:var(--ok);transform:scale(.8)}
-.uf[data-s=up] .ux,.uf[data-s=wait] .ux,.uf[data-s=read] .us,.uf[data-s=ready] .uo{opacity:1;pointer-events:auto}
+.uf[data-s=up] .ux,.uf[data-s=wait] .ux,.uf[data-s=held] .ux,.uf[data-s=read] .us,.uf[data-s=ready] .uo{opacity:1;pointer-events:auto}
 .uf[data-s=ready] .uo{transform:none}
 @media (hover:hover) and (pointer:fine){.ux:hover{background:var(--subtle);color:var(--t1)}}
 .ur{display:none;flex:none;height:26px;padding:0 10px;border-radius:8px;background:var(--subtle);font-size:12px;line-height:16px;font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
@@ -545,7 +545,7 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .uf-b{position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:1px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);
   transition:transform calc(300ms*var(--t)) var(--eo),opacity calc(150ms*var(--t)) ease}
 .uf-b.reset{transition:none}
-.uf[data-s=ready] .uf-b,.uf[data-s=err] .uf-b,.uf[data-s=wait] .uf-b{opacity:0}
+.uf[data-s=ready] .uf-b,.uf[data-s=err] .uf-b,.uf[data-s=wait] .uf-b,.uf[data-s=held] .uf-b{opacity:0}
 .up-ft{display:none;align-items:center;gap:12px;transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
 .up-ft.show{display:flex}.up-ft.pre{opacity:0;transform:translateY(4px)}
 .up-sum{flex:1;font-size:13px;line-height:18px;color:var(--t2)}
@@ -1823,7 +1823,7 @@ async function holdClear(id){tLive().forEach(t=>tDismiss(t));await sleep(300,id)
 /* ── Upload dropzone ──
    The zone answers during the drag (count, or the type it can't take), files are checked on drop (size), and each
    file runs two honest phases: bytes up, then Atlas reading it. Nothing here talks to a server: it's simulated. */
-const U={p:$('#upp'),dz:$('#dz'),list:$('#uplist'),ft:$('#upft'),sum:$('#upsum'),live:$('#uplive'),input:$('#upin'),files:[],drag:0,active:0,frozen:false};
+const U={readQ:Promise.resolve(),p:$('#upp'),dz:$('#dz'),list:$('#uplist'),ft:$('#upft'),sum:$('#upsum'),live:$('#uplive'),input:$('#upin'),files:[],drag:0,active:0,frozen:false};
 const MAXB=25e6,OKX=['pdf','csv','docx'],SPEED=2.2e6;
 const SAMPLE={
   q3:{name:'Q3 board deck.pdf',size:4.8e6,n:128,unit:'pages'},
@@ -1880,19 +1880,22 @@ function uAdd(specs,{quiet=false}={}){
     fs.forEach(f=>{const r=uRow(f);if(!quiet&&!instant)r.classList.add('pre');U.list.append(r);U.files.push(f)});
   });
   if(first&&!quiet&&!instant)U.dz.querySelector('.dz-sm').animate([{opacity:0},{opacity:1}],{duration:200*S.slow,easing:EO});
-  if(!quiet&&!instant)fs.forEach((f,i)=>setTimeout(()=>f.el.classList.remove('pre'),16+i*40*S.slow));   // 40ms stagger
+  if(!quiet&&!instant)fs.forEach((f,i)=>setTimeout(()=>f.el.classList.remove('pre'),16+i*60*S.slow));   // 60ms stagger
   if(quiet)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
   const errs=fs.filter(f=>f.state==='err');
   U.live.textContent=`${fs.length-errs.length} file${fs.length-errs.length===1?'':'s'} added`+(errs.length?`. ${errs.map(f=>f.name).join(', ')} is over the 25 MB limit`:'');
-  if(!U.frozen)uPump();
+  if(!U.frozen){if(quiet||instant)uPump();else setTimeout(()=>{if(!U.frozen)uPump()},300*S.slow)}   // rows land first, then the first upload starts
   return fs;
 }
-function uPump(){   // two uploads at a time; the rest wait their turn
+/* a relay, not a race: one file uploads at a time; the next starts the moment the previous one moves on to reading */
+function uPump(){
   const id=run;
-  for(const f of U.files){if(U.active>=2)break;if(f.state==='wait'&&!f.gone){U.active++;uRun(f,id).catch(noop).finally(()=>{U.active=Math.max(0,U.active-1);if(id===run)uPump()})}}
+  if(!U.active){const f=U.files.find(f=>f.state==='wait'&&!f.gone);
+    if(f){U.active=1;let freed=false;const free=()=>{if(freed)return;freed=true;U.active=0;if(id===run)uPump()};
+      uRun(f,id,free).catch(noop).finally(free)}}
   uFoot();
 }
-async function uRun(f,id){
+async function uRun(f,id,free){
   uState(f,'up');let sent=0;uMeta(f,`${uSent(0,f.size)} · ${Math.max(1,Math.ceil(f.size/SPEED))}s left`,true);
   while(sent<f.size){
     await sleep(150,id);if(f.gone)return;
@@ -1900,7 +1903,11 @@ async function uRun(f,id){
     uMeta(f,`${uSent(sent,f.size)} · ${Math.max(1,Math.ceil((f.size-sent)/SPEED))}s left`);
   }
   await sleep(250,id);if(f.gone)return;
-  // phase two: the same bar restarts for what Atlas has read
+  free();   // the next file takes the upload slot now
+  // phase two waits its turn too: Atlas reads one file at a time, so the ticks land in order
+  uState(f,'held');uMeta(f,'Uploaded · waiting to be read',true);
+  const prev=U.readQ;let done;U.readQ=new Promise(r=>done=r);
+  try{await prev;if(f.gone||id!==run)return;
   uState(f,'read');uBar(f,0,true);uMeta(f,`Reading 0 of ${nfmt2(f.n)} ${f.unit}`,true);
   const ms=Math.min(1800,500+(f.unit==='rows'?f.n/40:f.n*8)),t0=performance.now();
   for(;;){
@@ -1911,9 +1918,10 @@ async function uRun(f,id){
   }
   await sleep(250,id);if(f.gone)return;
   uState(f,'ready');uMeta(f,uReadyMeta(f),true);U.live.textContent=`${f.name} is ready`;uFoot();
+  }finally{done()}
 }
 function uFoot(){
-  const live=U.files.filter(f=>!f.gone),ready=live.filter(f=>f.state==='ready').length,busy=live.some(f=>f.state==='up'||f.state==='read'||f.state==='wait');
+  const live=U.files.filter(f=>!f.gone),ready=live.filter(f=>f.state==='ready').length,busy=live.some(f=>f.state==='up'||f.state==='read'||f.state==='wait'||f.state==='held');
   const show=ready>0&&!busy;
   if(show){U.sum.textContent=`${ready} source${ready===1?'':'s'} ready`;
     if(!U.ft.classList.contains('show')){uGrow(()=>{U.ft.classList.add('show');if(!instant)U.ft.classList.add('pre')});if(!instant)requestAnimationFrame(()=>requestAnimationFrame(()=>U.ft.classList.remove('pre')))}}
@@ -1948,7 +1956,7 @@ U.dz.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!playing)
 U.input.addEventListener('change',()=>{U.frozen=false;uAdd(uFromFiles(U.input.files));U.input.value=''});
 $('#upask').addEventListener('click',()=>{U.live.textContent='Opening Atlas with your sources'});
 function uReset(){
-  U.files.forEach(f=>f.gone=true);U.files=[];U.active=0;U.drag=0;U.frozen=false;
+  U.files.forEach(f=>f.gone=true);U.files=[];U.active=0;U.readQ=Promise.resolve();U.drag=0;U.frozen=false;
   root.classList.add('instant');U.list.replaceChildren();U.ft.classList.remove('show','pre');U.dz.className='dz';uDrag(null,3,'.exe files');U.live.textContent='';
   U.p.getAnimations().forEach(a=>a.cancel());
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
