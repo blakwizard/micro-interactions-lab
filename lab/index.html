@@ -492,6 +492,67 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.hb.hold:not(.kb),.hd-new:active{transform:none}.hb:not(.hold) .hb-f{transition:none}.hd-card.gone,.hd-empty{transform:none}.hb-v>*{transform:none!important}}
 
+/* ── Upload dropzone (Figma: Upload dropzone · draft v1; panel 520, zone 480×168 → 52, rows 66) ──
+   Colour never animates: the cyan and red drag states are overlays that fade (opacity), the tile lifts (transform),
+   progress is scaleX, and the panel opens with a clip-path reveal instead of animating its height. */
+.frame[data-scene=upload] #chat,.frame:not([data-scene=upload]) #upload{display:none}
+.up{--eo:cubic-bezier(.23,1,.32,1);position:relative;width:600px;height:560px}
+.up-p{position:absolute;left:40px;top:36px;width:520px;padding:20px;display:flex;flex-direction:column;gap:16px;background:var(--surface);border:1px solid var(--hair);border-radius:12px}
+.up-ti{font-weight:500}.up-su{font-size:13px;line-height:18px;color:var(--t2)}
+.up-h{display:flex;flex-direction:column;gap:2px}
+.dz{position:relative;border-radius:10px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.dz:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dz::before{content:'';position:absolute;inset:0;border:1px dashed var(--strong);border-radius:10px;pointer-events:none}
+.dz-ok,.dz-bad{position:absolute;inset:0;border-radius:10px;opacity:0;pointer-events:none;transition:opacity calc(120ms*var(--t)) var(--eo)}
+.dz-ok{background:var(--accent-s);border:1px solid var(--accent)}
+.dz-bad{background:var(--err-bg);border:1px solid var(--err-tx)}
+.dz.over .dz-ok,.dz.bad .dz-bad{opacity:1;transition-duration:calc(150ms*var(--t))}
+.dz-big{position:relative;height:168px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dz-tile{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--surface);border:1px solid var(--hair);margin-bottom:12px;transition:transform calc(150ms*var(--t)) var(--eo)}
+.dz.over .dz-tile{transform:translateY(-2px)}
+.dz-i{display:grid}.dz-i>*{grid-area:1/1;transition:opacity calc(150ms*var(--t)) var(--eo)}
+.dz-i .a{color:var(--icon)}.dz-i .b{color:var(--err-tx);opacity:0}
+.dz.over .dz-i .a{color:var(--accent)}.dz.bad .dz-i .a{opacity:0}.dz.bad .dz-i .b{opacity:1}
+.dz-st{display:grid}.dz-st>*{grid-area:1/1;transition:opacity calc(150ms*var(--t)) var(--eo)}
+.dz-st .z1,.dz-st .z2{opacity:0}
+.dz.over .dz-st .z0,.dz.bad .dz-st .z0{opacity:0}.dz.over .dz-st .z1,.dz.bad .dz-st .z2{opacity:1}
+.dz-hl{font-weight:500;margin-bottom:4px}.dz-hl .z2{color:var(--err-tx)}
+.dz-li{font-size:13px;line-height:18px;color:var(--t2)}
+.dz u{color:var(--accent);text-decoration:underline dotted;text-underline-offset:3px}
+.dz-sm{position:relative;display:none;align-items:center;gap:10px;height:52px;padding:0 16px}
+.dz-sm .dz-st{flex:1;justify-items:start}
+.dz.has .dz-big{display:none}.dz.has .dz-sm{display:flex}
+.up-list{display:flex;flex-direction:column;gap:8px}.up-list:empty{display:none}
+.uf{position:relative;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--hair);border-radius:10px;background:var(--surface);
+  transition:opacity calc(250ms*var(--t)) var(--eo),transform calc(250ms*var(--t)) var(--eo)}
+.uf.pre{opacity:0;transform:translateY(6px)}
+.uf.out{opacity:0;transform:scale(.98);transition-duration:calc(150ms*var(--t));pointer-events:none}
+.uf-t{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--subtle);font:500 11px/1 'Geist Mono',ui-monospace,monospace;color:var(--t2)}
+.uf[data-s=err] .uf-t{background:var(--err-bg);color:var(--err-tx)}
+.uf-x{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.uf-n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uf-m{display:grid;font-size:13px;line-height:18px;color:var(--t2);font-variant-numeric:tabular-nums}.uf-m>*{grid-area:1/1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uf[data-s=err] .uf-m{color:var(--err-tx)}
+.uf-r{flex:none;display:grid;width:28px;height:28px}
+.uf-r>*{grid-area:1/1;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
+.ux{border-radius:8px;color:var(--icon)}.us{color:var(--icon)}.uo{color:var(--ok);transform:scale(.8)}
+.uf[data-s=up] .ux,.uf[data-s=wait] .ux,.uf[data-s=read] .us,.uf[data-s=ready] .uo{opacity:1;pointer-events:auto}
+.uf[data-s=ready] .uo{transform:none}
+@media (hover:hover) and (pointer:fine){.ux:hover{background:var(--subtle);color:var(--t1)}}
+.ur{display:none;flex:none;height:26px;padding:0 10px;border-radius:8px;background:var(--subtle);font-size:12px;line-height:16px;font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
+.ur:active,.ur.press,.up-ask:active,.up-ask.press{transform:scale(.97)}
+.uf[data-s=err] .ur{display:block}.uf[data-s=err] .uf-r{display:none}
+.uf-b{position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:1px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);
+  transition:transform calc(300ms*var(--t)) var(--eo),opacity calc(150ms*var(--t)) ease}
+.uf-b.reset{transition:none}
+.uf[data-s=ready] .uf-b,.uf[data-s=err] .uf-b,.uf[data-s=wait] .uf-b{opacity:0}
+.up-ft{display:none;align-items:center;gap:12px;transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
+.up-ft.show{display:flex}.up-ft.pre{opacity:0;transform:translateY(4px)}
+.up-sum{flex:1;font-size:13px;line-height:18px;color:var(--t2)}
+.up-ask{height:36px;padding:0 14px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
+.up-ghost{position:absolute;left:14px;top:18px;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border-radius:8px;background:var(--elevated);box-shadow:var(--shadow);font-size:12px;font-weight:500;white-space:nowrap;transform:rotate(-3deg)}
+@media (prefers-reduced-motion:reduce){.dz.over .dz-tile,.uf.pre,.uf.out,.up-ft.pre{transform:none}.up .spin{animation:none}}
+
 /* ── embed mode (library site) ── */
 body.embed{background:transparent}
 body.embed .frame{background:transparent!important;border-radius:0}
@@ -516,6 +577,8 @@ html.rm .hb.hold:not(.kb){transform:none}
 html.rm .hb:not(.hold) .hb-f{transition:none}
 html.rm .hd-card.gone,html.rm .hd-empty{transform:none}
 html.rm .hb-v>*{transform:none!important}
+html.rm .dz.over .dz-tile,html.rm .uf.pre,html.rm .uf.out,html.rm .up-ft.pre{transform:none}
+html.rm .up .spin{animation:none}
 </style>
 </head>
 <body>
@@ -529,18 +592,19 @@ html.rm .hb-v>*{transform:none!important}
     <button data-set="scene" data-v="kpi">Usage KPI</button>
     <button data-set="scene" data-v="toast">Toast stack</button>
     <button data-set="scene" data-v="hold">Hold to delete</button>
+    <button data-set="scene" data-v="upload">Upload dropzone</button>
   </div>
   <button class="play" id="play"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Play demo <kbd>D</kbd></button>
   <div class="grp"><span class="lbl">State</span>
     <select id="snap" aria-label="Jump to a still state">
-      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup>
+      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup>
     </select></div>
   <div class="grp"><button data-set="mode" data-v="light">Light</button><button data-set="mode" data-v="dark">Dark</button></div>
   <div class="grp"><span class="lbl">Frame</span><button data-set="ratio" data-v="fill">Fill</button><button data-set="ratio" data-v="1:1">1:1</button><button data-set="ratio" data-v="4:5">4:5</button><button data-set="ratio" data-v="4:3">4:3</button><button data-set="ratio" data-v="16:9">16:9</button></div>
   <div class="grp"><span class="lbl">Size</span><button data-set="size" data-v="1">1×</button><button data-set="size" data-v="1.25">1.25×</button><button data-set="size" data-v="1.5">1.5×</button></div>
   <div class="grp"><span class="lbl">Speed</span><button data-set="slow" data-v="1">1×</button><button data-set="slow" data-v="2">0.5×</button></div>
   <div class="grp"><button data-tog="cursor">Cursor</button><button data-tog="keys">Keys</button><button data-tog="loop">Loop</button></div>
-  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · <kbd>R</kbd> reset</span>
+  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · <kbd>R</kbd> reset</span>
 </header>
 
 <main class="frame" id="frame">
@@ -663,6 +727,28 @@ html.rm .hb-v>*{transform:none!important}
         <button class="hd-new" id="hdnew" type="button" tabindex="-1">New project</button>
       </div>
       <div class="sr" id="hdlive" aria-live="polite"></div>
+    </section>
+    <section class="up" id="upload" aria-label="Upload dropzone">
+      <div class="up-p" id="upp">
+        <div class="up-h"><div class="up-ti">Add sources</div><div class="up-su">Atlas reads these to answer questions about your workspace.</div></div>
+        <div class="dz" id="dz" role="button" tabindex="0" aria-label="Add files. PDF, CSV or DOCX, up to 25 MB each">
+          <span class="dz-ok" aria-hidden="true"></span><span class="dz-bad" aria-hidden="true"></span>
+          <div class="dz-big">
+            <span class="dz-tile"><span class="dz-i"><span class="a"><span class="i" style="--s:20px;--m:url(assets/cloud-upload.svg)"></span></span><span class="b"><span class="i" style="--s:20px;--m:url(assets/alert-circle.svg)"></span></span></span></span>
+            <span class="dz-st dz-hl"><span class="z0">Drop files here or <u>browse</u></span><span class="z1 zc">Drop 3 files to add them</span><span class="z2 zb">Atlas can’t read .exe files</span></span>
+            <span class="dz-st dz-li"><span class="z0">PDF, CSV or DOCX · up to 25 MB each</span><span class="z1">PDF, CSV or DOCX · up to 25 MB each</span><span class="z2">PDF, CSV or DOCX only</span></span>
+          </div>
+          <div class="dz-sm">
+            <span class="dz-i"><span class="a"><span class="i" style="--s:18px;--m:url(assets/cloud-upload.svg)"></span></span><span class="b"><span class="i" style="--s:18px;--m:url(assets/alert-circle.svg)"></span></span></span>
+            <span class="dz-st dz-hl" style="margin:0"><span class="z0">Drop more files or <u>browse</u></span><span class="z1 zc">Drop 3 files to add them</span><span class="z2 zb">Atlas can’t read .exe files</span></span>
+            <span class="dz-li">PDF, CSV, DOCX · 25 MB</span>
+          </div>
+        </div>
+        <input type="file" id="upin" multiple accept=".pdf,.csv,.docx" hidden>
+        <div class="up-list" id="uplist"></div>
+        <div class="up-ft" id="upft"><span class="up-sum" id="upsum">3 sources ready</span><button class="up-ask" type="button" id="upask">Ask Atlas</button></div>
+      </div>
+      <div class="sr" id="uplive" aria-live="polite"></div>
     </section>
   </div>
   <div class="cur" id="cur"><svg viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.3 3 6.6 2.7-1.2-3-6.5h6.2z" fill="#0A0A0A" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
@@ -1734,6 +1820,175 @@ async function holdTake(id,home){
 }
 async function holdClear(id){tLive().forEach(t=>tDismiss(t));await sleep(300,id);hRestore();await sleep(500,id);tReset();hReset()}
 
+/* ── Upload dropzone ──
+   The zone answers during the drag (count, or the type it can't take), files are checked on drop (size), and each
+   file runs two honest phases: bytes up, then Atlas reading it. Nothing here talks to a server: it's simulated. */
+const U={p:$('#upp'),dz:$('#dz'),list:$('#uplist'),ft:$('#upft'),sum:$('#upsum'),live:$('#uplive'),input:$('#upin'),files:[],drag:0,active:0,frozen:false};
+const MAXB=25e6,OKX=['pdf','csv','docx'],SPEED=2.2e6;
+const SAMPLE={
+  q3:{name:'Q3 board deck.pdf',size:4.8e6,n:128,unit:'pages'},
+  churn:{name:'Churn by cohort.csv',size:1.2e6,n:18400,unit:'rows'},
+  pricing:{name:'Pricing interviews.docx',size:860e3,n:42,unit:'pages'},
+  support:{name:'Support export.csv',size:32e6,n:0,unit:'rows'}
+};
+const uExt=n=>(n.split('.').pop()||'').toLowerCase();
+const uTag=x=>x==='docx'?'DOC':x.toUpperCase().slice(0,4);
+const uMB=b=>{const v=(b/1e6).toFixed(1);return(v.endsWith('.0')?v.slice(0,-2):v)};
+const uSize=b=>b>=1e6?uMB(b)+' MB':Math.max(1,Math.round(b/1e3))+' KB';
+const uSent=(a,b)=>b>=1e6?`${uMB(a)} of ${uSize(b)}`:`${Math.round(a/1e3)} of ${uSize(b)}`;
+/* what the drag is carrying: during a drag the browser only exposes MIME types, not names */
+function uSniff(dt){
+  const items=[...(dt?.items||[])].filter(i=>i.kind==='file');
+  const ok=t=>!t||/pdf|csv|comma-separated|wordprocessingml|msword|text\/plain/.test(t);
+  const bad=items.find(i=>!ok(i.type));
+  if(!bad)return{n:items.length||1,bad:null};
+  const t=bad.type;
+  return{n:items.length,bad:/^image\//.test(t)?'images':/^video\//.test(t)?'videos':/^audio\//.test(t)?'audio':/msdownload|executable|x-msdos|x-dosexec/.test(t)?'.exe files':/zip|compressed|x-tar|x-7z/.test(t)?'archives':'this file type'};
+}
+function uDrag(state,n,bad){
+  U.dz.classList.toggle('over',state==='over');U.dz.classList.toggle('bad',state==='bad');
+  if(n)U.dz.querySelectorAll('.zc').forEach(e=>e.textContent=n===1?'Drop 1 file to add it':`Drop ${n} files to add them`);
+  if(bad)U.dz.querySelectorAll('.zb').forEach(e=>e.textContent=`Atlas can’t read ${bad}`);
+}
+/* the panel opens with a clip-path reveal rather than animating its height */
+function uGrow(mutate){
+  const h0=U.p.offsetHeight;mutate();const h1=U.p.offsetHeight;
+  if(h1>h0&&!instant)U.p.animate([{clipPath:`inset(0 0 ${h1-h0}px 0 round 12px)`},{clipPath:'inset(0 0 0px 0 round 12px)'}],{duration:250*S.slow,easing:EO});
+}
+function uRow(f){
+  const e=el('div','uf');e.dataset.s=f.state;e._f=f;
+  e.innerHTML=`<span class="uf-t">${uTag(uExt(f.name))}</span><div class="uf-x"><span class="uf-n"></span><span class="uf-m"></span></div>`+
+    `<span class="uf-r"><button class="ux" type="button" aria-label="Cancel upload">${icon('cancel-01',14)}</button><span class="us"><span class="spin">${icon('loading-03',16)}</span></span><span class="uo">${icon('check-circle',18)}</span></span>`+
+    `<button class="ur" type="button">Remove</button><div class="uf-b"></div>`;
+  e.querySelector('.uf-n').textContent=f.name;e.querySelector('.uf-m').append(tLine(f.meta||''));
+  f.el=e;f.bar=e.querySelector('.uf-b');return e;
+}
+const uMeta=(f,s,morph)=>{f.meta=s;const box=f.el.querySelector('.uf-m');if(morph)swapIn(box,tLine(s));else{const m=box.querySelector('.tq-m:not(.out)');if(m)m.textContent=s}};
+const uState=(f,st)=>{f.state=st;f.el.dataset.s=st};
+const uBar=(f,p,reset)=>{if(reset){f.bar.classList.add('reset');f.bar.style.transform='scaleX(0)';f.bar.offsetWidth;f.bar.classList.remove('reset')}f.bar.style.transform=`scaleX(${Math.max(0,Math.min(1,p))})`};
+const uReadyMeta=f=>`${nfmt2(f.n)} ${f.unit} · ${uSize(f.size)}`;
+function uAdd(specs,{quiet=false}={}){
+  if(!specs.length)return[];
+  const fs=specs.map(sp=>{const f=Object.assign({},sp);
+    if(f.size>MAXB){f.state='err';f.meta=`${uSize(f.size)} · over the 25 MB limit`}else{f.state='wait';f.meta='Waiting to upload'}
+    return f});
+  const first=!U.dz.classList.contains('has');
+  if(quiet)root.classList.add('instant');
+  uGrow(()=>{
+    U.dz.classList.add('has');
+    if(U.ft.classList.contains('show')&&fs.some(f=>f.state!=='err'))U.ft.classList.remove('show','pre');   // more work arrived: the summary waits
+    fs.forEach(f=>{const r=uRow(f);if(!quiet&&!instant)r.classList.add('pre');U.list.append(r);U.files.push(f)});
+  });
+  if(first&&!quiet&&!instant)U.dz.querySelector('.dz-sm').animate([{opacity:0},{opacity:1}],{duration:200*S.slow,easing:EO});
+  if(!quiet&&!instant)fs.forEach((f,i)=>setTimeout(()=>f.el.classList.remove('pre'),16+i*40*S.slow));   // 40ms stagger
+  if(quiet)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
+  const errs=fs.filter(f=>f.state==='err');
+  U.live.textContent=`${fs.length-errs.length} file${fs.length-errs.length===1?'':'s'} added`+(errs.length?`. ${errs.map(f=>f.name).join(', ')} is over the 25 MB limit`:'');
+  if(!U.frozen)uPump();
+  return fs;
+}
+function uPump(){   // two uploads at a time; the rest wait their turn
+  const id=run;
+  for(const f of U.files){if(U.active>=2)break;if(f.state==='wait'&&!f.gone){U.active++;uRun(f,id).catch(noop).finally(()=>{U.active=Math.max(0,U.active-1);if(id===run)uPump()})}}
+  uFoot();
+}
+async function uRun(f,id){
+  uState(f,'up');let sent=0;uMeta(f,`${uSent(0,f.size)} · ${Math.max(1,Math.ceil(f.size/SPEED))}s left`,true);
+  while(sent<f.size){
+    await sleep(150,id);if(f.gone)return;
+    sent=Math.min(f.size,sent+SPEED*.15);uBar(f,sent/f.size);
+    uMeta(f,`${uSent(sent,f.size)} · ${Math.max(1,Math.ceil((f.size-sent)/SPEED))}s left`);
+  }
+  await sleep(250,id);if(f.gone)return;
+  // phase two: the same bar restarts for what Atlas has read
+  uState(f,'read');uBar(f,0,true);uMeta(f,`Reading 0 of ${nfmt2(f.n)} ${f.unit}`,true);
+  const ms=Math.min(1800,500+(f.unit==='rows'?f.n/40:f.n*8)),t0=performance.now();
+  for(;;){
+    await sleep(120,id);if(f.gone)return;
+    const p=Math.min(1,(performance.now()-t0)/(ms*S.slow));uBar(f,p);
+    uMeta(f,`Reading ${nfmt2(Math.round(f.n*p))} of ${nfmt2(f.n)} ${f.unit}`);
+    if(p>=1)break;
+  }
+  await sleep(250,id);if(f.gone)return;
+  uState(f,'ready');uMeta(f,uReadyMeta(f),true);U.live.textContent=`${f.name} is ready`;uFoot();
+}
+function uFoot(){
+  const live=U.files.filter(f=>!f.gone),ready=live.filter(f=>f.state==='ready').length,busy=live.some(f=>f.state==='up'||f.state==='read'||f.state==='wait');
+  const show=ready>0&&!busy;
+  if(show){U.sum.textContent=`${ready} source${ready===1?'':'s'} ready`;
+    if(!U.ft.classList.contains('show')){uGrow(()=>{U.ft.classList.add('show');if(!instant)U.ft.classList.add('pre')});if(!instant)requestAnimationFrame(()=>requestAnimationFrame(()=>U.ft.classList.remove('pre')))}}
+  else U.ft.classList.remove('show','pre');
+}
+/* remove: the row leaves, the panel's bottom edge follows it up, rows below close the gap (FLIP) */
+function uRemove(f){
+  if(f.gone)return;f.gone=true;
+  const e=f.el,d=e.offsetHeight+8,sib=[...U.list.children,U.ft].filter(x=>x!==e&&x.offsetParent);
+  const before=new Map(sib.map(x=>[x,x.getBoundingClientRect().top]));
+  e.classList.add('out');
+  if(!instant)U.p.animate([{clipPath:'inset(0 0 0px 0 round 12px)'},{clipPath:`inset(0 0 ${d}px 0 round 12px)`}],{duration:160*S.slow,easing:EO});
+  setTimeout(()=>{
+    e.remove();U.files=U.files.filter(x=>x!==f);
+    if(!U.files.length){U.dz.classList.remove('has');U.ft.classList.remove('show','pre')}
+    for(const x of sib){const b=before.get(x),a=x.getBoundingClientRect().top;if(b-a&&!instant&&x.isConnected)x.animate([{transform:`translateY(${(b-a)/scale}px)`},{transform:'none'}],{duration:250*S.slow,easing:EO})}
+    uFoot();
+  },(instant?0:160)*S.slow);
+}
+U.list.addEventListener('click',e=>{if(playing)return;const b=e.target.closest('.ux,.ur'),f=b?.closest('.uf')?._f;if(f){U.live.textContent=`${f.name} removed`;uRemove(f)}});
+/* real files: drag from the desktop, or browse */
+const uFromFiles=list=>[...list].filter(x=>OKX.includes(uExt(x.name))).map(x=>{const k=uExt(x.name);return{name:x.name,size:x.size,unit:k==='csv'?'rows':'pages',n:Math.max(1,Math.round(x.size/(k==='csv'?65:k==='pdf'?38000:20000)))}});
+U.dz.addEventListener('dragenter',e=>{if(playing)return;e.preventDefault();U.drag++;const s=uSniff(e.dataTransfer);uDrag(s.bad?'bad':'over',s.n,s.bad)});
+U.dz.addEventListener('dragover',e=>{if(playing)return;e.preventDefault();e.dataTransfer.dropEffect=U.dz.classList.contains('bad')?'none':'copy'});
+U.dz.addEventListener('dragleave',()=>{if(playing)return;if(--U.drag<=0){U.drag=0;uDrag(null)}});
+U.dz.addEventListener('drop',e=>{if(playing)return;e.preventDefault();const bad=U.dz.classList.contains('bad');U.drag=0;uDrag(null);
+  if(bad)return;const all=[...e.dataTransfer.files],ok=uFromFiles(all);if(all.length>ok.length)U.live.textContent=`${all.length-ok.length} file${all.length-ok.length===1?'':'s'} skipped: PDF, CSV or DOCX only`;U.frozen=false;uAdd(ok)});
+addEventListener('dragover',e=>{if(S.scene==='upload'&&!U.dz.contains(e.target))e.preventDefault()});   // never let a missed drop open the file
+addEventListener('drop',e=>{if(S.scene==='upload'&&!U.dz.contains(e.target))e.preventDefault()});
+U.dz.addEventListener('click',()=>{if(!playing)U.input.click()});
+U.dz.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!playing){e.preventDefault();U.input.click()}});
+U.input.addEventListener('change',()=>{U.frozen=false;uAdd(uFromFiles(U.input.files));U.input.value=''});
+$('#upask').addEventListener('click',()=>{U.live.textContent='Opening Atlas with your sources'});
+function uReset(){
+  U.files.forEach(f=>f.gone=true);U.files=[];U.active=0;U.drag=0;U.frozen=false;
+  root.classList.add('instant');U.list.replaceChildren();U.ft.classList.remove('show','pre');U.dz.className='dz';uDrag(null,3,'.exe files');U.live.textContent='';
+  U.p.getAnimations().forEach(a=>a.cancel());
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
+}
+/* stills matching Figma frames 01–07 (08 is the Dark toggle) */
+function uSnap(state){
+  uReset();const i0=instant;instant=true;root.classList.add('instant');U.frozen=true;
+  const put=(k,st,meta,p)=>{const[f]=uAdd([SAMPLE[k]],{quiet:true});uState(f,st);uMeta(f,meta);if(p!=null)uBar(f,p);return f};
+  if(state==='u-over')uDrag('over',3);
+  else if(state==='u-bad')uDrag('bad',1,'.exe files');
+  else if(state==='u-uploading'){put('q3','up','3.1 of 4.8 MB · 4s left',.64);put('churn','up','0.2 of 1.2 MB · 9s left',.18);put('pricing','wait','Waiting to upload')}
+  else if(state==='u-reading'){put('q3','read','Reading 52 of 128 pages',.4);put('churn','ready',uReadyMeta(SAMPLE.churn));put('pricing','up','540 of 860 KB · 1s left',.63)}
+  else if(state==='u-large'){put('q3','ready',uReadyMeta(SAMPLE.q3));put('churn','ready',uReadyMeta(SAMPLE.churn));uAdd([SAMPLE.support],{quiet:true})}
+  else if(state==='u-done'){put('q3','ready',uReadyMeta(SAMPLE.q3));put('churn','ready',uReadyMeta(SAMPLE.churn));put('pricing','ready',uReadyMeta(SAMPLE.pricing));uFoot()}
+  instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));
+}
+/* scripted take: the cursor carries a ghost of what it's dragging */
+async function uCarry(id,label,ico,bad,n,drop){
+  const g=el('div','up-ghost');g.innerHTML=icon(ico,14)+`<span>${label}</span>`;cur.append(g);
+  curTo({x:cx,y:cy-40},0);await sleep(30,id);
+  curTo(U.dz,800,.5,.5);await sleep(450,id);uDrag(bad?'bad':'over',n,bad);await sleep(950,id);
+  if(drop){uDrag(null);g.remove();cur.classList.add('down');await sleep(120,id);cur.classList.remove('down');return true}
+  curTo({x:cx+180,y:cy+150},700);await sleep(250,id);uDrag(null);await sleep(450,id);g.remove();return false;
+}
+async function uploadTake(id,home){
+  curTo(home,0);
+  await uCarry(id,'setup.exe','file-02','.exe files',1,false);            // the zone says no before you let go
+  await sleep(500,id);
+  curTo(home,500);await sleep(500,id);
+  await uCarry(id,'3 files','file-02',null,3,true);uAdd([SAMPLE.q3,SAMPLE.churn,SAMPLE.pricing]);
+  curTo(home,800);await sleep(1400,id);
+  await uCarry(id,'Support export.csv','file-02',null,1,true);uAdd([SAMPLE.support]);   // too large: checked on drop
+  await sleep(900,id);
+  const bad=U.files.find(f=>f.state==='err');
+  if(bad){const r=bad.el.querySelector('.ur');curTo(r,700);await sleep(750,id);await click(id,r);uRemove(bad)}
+  await waitFor(()=>U.ft.classList.contains('show'),id);
+  await sleep(500,id);curTo($('#upask'),800);await sleep(2200,id);
+}
+async function uploadClear(id){uReset();await sleep(600,id)}
+
 /* stage */
 function layout(){
   const off=body.classList.contains('ui-off');
@@ -1743,7 +1998,7 @@ function layout(){
   let w=aw,h=ah;
   if(r){if(aw/ah>r){w=ah*r}else{h=aw/r}}
   Object.assign(frame.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',top:top+(ah-h)/2+'px'});
-  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',bw=ag?520:600,bh=ag?440:kp?500:tsc?480:700;const cm=S.scene==='cmdk';
+  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',bw=ag?520:600,bh=ag?440:kp?500:tsc?480:upl?560:700;const cm=S.scene==='cmdk';
   scale=cm?Math.min(S.size,(w*.9)/700,(h*.92)/660):Math.min(S.size,(w*.9)/bw,(h*.92)/bh);
   zoom.style.transform=`translate(-50%,-50%) scale(${scale})`;
   cur.style.width=cur.style.height=Math.round(22*Math.max(1,scale*.85))+'px';
@@ -1816,7 +2071,7 @@ async function pickerTake(id,home){
 }
 async function demo(){
   $('#snap').value='';
-  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();
+  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();
   const id=run;playing=true;
   frame.classList.add('demo');body.classList.add('ui-off');layout();
   try{
@@ -1824,7 +2079,7 @@ async function demo(){
       const f=frame.getBoundingClientRect(),home={x:f.width*.8,y:f.height*.9};
       curTo(home,0);if(S.cursor)cur.classList.add('show');
       await sleep(600,id);
-      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else await chatTake(id,home);
+      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else await chatTake(id,home);
       if(!S.loop)break;
       cur.classList.remove('show');
       if(S.scene==='agent'){await agentClear(id);continue}
@@ -1832,6 +2087,7 @@ async function demo(){
       if(S.scene==='cmdk'){cmdkReset();await sleep(700,id);continue}
       if(S.scene==='toast'){await toastClear(id);continue}
       if(S.scene==='hold'){await holdClear(id);continue}
+      if(S.scene==='upload'){await uploadClear(id);continue}
       await clear(true,id);
       if(S.scene==='picker'){resetPicker();await sleep(300,id)}
       await sleep(500,id);
@@ -1848,14 +2104,15 @@ $('#play').addEventListener('click',()=>demo().catch(noop));
 /* still states, for pairing a clip with a static shot */
 async function jump(state){
   if(playing)endDemo(false);
-  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();
+  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();
   if(!state)return;
   if(state.startsWith('a-')){if(S.scene!=='agent'){S.scene='agent';save();sync()}agentSnap(state);return}
   if(state.startsWith('k-')){if(S.scene!=='kpi'){S.scene='kpi';save();sync()}kpiSnap(state);return}
   if(state.startsWith('x-')){if(S.scene!=='cmdk'){S.scene='cmdk';save();sync()}cmdkSnap(state);return}
   if(state.startsWith('t-')){if(S.scene!=='toast'){S.scene='toast';save();sync()}toastSnap(state);return}
   if(state.startsWith('h-')){if(S.scene!=='hold'){S.scene='hold';save();sync()}holdSnap(state);return}
-  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'){S.scene='chat';save();sync()}
+  if(state.startsWith('u-')){if(S.scene!=='upload'){S.scene='upload';save();sync()}uSnap(state);return}
+  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'){S.scene='chat';save();sync()}
   const id=run;instant=true;root.classList.add('instant');
   try{
     if(state==='typed'){C.ta.value=DEMO_TEXT;onInput();C.comp.classList.add('focus')}
@@ -1882,7 +2139,7 @@ addEventListener('keydown',e=>{
   if(S.scene==='cmdk'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!playing)X.toggle();return}
   if(e.target===X.inp&&!playing)return;
   if(e.key==='Escape'){
-    if(playing){reset(false);tReset();hReset();endDemo(!EMBED)}
+    if(playing){reset(false);tReset();hReset();uReset();endDemo(!EMBED)}
     else if(C.pop.classList.contains('open'))closePicker();
     else if(body.classList.contains('ui-off')){body.classList.remove('ui-off');layout()}
     else if(typing)C.ta.blur();
@@ -1897,6 +2154,7 @@ addEventListener('keydown',e=>{
   else if(k==='r'&&S.scene==='cmdk'&&!playing){run++;cmdkReset()}
   else if(k==='r'&&S.scene==='toast'&&!playing){run++;tReset()}
   else if(k==='r'&&S.scene==='hold'&&!playing){run++;tReset();hReset()}
+  else if(k==='r'&&S.scene==='upload'&&!playing){run++;uReset()}
 });
 
 if(EMBED){

@@ -93,6 +93,21 @@ window.MIL = {
         'Undo comes from the toast stack, so the two components act as one system. Keyboard holds work too, without the press scale.'
       ],
       states: [['h-idle', 'Idle'], ['h-holding', 'Holding'], ['h-almost', 'Almost'], ['h-letgo', 'Let go'], ['h-deleted', 'Deleted'], ['h-empty', 'Empty'], ['h-keyboard', 'Keyboard']]
+    },
+    {
+      slug: 'upload', scene: 'upload', tag: 'Feedback', card: 'wave',
+      name: 'Upload dropzone',
+      blurb: 'A drop zone that answers while you drag, then shows each file uploading and being read.',
+      about: 'An “Add sources” panel for an AI assistant. The zone counts the files you’re carrying and names a type it can’t read before you let go. Files that are too big are stopped on drop, and each file shows two honest phases: uploading, then Atlas reading it.',
+      tryIt: ['Drag real PDF, CSV or DOCX files from your desktop onto the zone', 'Drag an image over it and watch it say no', 'Drop a file over 25 MB, then remove it', 'Tab to the zone and press Enter to browse'],
+      why: [
+        'The drag states are overlays that fade in, so no colour ever animates; the tile lifts 2px, which is all the “yes” it needs.',
+        'Size is checked on drop, so the error arrives before you wait for a failed upload, and it says by how much.',
+        'Each file has two phases with one bar: bytes up, then pages or rows read. Ready means Atlas can use it, not just that it arrived.',
+        'The zone steps aside into a slim row once files arrive, and the panel opens with a clip-path reveal instead of jumping.',
+        '“Ask Atlas” only appears once every source is ready. Nothing is uploaded anywhere: the progress is simulated.'
+      ],
+      states: [['u-idle', 'Idle'], ['u-over', 'Drag over'], ['u-bad', 'Rejected'], ['u-uploading', 'Uploading'], ['u-reading', 'Reading'], ['u-large', 'Too large'], ['u-done', 'Done']]
     }
   ]
 };
