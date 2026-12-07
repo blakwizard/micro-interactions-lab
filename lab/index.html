@@ -16,8 +16,8 @@
    COLOUR and TYPE: the file's semantic tokens (Cyan accent), Geist UI, Instrument Serif greeting.
    LAYOUT: thin control bar (H hides it) over a framed canvas: Fill / 1:1 / 4:5 / 16:9. */
 :root{--t:1;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.4,.64,1)}
-html[data-mode=light]{color-scheme:light;--outside:#E8E8E8;--canvas:#F5F5F5;--surface:#FFFFFF;--subtle:#F5F5F5;--elevated:#FFFFFF;--inverse:#171717;--hair:#E5E5E5;--strong:#D4D4D4;--t1:#0A0A0A;--t2:#737373;--t3:#A3A3A3;--tinv:#FAFAFA;--icon:#737373;--accent:#0E7490;--accent-h:#155E75;--accent-s:#ECFEFF;--accent-os:#0E7490;--on-accent:#FFFFFF;--ring:rgba(0,0,0,.025);--ring-a:rgba(14,116,144,.12);--pop-hover:#F5F5F5;--pop-div:#E5E5E5;--ok:#16A34A;--ok-bg:#F0FDF4;--ok-tx:#15803D;--err:#DC2626;--err-tx:#B91C1C;--warn:#F59E0B;--warn-bg:#FFFBEB;--warn-tx:#B45309;--shadow:0 0 0 1px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.12)}
-html[data-mode=dark]{color-scheme:dark;--outside:#000;--canvas:#0A0A0A;--surface:#171717;--subtle:#262626;--elevated:#262626;--inverse:#FAFAFA;--hair:#262626;--strong:#404040;--t1:#FAFAFA;--t2:#A3A3A3;--t3:#737373;--tinv:#0A0A0A;--icon:#A3A3A3;--accent:#22D3EE;--accent-h:#67E8F9;--accent-s:#083344;--accent-os:#67E8F9;--on-accent:#0A0A0A;--ring:rgba(255,255,255,.03);--ring-a:rgba(34,211,238,.16);--pop-hover:rgba(255,255,255,.07);--pop-div:rgba(255,255,255,.08);--ok:#22C55E;--ok-bg:#052E16;--ok-tx:#4ADE80;--err:#EF4444;--err-tx:#F87171;--warn:#F59E0B;--warn-bg:#451A03;--warn-tx:#FBBF24;--shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 32px rgba(0,0,0,.5)}
+html[data-mode=light]{color-scheme:light;--outside:#E8E8E8;--canvas:#F5F5F5;--surface:#FFFFFF;--subtle:#F5F5F5;--elevated:#FFFFFF;--inverse:#171717;--hair:#E5E5E5;--strong:#D4D4D4;--t1:#0A0A0A;--t2:#737373;--t3:#A3A3A3;--tinv:#FAFAFA;--icon:#737373;--accent:#0E7490;--accent-h:#155E75;--accent-s:#ECFEFF;--accent-os:#0E7490;--on-accent:#FFFFFF;--ring:rgba(0,0,0,.025);--ring-a:rgba(14,116,144,.12);--pop-hover:#F5F5F5;--pop-div:#E5E5E5;--ok:#16A34A;--ok-bg:#F0FDF4;--ok-tx:#15803D;--err:#DC2626;--err-tx:#B91C1C;--err-bg:#FEF2F2;--on-err:#FFFFFF;--warn:#F59E0B;--warn-bg:#FFFBEB;--warn-tx:#B45309;--shadow:0 0 0 1px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.12)}
+html[data-mode=dark]{color-scheme:dark;--outside:#000;--canvas:#0A0A0A;--surface:#171717;--subtle:#262626;--elevated:#262626;--inverse:#FAFAFA;--hair:#262626;--strong:#404040;--t1:#FAFAFA;--t2:#A3A3A3;--t3:#737373;--tinv:#0A0A0A;--icon:#A3A3A3;--accent:#22D3EE;--accent-h:#67E8F9;--accent-s:#083344;--accent-os:#67E8F9;--on-accent:#0A0A0A;--ring:rgba(255,255,255,.03);--ring-a:rgba(34,211,238,.16);--pop-hover:rgba(255,255,255,.07);--pop-div:rgba(255,255,255,.08);--ok:#22C55E;--ok-bg:#052E16;--ok-tx:#4ADE80;--err:#EF4444;--err-tx:#F87171;--err-bg:#450A0A;--on-err:#FFFFFF;--warn:#F59E0B;--warn-bg:#451A03;--warn-tx:#FBBF24;--shadow:0 0 0 1px rgba(255,255,255,.04),0 12px 32px rgba(0,0,0,.5)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--outside);color:var(--t1);font:14px/20px Geist,system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
@@ -450,6 +450,46 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .tq-i .tq-m.in,.tq-i .tq-m.out{transform:scale(.8)}
 @media (prefers-reduced-motion:reduce){.tq{transition-property:opacity}.ts .spin{animation:none}.tq-m.in,.tq-m.out,.tq-i .tq-m.in,.tq-i .tq-m.out{transform:none}}
 
+/* ── Hold to delete (Figma: Hold to delete · draft v1; card 520, button 156×36 r8) ──
+   The fill is a timer, so it's linear (2s) and it's clip-path, never width. Letting go drains it in 200ms:
+   exits are faster than entries. The white label is a second copy under the same clip, so text turns white
+   exactly where the red is. After it fires: toast now, card out (200ms), empty state in (250ms) — never overlapping. */
+.frame[data-scene=hold] #chat,.frame:not([data-scene=hold]) #hold{display:none}
+.hd{--eo:cubic-bezier(.23,1,.32,1);position:relative;width:600px;height:480px}
+.hd-card{position:absolute;left:40px;top:116px;width:520px;background:var(--surface);border:1px solid var(--hair);border-radius:12px;transform-origin:50% 50%;
+  transition:opacity calc(250ms*var(--t)) var(--eo),transform calc(250ms*var(--t)) var(--eo)}
+.hd-card.gone{opacity:0;transform:scale(.98);pointer-events:none;transition-duration:calc(200ms*var(--t))}
+.hd-proj{display:flex;align-items:center;gap:12px;padding:20px;border-bottom:1px solid var(--hair)}
+.hd-tile{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--subtle);color:var(--icon);flex:none}
+.hd-n,.hd-t{font-weight:500}
+.hd-m,.hd-d{font-size:13px;line-height:18px;color:var(--t2)}
+.hd-row{display:flex;align-items:center;gap:24px;padding:20px}
+.hd-tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.hd-d{display:grid;min-height:36px;align-items:start}.hd-d>*{grid-area:1/1}
+.hd-d .hint{color:var(--t1)}
+.hb{position:relative;flex:none;width:156px;height:36px;border-radius:8px;background:var(--err-bg);color:var(--err-tx);font-weight:500;overflow:hidden;
+  touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform calc(160ms*var(--t)) var(--eo)}
+.hb.hold:not(.kb){transform:scale(.97)}
+.hb:focus-visible,.hb.fv{outline:2px solid var(--accent);outline-offset:2px}
+.hb-l{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px}
+.hb-f{position:absolute;inset:0;background:var(--err);color:var(--on-err);clip-path:inset(0 100% 0 0);transition:clip-path calc(200ms*var(--t)) var(--eo)}
+.hb.hold .hb-f{clip-path:inset(0 0 0 0);transition:clip-path calc(2000ms*var(--t)) linear}
+.hb.done .hb-f{clip-path:inset(0 0 0 0);transition:none}
+.hb.snap .hb-f,.hb.snap{transition:none}
+.hb-v{display:grid}.hb-v>*{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
+.hb-v .hb-b{opacity:0;transform:scale(.8)}
+.hb.done .hb-v .hb-a{opacity:0;transform:scale(.8)}.hb.done .hb-v .hb-b{opacity:1;transform:none}
+.hd-empty{position:absolute;left:130px;top:132px;width:340px;display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;transform:translateY(4px);pointer-events:none;
+  transition:opacity calc(150ms*var(--t)) var(--eo),transform calc(150ms*var(--t)) var(--eo)}
+.hd-empty.show{opacity:1;transform:none;pointer-events:auto;transition-duration:calc(250ms*var(--t))}
+.hd-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--surface);border:1px solid var(--hair);color:var(--icon);margin-bottom:16px}
+.hd-et{font-weight:500;margin-bottom:4px}
+.hd-el{font-size:13px;line-height:18px;color:var(--t2);margin-bottom:20px}
+.hd-new{height:36px;padding:0 14px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
+.hd-new:active{transform:scale(.97)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.hb.hold:not(.kb),.hd-new:active{transform:none}.hb:not(.hold) .hb-f{transition:none}.hd-card.gone,.hd-empty{transform:none}.hb-v>*{transform:none!important}}
+
 /* ── embed mode (library site) ── */
 body.embed{background:transparent}
 body.embed .frame{background:transparent!important;border-radius:0}
@@ -470,6 +510,10 @@ html.rm .cx-chip.enter,html.rm .cx-in-a,html.rm .cx-out-a{animation-name:fade}
 html.rm .tq{transition-property:opacity}
 html.rm .ts .spin{animation:none}
 html.rm .tq-m.in,html.rm .tq-m.out{transform:none!important}
+html.rm .hb.hold:not(.kb){transform:none}
+html.rm .hb:not(.hold) .hb-f{transition:none}
+html.rm .hd-card.gone,html.rm .hd-empty{transform:none}
+html.rm .hb-v>*{transform:none!important}
 </style>
 </head>
 <body>
@@ -482,18 +526,19 @@ html.rm .tq-m.in,html.rm .tq-m.out{transform:none!important}
     <button data-set="scene" data-v="cmdk">⌘K palette</button>
     <button data-set="scene" data-v="kpi">Usage KPI</button>
     <button data-set="scene" data-v="toast">Toast stack</button>
+    <button data-set="scene" data-v="hold">Hold to delete</button>
   </div>
   <button class="play" id="play"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Play demo <kbd>D</kbd></button>
   <div class="grp"><span class="lbl">State</span>
     <select id="snap" aria-label="Jump to a still state">
-      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup>
+      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup>
     </select></div>
   <div class="grp"><button data-set="mode" data-v="light">Light</button><button data-set="mode" data-v="dark">Dark</button></div>
   <div class="grp"><span class="lbl">Frame</span><button data-set="ratio" data-v="fill">Fill</button><button data-set="ratio" data-v="1:1">1:1</button><button data-set="ratio" data-v="4:5">4:5</button><button data-set="ratio" data-v="4:3">4:3</button><button data-set="ratio" data-v="16:9">16:9</button></div>
   <div class="grp"><span class="lbl">Size</span><button data-set="size" data-v="1">1×</button><button data-set="size" data-v="1.25">1.25×</button><button data-set="size" data-v="1.5">1.5×</button></div>
   <div class="grp"><span class="lbl">Speed</span><button data-set="slow" data-v="1">1×</button><button data-set="slow" data-v="2">0.5×</button></div>
   <div class="grp"><button data-tog="cursor">Cursor</button><button data-tog="keys">Keys</button><button data-tog="loop">Loop</button></div>
-  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · <kbd>R</kbd> reset</span>
+  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · <kbd>R</kbd> reset</span>
 </header>
 
 <main class="frame" id="frame">
@@ -596,6 +641,26 @@ html.rm .tq-m.in,html.rm .tq-m.out{transform:none!important}
         <button class="ts-b" type="button" data-k="hubspot"><span class="i" style="--s:16px;--m:url(assets/reload.svg)"></span>Sync HubSpot</button>
       </div>
       <div class="toaster" id="toaster" role="region" aria-label="Notifications" aria-live="polite"></div>
+    </section>
+    <section class="hd" id="hold" aria-label="Hold to delete">
+      <div class="hd-card" id="hdcard">
+        <div class="hd-proj"><span class="hd-tile"><span class="i" style="--s:18px;--m:url(assets/folder-01.svg)"></span></span><div><div class="hd-n">Q3 churn analysis</div><div class="hd-m">14 reports · 3 automations · edited 2h ago</div></div></div>
+        <div class="hd-row">
+          <div class="hd-tx"><div class="hd-t">Delete project</div><div class="hd-d" id="hdd"><span class="tq-m">Removes the project and everything in it. You can undo for 7 seconds.</span></div></div>
+          <button class="hb" id="hb" type="button" aria-label="Hold to delete Q3 churn analysis" aria-describedby="hbhint">
+            <span class="hb-l"><span class="hb-v"><span class="hb-a"><span class="i" style="--s:16px;--m:url(assets/delete-02.svg)"></span>Hold to delete</span><span class="hb-b"><span class="i" style="--s:16px;--m:url(assets/tick-02.svg)"></span>Deleted</span></span></span>
+            <span class="hb-f" aria-hidden="true"><span class="hb-l"><span class="hb-v"><span class="hb-a"><span class="i" style="--s:16px;--m:url(assets/delete-02.svg)"></span>Hold to delete</span><span class="hb-b"><span class="i" style="--s:16px;--m:url(assets/tick-02.svg)"></span>Deleted</span></span></span></span>
+          </button>
+          <span class="sr" id="hbhint">Press and hold for 2 seconds</span>
+        </div>
+      </div>
+      <div class="hd-empty" id="hdempty" aria-hidden="true">
+        <span class="hd-mark"><span class="i" style="--s:22px;--m:url(assets/folder-01.svg)"></span></span>
+        <div class="hd-et">No projects yet</div>
+        <div class="hd-el">Projects hold your reports and automations. Start one from a template or a blank page.</div>
+        <button class="hd-new" id="hdnew" type="button" tabindex="-1">New project</button>
+      </div>
+      <div class="sr" id="hdlive" aria-live="polite"></div>
     </section>
   </div>
   <div class="cur" id="cur"><svg viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.3 3 6.6 2.7-1.2-3-6.5h6.2z" fill="#0A0A0A" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
@@ -1367,6 +1432,7 @@ const TOASTS={
   export:{type:'ok',icon:'check-circle',title:'Report exported',desc:'Q3 churn analysis.pdf · 2.4 MB',action:'Open',timed:true},
   invite:{type:'neu',icon:'user-add-01',title:'Invite sent to Ada Okafor',desc:'Editor access · Growth workspace',action:'Undo',timed:true},
   sync:{type:'work',title:'Syncing contacts',desc:'0 of 1,284 rows',work:{total:1284,ms:2600,done:{type:'ok',icon:'check-circle',title:'Synced 1,284 contacts',desc:'HubSpot → Atlas · just now',action:'View'}}},
+  deleted:{type:'neu',icon:'delete-02',title:'Project deleted',desc:'Q3 churn analysis · 14 reports',action:'Undo',timed:true,undo:true},
   hubspot:{type:'err',icon:'alert-circle',title:'Couldn’t sync HubSpot',desc:'Access token expired',action:'Reconnect'}
 };
 const tLine=s=>{const e=el('span','tq-m');e.textContent=s;return e};
@@ -1381,6 +1447,7 @@ function tBuild(t){
   return e;
 }
 const tLive=()=>T.list.filter(t=>!t.out);
+function tHost(){const h=S.scene==='hold'?$('#hold'):$('#toast');if(T.box.parentNode!==h){tReset();h.append(T.box)}}
 function tLayout(){
   const live=tLive();let acc=0;
   live.forEach((t,i)=>{
@@ -1415,6 +1482,7 @@ function tTimers(){
   });
 }
 function tAdd(k,{quiet=false,work=true}={}){
+  tHost();
   const t={c:Object.assign({},TOASTS[k]),dx:0};t.el=tBuild(t);
   T.box.append(t.el);T.list.unshift(t);T.frozen=false;
   if(quiet||instant){   // fired from the keyboard (or a still): no motion, the pile just is
@@ -1529,7 +1597,7 @@ document.documentElement.addEventListener('pointerleave',()=>T.drag&&tRelease())
 T.box.addEventListener('click',e=>{
   if(playing)return;const b=e.target.closest('button'),t=b?.closest('.tq')?._t;if(!t||t.out)return;
   if(b.classList.contains('tq-close'))tDismiss(t);
-  else if(b.classList.contains('tq-a')){if(t.c.action==='Reconnect')tReconnect(t,run).catch(noop);else tDismiss(t)}
+  else if(b.classList.contains('tq-a')){if(t.c.action==='Reconnect')tReconnect(t,run).catch(noop);else{if(t.c.undo)hUndo();tDismiss(t)}}
 });
 $('#tsacts').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b||playing)return;tAdd(b.dataset.k,{quiet:e.detail===0})});
 document.addEventListener('visibilitychange',tTimers);
@@ -1574,6 +1642,96 @@ async function toastTake(id,home){
 }
 async function toastClear(id){tLive().forEach(t=>tDismiss(t));await sleep(400,id);tReset();await sleep(300,id)}
 
+/* ── Hold to delete ──
+   One gesture, three outcomes: let go early (drain + a hint in place of the description), hold 2s (fire),
+   or lose the pointer (treated as letting go). Pointer and keyboard (Space/Enter) share the same path; keys
+   get no press scale because the fill is progress, not decoration. */
+const H={b:$('#hb'),card:$('#hdcard'),empty:$('#hdempty'),d:$('#hdd'),live:$('#hdlive'),hold:false,t0:0,done:false,pid:null,hintT:0,goT:0,fT:0};
+const HOLD=2000,DESC='Removes the project and everything in it. You can undo for 7 seconds.';
+function hDesc(str,hint){const n=el('span','tq-m'+(hint?' hint':''));n.textContent=str;swapIn(H.d,n)}
+function hPress(kb){
+  if(H.done||H.hold)return;
+  if(H.d.querySelector('.hint:not(.out)')){clearTimeout(H.hintT);hDesc(DESC)}   // you're doing it right now: the hint steps aside
+  H.hold=true;H.t0=performance.now();H.b.classList.toggle('kb',!!kb);H.b.classList.add('hold');
+  clearTimeout(H.fT);H.fT=setTimeout(hFire,HOLD*S.slow+40);   // backstop; transitionend normally fires first
+}
+function hRelease(){
+  if(!H.hold)return;H.hold=false;clearTimeout(H.fT);
+  if(H.done)return;
+  H.b.classList.remove('hold');
+  if(performance.now()-H.t0<HOLD*S.slow){   // let go early: explain in place, no shake
+    clearTimeout(H.hintT);hDesc('Keep holding. It takes 2 seconds.',true);
+    H.hintT=setTimeout(()=>hDesc(DESC),2500*S.slow);
+  }
+}
+H.b.querySelector('.hb-f').addEventListener('transitionend',e=>{if(e.propertyName==='clip-path'&&H.hold)hFire()});
+function hFire(){
+  if(H.done||!H.hold)return;H.done=true;H.hold=false;clearTimeout(H.fT);clearTimeout(H.hintT);
+  H.b.classList.remove('hold','kb');H.b.classList.add('done');
+  if(H.d.textContent!==DESC)hDesc(DESC);
+  const hadFocus=H.card.contains(document.activeElement);
+  tAdd('deleted');                                         // the toast comes up first
+  H.live.textContent='Project deleted, undo available';
+  const id=run;
+  H.goT=setTimeout(()=>{if(id!==run)return;
+    H.card.classList.add('gone');H.card.inert=true;          // then the project leaves…
+    H.goT=setTimeout(()=>{if(id!==run)return;H.empty.classList.add('show');H.empty.removeAttribute('aria-hidden');$('#hdnew').tabIndex=0;if(hadFocus)$('#hdnew').focus({preventScroll:true})},280*S.slow);   // …and the page falls back to its empty state
+  },300*S.slow);
+}
+function hRestore(){   // undo, or "New project": the card comes back ready to go again
+  clearTimeout(H.goT);H.empty.classList.remove('show');H.empty.setAttribute('aria-hidden','true');$('#hdnew').tabIndex=-1;
+  H.b.classList.add('snap');H.b.classList.remove('done','hold','kb');H.b.offsetWidth;   // no reverse sweep
+  requestAnimationFrame(()=>H.b.classList.remove('snap'));
+  const ae=document.activeElement,move=ae&&(H.empty.contains(ae)||T.box.contains(ae));
+  H.done=false;H.card.inert=false;H.card.classList.remove('gone');
+  if(move)H.b.focus({preventScroll:true});   // focus follows the project back
+}
+function hUndo(){hRestore();H.live.textContent='Project restored'}
+H.b.addEventListener('pointerdown',e=>{if(playing||e.button!==0)return;e.preventDefault();H.pid=e.pointerId;try{H.b.setPointerCapture(e.pointerId)}catch{}hPress(false)});
+const hUp=e=>{if(H.pid===null||(e.pointerId!==undefined&&e.pointerId!==H.pid))return;H.pid=null;hRelease()};
+H.b.addEventListener('pointerup',hUp);H.b.addEventListener('pointercancel',hUp);H.b.addEventListener('lostpointercapture',hUp);
+window.addEventListener('blur',()=>{H.pid=null;hRelease()});
+H.b.addEventListener('contextmenu',e=>e.preventDefault());   // a long press must not open the OS menu
+H.b.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(!e.repeat&&!playing)hPress(true)}});
+H.b.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();hRelease()}});
+H.b.addEventListener('click',e=>e.preventDefault());
+$('#hdnew').addEventListener('click',()=>{if(playing)return;tLive().filter(t=>t.c.undo).forEach(t=>tDismiss(t));hRestore();H.live.textContent=''});
+function hReset(){
+  clearTimeout(H.fT);clearTimeout(H.hintT);clearTimeout(H.goT);H.hold=false;H.done=false;H.pid=null;
+  root.classList.add('instant');
+  H.b.className='hb';H.b.querySelector('.hb-f').style.clipPath='';H.card.className='hd-card';H.card.inert=false;
+  H.empty.classList.remove('show');H.empty.setAttribute('aria-hidden','true');H.d.replaceChildren(tLine(DESC));H.live.textContent='';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
+}
+/* stills matching Figma frames 01–07 (08 is the Dark toggle) */
+function holdSnap(state){
+  hReset();tReset();const i0=instant;instant=true;root.classList.add('instant');
+  const fill=p=>{H.b.classList.add('snap');H.b.querySelector('.hb-f').style.clipPath=`inset(0 ${Math.round((1-p)*1000)/10}% 0 0)`};
+  if(state==='h-holding')fill(.4);
+  else if(state==='h-almost')fill(.85);
+  else if(state==='h-letgo'){fill(.2);H.d.replaceChildren(Object.assign(el('span','tq-m hint'),{textContent:'Keep holding. It takes 2 seconds.'}))}
+  else if(state==='h-deleted'){H.b.classList.add('done');tHost();tAdd('deleted');T.frozen=true;tTimers()}
+  else if(state==='h-empty'){H.b.classList.add('done');H.card.classList.add('gone');H.empty.classList.add('show');tHost();tAdd('deleted');T.frozen=true;tTimers()}
+  else if(state==='h-keyboard'){fill(.4);H.b.classList.add('fv');H.d.replaceChildren(tLine('Hold Space or Enter to delete. Let go to cancel.'))}
+  instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));
+}
+async function hHoldFor(id,ms){cur.classList.add('down');hPress(null);try{await sleep(ms,id)}finally{cur.classList.remove('down')}hRelease()}
+async function holdTake(id,home){
+  tHost();
+  curTo(H.b,900,.5,.5);await sleep(1000,id);
+  await hHoldFor(id,850);                       // let go early: the fill drains, the hint explains
+  await sleep(1700,id);
+  await hHoldFor(id,HOLD+150);                  // hold it out: deleted → toast → empty state
+  curTo(home,800);await sleep(1900,id);
+  const u=tLive().find(t=>t.c.undo);
+  if(u){const a=u.el.querySelector('.tq-a');curTo(a,800);await sleep(850,id);await click(id,a);hUndo();tDismiss(u)}
+  await sleep(1300,id);
+  curTo(H.b,800,.5,.5);await sleep(850,id);
+  await hHoldFor(id,HOLD+150);
+  curTo(home,900);await sleep(3200,id);
+}
+async function holdClear(id){tLive().forEach(t=>tDismiss(t));await sleep(300,id);hRestore();await sleep(500,id);tReset();hReset()}
+
 /* stage */
 function layout(){
   const off=body.classList.contains('ui-off');
@@ -1583,7 +1741,7 @@ function layout(){
   let w=aw,h=ah;
   if(r){if(aw/ah>r){w=ah*r}else{h=aw/r}}
   Object.assign(frame.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',top:top+(ah-h)/2+'px'});
-  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast',bw=ag?520:600,bh=ag?440:kp?500:tsc?480:700;const cm=S.scene==='cmdk';
+  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',bw=ag?520:600,bh=ag?440:kp?500:tsc?480:700;const cm=S.scene==='cmdk';
   scale=cm?Math.min(S.size,(w*.9)/700,(h*.92)/660):Math.min(S.size,(w*.9)/bw,(h*.92)/bh);
   zoom.style.transform=`translate(-50%,-50%) scale(${scale})`;
   cur.style.width=cur.style.height=Math.round(22*Math.max(1,scale*.85))+'px';
@@ -1656,7 +1814,7 @@ async function pickerTake(id,home){
 }
 async function demo(){
   $('#snap').value='';
-  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();
+  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();
   const id=run;playing=true;
   frame.classList.add('demo');body.classList.add('ui-off');layout();
   try{
@@ -1664,13 +1822,14 @@ async function demo(){
       const f=frame.getBoundingClientRect(),home={x:f.width*.8,y:f.height*.9};
       curTo(home,0);if(S.cursor)cur.classList.add('show');
       await sleep(600,id);
-      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else await chatTake(id,home);
+      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else await chatTake(id,home);
       if(!S.loop)break;
       cur.classList.remove('show');
       if(S.scene==='agent'){await agentClear(id);continue}
       if(S.scene==='kpi'){await kpiClear(id);continue}
       if(S.scene==='cmdk'){cmdkReset();await sleep(700,id);continue}
       if(S.scene==='toast'){await toastClear(id);continue}
+      if(S.scene==='hold'){await holdClear(id);continue}
       await clear(true,id);
       if(S.scene==='picker'){resetPicker();await sleep(300,id)}
       await sleep(500,id);
@@ -1687,13 +1846,14 @@ $('#play').addEventListener('click',()=>demo().catch(noop));
 /* still states, for pairing a clip with a static shot */
 async function jump(state){
   if(playing)endDemo(false);
-  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();
+  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();
   if(!state)return;
   if(state.startsWith('a-')){if(S.scene!=='agent'){S.scene='agent';save();sync()}agentSnap(state);return}
   if(state.startsWith('k-')){if(S.scene!=='kpi'){S.scene='kpi';save();sync()}kpiSnap(state);return}
   if(state.startsWith('x-')){if(S.scene!=='cmdk'){S.scene='cmdk';save();sync()}cmdkSnap(state);return}
   if(state.startsWith('t-')){if(S.scene!=='toast'){S.scene='toast';save();sync()}toastSnap(state);return}
-  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'){S.scene='chat';save();sync()}
+  if(state.startsWith('h-')){if(S.scene!=='hold'){S.scene='hold';save();sync()}holdSnap(state);return}
+  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'){S.scene='chat';save();sync()}
   const id=run;instant=true;root.classList.add('instant');
   try{
     if(state==='typed'){C.ta.value=DEMO_TEXT;onInput();C.comp.classList.add('focus')}
@@ -1720,7 +1880,7 @@ addEventListener('keydown',e=>{
   if(S.scene==='cmdk'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!playing)X.toggle();return}
   if(e.target===X.inp&&!playing)return;
   if(e.key==='Escape'){
-    if(playing){reset(false);tReset();endDemo(!EMBED)}
+    if(playing){reset(false);tReset();hReset();endDemo(!EMBED)}
     else if(C.pop.classList.contains('open'))closePicker();
     else if(body.classList.contains('ui-off')){body.classList.remove('ui-off');layout()}
     else if(typing)C.ta.blur();
@@ -1734,6 +1894,7 @@ addEventListener('keydown',e=>{
   else if(k==='r'&&S.scene==='kpi'&&!playing){run++;kReset()}
   else if(k==='r'&&S.scene==='cmdk'&&!playing){run++;cmdkReset()}
   else if(k==='r'&&S.scene==='toast'&&!playing){run++;tReset()}
+  else if(k==='r'&&S.scene==='hold'&&!playing){run++;tReset();hReset()}
 });
 
 if(EMBED){

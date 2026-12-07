@@ -78,6 +78,21 @@ window.MIL = {
         'Fired from the keyboard, a toast just appears. No motion on keyboard actions.'
       ],
       states: [['t-enter', 'Enter'], ['t-stacked', 'Stacked'], ['t-expanded', 'Expanded'], ['t-working', 'Working'], ['t-swipe', 'Swipe'], ['t-error', 'Error']]
+    },
+    {
+      slug: 'hold', scene: 'hold', tag: 'Feedback', card: 'wave',
+      name: 'Hold to delete',
+      blurb: 'A destructive button you have to mean: hold it for two seconds, or let go and nothing happens.',
+      about: 'A danger-zone card for a SaaS project. Holding the button sweeps a red fill across it; letting go early drains it and explains why. When it fires, the project leaves, the page falls back to its empty state and Undo waits in a toast.',
+      tryIt: ['Tap the button once and read what it says', 'Press and hold until it turns into Deleted', 'Hit Undo on the toast to bring the project back', 'Tab to the button and hold Space'],
+      why: [
+        'The fill is a timer, so it runs linear for 2s. It’s a clip-path, so nothing reflows, and the white label sits under the same clip.',
+        'Letting go drains it in 200ms. Backing out should be faster than committing.',
+        'A quick tap doesn’t shake; the description changes to tell you to keep holding.',
+        'The card says what you’ll lose before you hold, and once it’s gone the page shows its empty state, not a ghost of the card.',
+        'Undo comes from the toast stack, so the two components act as one system. Keyboard holds work too, without the press scale.'
+      ],
+      states: [['h-idle', 'Idle'], ['h-holding', 'Holding'], ['h-almost', 'Almost'], ['h-letgo', 'Let go'], ['h-deleted', 'Deleted'], ['h-empty', 'Empty'], ['h-keyboard', 'Keyboard']]
     }
   ]
 };
