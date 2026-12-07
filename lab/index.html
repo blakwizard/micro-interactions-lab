@@ -456,7 +456,7 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
    exactly where the red is. After it fires: toast now, card out (200ms), empty state in (250ms) — never overlapping. */
 .frame[data-scene=hold] #chat,.frame:not([data-scene=hold]) #hold{display:none}
 .hd{--eo:cubic-bezier(.23,1,.32,1);position:relative;width:600px;height:480px}
-.hd-card{position:absolute;left:40px;top:116px;width:520px;background:var(--surface);border:1px solid var(--hair);border-radius:12px;transform-origin:50% 50%;
+.hd-card{position:absolute;left:40px;top:96px;width:520px;background:var(--surface);border:1px solid var(--hair);border-radius:12px;transform-origin:50% 50%;
   transition:opacity calc(250ms*var(--t)) var(--eo),transform calc(250ms*var(--t)) var(--eo)}
 .hd-card.gone{opacity:0;transform:scale(.98);pointer-events:none;transition-duration:calc(200ms*var(--t))}
 .hd-proj{display:flex;align-items:center;gap:12px;padding:20px;border-bottom:1px solid var(--hair)}
@@ -479,12 +479,14 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .hb-v{display:grid}.hb-v>*{grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
 .hb-v .hb-b{opacity:0;transform:scale(.8)}
 .hb.done .hb-v .hb-a{opacity:0;transform:scale(.8)}.hb.done .hb-v .hb-b{opacity:1;transform:none}
-.hd-empty{position:absolute;left:130px;top:132px;width:340px;display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;transform:translateY(4px);pointer-events:none;
+/* the empty state takes the card's place on its own surface, so it reads on any page background */
+.hd-empty{position:absolute;left:40px;top:96px;width:520px;padding:32px;background:var(--surface);border:1px solid var(--hair);border-radius:12px;display:flex;flex-direction:column;align-items:center;text-align:center;opacity:0;transform:translateY(4px);pointer-events:none;
   transition:opacity calc(150ms*var(--t)) var(--eo),transform calc(150ms*var(--t)) var(--eo)}
 .hd-empty.show{opacity:1;transform:none;pointer-events:auto;transition-duration:calc(250ms*var(--t))}
 .hd-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--surface);border:1px solid var(--hair);color:var(--icon);margin-bottom:16px}
 .hd-et{font-weight:500;margin-bottom:4px}
-.hd-el{font-size:13px;line-height:18px;color:var(--t2);margin-bottom:20px}
+.hd-el{max-width:340px;font-size:13px;line-height:18px;color:var(--t2);margin-bottom:20px}
+.hd-mark{background:var(--subtle);border-color:transparent}
 .hd-new{height:36px;padding:0 14px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
 .hd-new:active{transform:scale(.97)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
