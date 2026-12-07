@@ -533,15 +533,16 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .uf-n{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uf-m{display:grid;font-size:13px;line-height:18px;color:var(--t2);font-variant-numeric:tabular-nums}.uf-m>*{grid-area:1/1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uf[data-s=err] .uf-m{color:var(--err-tx)}
-.uf-r{flex:none;display:grid;width:28px;height:28px}
-.uf-r>*{grid-area:1/1;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
-.ux{border-radius:8px;color:var(--icon)}.us{color:var(--icon)}.uo{color:var(--ok);transform:scale(.8)}
-.uf[data-s=up] .ux,.uf[data-s=wait] .ux,.uf[data-s=held] .ux,.uf[data-s=read] .us,.uf[data-s=ready] .uo{opacity:1;pointer-events:auto}
+/* two fixed slots: status, then action. Nothing hops sideways when a file turns ready */
+.uf-s,.uf-k{flex:none;display:grid;width:28px;height:28px}
+.uf-s>*,.uf-k>*{grid-area:1/1;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
+.ux,.ud{border-radius:8px;color:var(--icon)}.us{color:var(--icon)}.uo{color:var(--ok);transform:scale(.8)}
+.uf[data-s=read] .us,.uf[data-s=ready] .uo,.uf[data-s=up] .ux,.uf[data-s=wait] .ux,.uf[data-s=held] .ux,.uf[data-s=read] .ux,.uf[data-s=ready] .ud{opacity:1;pointer-events:auto}
 .uf[data-s=ready] .uo{transform:none}
-@media (hover:hover) and (pointer:fine){.ux:hover{background:var(--subtle);color:var(--t1)}}
+@media (hover:hover) and (pointer:fine){.ux:hover{background:var(--subtle);color:var(--t1)}.ud:hover{background:var(--err-bg);color:var(--err-tx)}}
 .ur{display:none;flex:none;height:26px;padding:0 10px;border-radius:8px;background:var(--subtle);font-size:12px;line-height:16px;font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
 .ur:active,.ur.press,.up-ask:active,.up-ask.press{transform:scale(.97)}
-.uf[data-s=err] .ur{display:block}.uf[data-s=err] .uf-r{display:none}
+.uf[data-s=err] .ur{display:block}.uf[data-s=err] .uf-s,.uf[data-s=err] .uf-k{display:none}
 .uf-b{position:absolute;left:12px;right:12px;bottom:0;height:2px;border-radius:1px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);
   transition:transform calc(300ms*var(--t)) var(--eo),opacity calc(150ms*var(--t)) ease}
 .uf-b.reset{transition:none}
@@ -1858,9 +1859,10 @@ function uGrow(mutate){
 function uRow(f){
   const e=el('div','uf');e.dataset.s=f.state;e._f=f;
   e.innerHTML=`<span class="uf-t">${uTag(uExt(f.name))}</span><div class="uf-x"><span class="uf-n"></span><span class="uf-m"></span></div>`+
-    `<span class="uf-r"><button class="ux" type="button" aria-label="Cancel upload">${icon('cancel-01',14)}</button><span class="us"><span class="spin">${icon('loading-03',16)}</span></span><span class="uo">${icon('check-circle',18)}</span></span>`+
+    `<span class="uf-s"><span class="us"><span class="spin">${icon('loading-03',16)}</span></span><span class="uo">${icon('check-circle',18)}</span></span>`+
+    `<span class="uf-k"><button class="ux" type="button">${icon('cancel-01',14)}</button><button class="ud" type="button">${icon('delete-02',16)}</button></span>`+
     `<button class="ur" type="button">Remove</button><div class="uf-b"></div>`;
-  e.querySelector('.uf-n').textContent=f.name;e.querySelector('.uf-m').append(tLine(f.meta||''));
+  e.querySelector('.uf-n').textContent=f.name;e.querySelector('.ux').setAttribute('aria-label','Cancel '+f.name);e.querySelector('.ud').setAttribute('aria-label','Remove '+f.name);e.querySelector('.uf-m').append(tLine(f.meta||''));
   f.el=e;f.bar=e.querySelector('.uf-b');return e;
 }
 const uMeta=(f,s,morph)=>{f.meta=s;const box=f.el.querySelector('.uf-m');if(morph)swapIn(box,tLine(s));else{const m=box.querySelector('.tq-m:not(.out)');if(m)m.textContent=s}};
@@ -1933,15 +1935,16 @@ function uRemove(f){
   const e=f.el,d=e.offsetHeight+8,sib=[...U.list.children,U.ft].filter(x=>x!==e&&x.offsetParent);
   const before=new Map(sib.map(x=>[x,x.getBoundingClientRect().top]));
   e.classList.add('out');
-  if(!instant)U.p.animate([{clipPath:'inset(0 0 0px 0 round 12px)'},{clipPath:`inset(0 0 ${d}px 0 round 12px)`}],{duration:160*S.slow,easing:EO});
+  const last=!U.files.some(x=>x!==f&&!x.gone);
+  if(!instant&&!last)U.p.animate([{clipPath:'inset(0 0 0px 0 round 12px)'},{clipPath:`inset(0 0 ${d}px 0 round 12px)`}],{duration:160*S.slow,easing:EO});
   setTimeout(()=>{
     e.remove();U.files=U.files.filter(x=>x!==f);
-    if(!U.files.length){U.dz.classList.remove('has');U.ft.classList.remove('show','pre')}
+    if(!U.files.length){U.dz.classList.remove('has');U.ft.classList.remove('show','pre');if(!instant)U.dz.querySelector('.dz-big').animate([{opacity:0},{opacity:1}],{duration:200*S.slow,easing:EO})}
     for(const x of sib){const b=before.get(x),a=x.getBoundingClientRect().top;if(b-a&&!instant&&x.isConnected)x.animate([{transform:`translateY(${(b-a)/scale}px)`},{transform:'none'}],{duration:250*S.slow,easing:EO})}
     uFoot();
   },(instant?0:160)*S.slow);
 }
-U.list.addEventListener('click',e=>{if(playing)return;const b=e.target.closest('.ux,.ur'),f=b?.closest('.uf')?._f;if(f){U.live.textContent=`${f.name} removed`;uRemove(f)}});
+U.list.addEventListener('click',e=>{if(playing)return;const b=e.target.closest('.ux,.ud,.ur'),f=b?.closest('.uf')?._f;if(f){U.live.textContent=`${f.name} removed`;uRemove(f)}});
 /* real files: drag from the desktop, or browse */
 const uFromFiles=list=>[...list].filter(x=>OKX.includes(uExt(x.name))).map(x=>{const k=uExt(x.name);return{name:x.name,size:x.size,unit:k==='csv'?'rows':'pages',n:Math.max(1,Math.round(x.size/(k==='csv'?65:k==='pdf'?38000:20000)))}});
 U.dz.addEventListener('dragenter',e=>{if(playing)return;e.preventDefault();U.drag++;const s=uSniff(e.dataTransfer);uDrag(s.bad?'bad':'over',s.n,s.bad)});
