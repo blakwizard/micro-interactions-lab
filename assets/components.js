@@ -123,6 +123,21 @@ window.MIL = {
         'Blocked clipboard? The link is selected and the button says what to press: a next step, not an error. Keyboard copies stay instant.'
       ],
       states: [['s-idle', 'Idle'], ['s-open', 'Open'], ['s-role', 'Role'], ['s-role-changed', 'Can edit'], ['s-copied', 'Copied'], ['s-inline', 'Inline'], ['s-inline-copied', 'Inline copied'], ['s-blocked', 'Blocked'], ['s-keyboard', 'Keyboard']]
+    },
+    {
+      slug: 'invite', scene: 'invite', tag: 'Forms', card: 'wave',
+      name: 'Invite teammates',
+      blurb: 'Type or paste emails and each one becomes a chip; teammates you know show up with their photo.',
+      about: 'An invite field for a workspace. Typing a name suggests teammates, a pasted list splits into chips one after another, and duplicates are dropped with a nudge to the chip you already have. A bad address never blocks the send: it lands in red, you fix it in place, and a faded suggestion offers the rest of the domain. Inspired by the Layers skills chip picker.',
+      tryIt: ['Type “ad” and pick a teammate with ↓ and Enter', 'Paste a list like “kemi@growth.co, tunde@growth, ada@growth.co”', 'Click the red chip, press Tab to accept the suggestion, then Enter', 'With the field empty, press Backspace twice'],
+      why: [
+        'Text becomes a chip right where you typed it, with a small scale-in; everything after it slides over instead of jumping.',
+        'The Send button counts only valid chips and rolls just the digit, so a typo never stops the rest from going out.',
+        'A bad chip turns back into text in place, so you fix it where it is, not at the end of the field.',
+        'Backspace selects the last chip before it removes it: one press to check, a second to delete. Keyboard actions are instant.',
+        'Removed chips wipe out to the left (clip-path) and the others close the gap; exits are faster than entries. No colour animates.'
+      ],
+      states: [['i-empty', 'Empty'], ['i-typing', 'Suggestions'], ['i-chip', 'Chip added'], ['i-pasted', 'Pasted list'], ['i-fixing', 'Fixing'], ['i-backspace', 'Backspace'], ['i-sent', 'Sent']]
     }
   ]
 };

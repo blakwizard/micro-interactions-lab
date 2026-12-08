@@ -624,6 +624,67 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .sh-tip>*{grid-area:1/1;text-align:center}
 @media (prefers-reduced-motion:reduce){.sh-pop,.sh-menu{transform:none!important}.sh-sel.on{clip-path:inset(0)!important;transition:none}.sh-cp .c1 .i,.sh-ic>span,.sh-tip{transform:none!important}.sh-tip.on{transform:translate(-50%,0)!important}}
 
+/* ── Invite teammates (Figma: Invite teammates · draft v1; panel 520, field gap 8, chips 28) ──
+   Typed or pasted text becomes chips where it was typed; known teammates become photo chips. Invalid ones never
+   block the send: the button counts valid chips. Colour never animates; chips move with transform and clip-path. */
+.frame[data-scene=invite] #chat,.frame:not([data-scene=invite]) #invite{display:none}
+.iv{--eo:cubic-bezier(.23,1,.32,1);--eio:cubic-bezier(.77,0,.175,1);position:relative;width:600px;height:460px}
+.iv-p{position:absolute;left:40px;top:56px;width:520px;padding:24px;display:flex;flex-direction:column;gap:20px;background:var(--surface);border:1px solid var(--hair);border-radius:16px}
+.iv-hd{display:flex;flex-direction:column;gap:4px}
+.iv-tt{font-weight:500;font-size:14px;line-height:20px}
+.iv-sb{font-size:13px;line-height:18px;color:var(--t2)}
+.iv-g{display:flex;flex-direction:column;gap:8px}
+.iv-fw{position:relative;z-index:3}
+.iv-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;padding:7px 8px;border:1px solid var(--strong);border-radius:10px;background:var(--surface);cursor:text}
+.iv-f.focus{border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
+.iv-c{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 8px;border-radius:999px;background:var(--subtle);font-size:12px;line-height:16px;font-weight:500;color:var(--t1);white-space:nowrap;cursor:default}
+.iv-c[data-k=person]{padding-left:3px}
+.iv-c>img{width:22px;height:22px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--hair)}
+.iv-c>.i{color:var(--icon)}
+.iv-c[data-k=bad]{background:var(--err-bg);color:var(--err-tx);cursor:pointer}
+.iv-c[data-k=bad]>.i{color:var(--err-tx)}
+.iv-c.sel{background:var(--accent-s);color:var(--accent-os);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.iv-c.sel>.i,.iv-c.sel .iv-x{color:var(--accent-os)}
+.iv-x{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;color:var(--t3)}
+.iv-c[data-k=bad] .iv-x{color:var(--err-tx)}
+@media (hover:hover) and (pointer:fine){.iv-x:hover{color:var(--t1)}.iv-c[data-k=bad] .iv-x:hover{color:var(--err)}}
+.iv-x:focus-visible,.iv-c:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.iv-iw{flex:1 0 auto;display:flex;align-items:center;height:28px;padding-left:4px;border-radius:6px}
+.iv-iw.edit{flex:none;padding:0 6px;background:var(--subtle)}
+.iv-in{width:2px;height:28px;padding:0;border:0;outline:0;background:transparent;font:13px/18px Geist,system-ui,sans-serif;color:var(--t1);caret-color:var(--accent)}
+.iv-in::placeholder{color:var(--t3)}
+.iv-gh{font-size:13px;line-height:18px;color:var(--t3);white-space:pre}
+.iv-kc{margin-left:6px;padding:0 5px;border:1px solid var(--hair);border-radius:4px;background:var(--surface);font-size:12px;line-height:16px;color:var(--t2)}
+.iv-gh:empty,.iv-gh:empty+.iv-kc{display:none}
+.iv-h{display:grid;font-size:12px;line-height:16px;color:var(--t2)}.iv-h>*{grid-area:1/1}
+.iv-h .err{display:flex;align-items:center;gap:6px;color:var(--err-tx)}
+.iv-ft{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.iv-mt{font-size:12px;line-height:16px;color:var(--t3)}
+.iv-ac{display:flex;gap:8px}
+.iv-cn,.iv-sd{height:36px;padding:0 14px;border-radius:8px;font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo),opacity calc(200ms*var(--t)) var(--eo)}
+.iv-cn{background:var(--subtle)}
+.iv-sd{position:relative;min-width:124px;background:var(--accent);color:var(--on-accent);overflow:hidden}
+.iv-sd:disabled{opacity:.4;cursor:default}.iv-sd.done{opacity:1}
+.iv-cn:active,.iv-cn.press,.iv-sd:not(:disabled):active,.iv-sd.press{transform:scale(.97)}
+.iv-cn:focus-visible,.iv-sd:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.iv-sd>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;transition:opacity calc(200ms*var(--t)) var(--eo)}
+.iv-sd .b1{opacity:0}.iv-sd.done .b0{opacity:0}.iv-sd.done .b1{opacity:1}
+.iv-sd .b1 .i{transform:scale(.8);transition:transform calc(200ms*var(--t)) var(--eo)}.iv-sd.done .b1 .i{transform:none}
+.iv-bl{display:grid}.iv-bl>*{grid-area:1/1;white-space:nowrap}
+.iv-n{display:inline-grid;vertical-align:top}.iv-n>*{grid-area:1/1}
+.iv-dd{position:absolute;left:0;top:calc(100% + 6px);width:300px;padding:6px;display:flex;flex-direction:column;gap:4px;background:var(--elevated);border-radius:12px;box-shadow:var(--shadow);
+  transform-origin:24px -6px;opacity:0;transform:scale(.97);pointer-events:none;transition:opacity calc(100ms*var(--t)) var(--eo),transform calc(100ms*var(--t)) var(--eo)}
+.iv-dd.open{opacity:1;transform:none;pointer-events:auto;transition-duration:calc(150ms*var(--t))}
+.iv-o{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:8px;cursor:pointer}
+.iv-o.hl{background:var(--subtle)}
+.iv-o img{flex:none;width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--hair)}
+.iv-ot{flex:1;display:flex;flex-direction:column;font-size:12px;line-height:16px}
+.iv-on{font-weight:500}.iv-on mark{background:none;color:var(--accent-os)}
+.iv-oe{color:var(--t2)}
+.iv-o .iv-kc{visibility:hidden}.iv-o.hl .iv-kc{visibility:visible}
+.iv-ht{padding:6px 10px 4px;font-size:12px;line-height:16px;color:var(--t3)}
+@media (prefers-reduced-motion:reduce){.iv-dd{transform:none!important}.iv-sd .b1 .i{transform:none!important}}
+
 /* ── embed mode (library site) ── */
 body.embed{background:transparent}
 body.embed .frame{background:transparent!important;border-radius:0}
@@ -654,6 +715,8 @@ html.rm .sh-pop,html.rm .sh-menu{transform:none!important}
 html.rm .sh-sel.on{clip-path:inset(0)!important;transition:none}
 html.rm .sh-cp .c1 .i,html.rm .sh-ic>span{transform:none!important}
 html.rm .sh-tip,html.rm .sh-tip.on{transform:translate(-50%,0)!important}
+html.rm .iv-dd{transform:none!important}
+html.rm .iv-sd .b1 .i{transform:none!important}
 </style>
 </head>
 <body>
@@ -669,18 +732,19 @@ html.rm .sh-tip,html.rm .sh-tip.on{transform:translate(-50%,0)!important}
     <button data-set="scene" data-v="hold">Hold to delete</button>
     <button data-set="scene" data-v="upload">Upload dropzone</button>
     <button data-set="scene" data-v="share">Copy and share</button>
+    <button data-set="scene" data-v="invite">Invite teammates</button>
   </div>
   <button class="play" id="play"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Play demo <kbd>D</kbd></button>
   <div class="grp"><span class="lbl">State</span>
     <select id="snap" aria-label="Jump to a still state">
-      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup><optgroup label="Copy and share"><option value="s-idle">01 Idle</option><option value="s-open">02 Open</option><option value="s-role">03 Role menu</option><option value="s-role-changed">04 Role changed</option><option value="s-copied">05 Copied</option><option value="s-inline">06 Inline copy</option><option value="s-inline-copied">07 Inline copied</option><option value="s-blocked">08 Clipboard blocked</option><option value="s-keyboard">09 Keyboard</option></optgroup>
+      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup><optgroup label="Copy and share"><option value="s-idle">01 Idle</option><option value="s-open">02 Open</option><option value="s-role">03 Role menu</option><option value="s-role-changed">04 Role changed</option><option value="s-copied">05 Copied</option><option value="s-inline">06 Inline copy</option><option value="s-inline-copied">07 Inline copied</option><option value="s-blocked">08 Clipboard blocked</option><option value="s-keyboard">09 Keyboard</option></optgroup><optgroup label="Invite teammates"><option value="i-empty">01 Empty</option><option value="i-typing">02 Typing, suggestions</option><option value="i-chip">03 Chip added</option><option value="i-pasted">04 Pasted list</option><option value="i-fixing">05 Fixing a chip</option><option value="i-backspace">06 Backspace selects</option><option value="i-sent">07 Sent</option></optgroup>
     </select></div>
   <div class="grp"><button data-set="mode" data-v="light">Light</button><button data-set="mode" data-v="dark">Dark</button></div>
   <div class="grp"><span class="lbl">Frame</span><button data-set="ratio" data-v="fill">Fill</button><button data-set="ratio" data-v="1:1">1:1</button><button data-set="ratio" data-v="4:5">4:5</button><button data-set="ratio" data-v="4:3">4:3</button><button data-set="ratio" data-v="16:9">16:9</button></div>
   <div class="grp"><span class="lbl">Size</span><button data-set="size" data-v="1">1×</button><button data-set="size" data-v="1.25">1.25×</button><button data-set="size" data-v="1.5">1.5×</button></div>
   <div class="grp"><span class="lbl">Speed</span><button data-set="slow" data-v="1">1×</button><button data-set="slow" data-v="2">0.5×</button></div>
   <div class="grp"><button data-tog="cursor">Cursor</button><button data-tog="keys">Keys</button><button data-tog="loop">Loop</button></div>
-  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · Share: copy the link · <kbd>R</kbd> reset</span>
+  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · Share: copy the link · Invite: type or paste emails · <kbd>R</kbd> reset</span>
 </header>
 
 <main class="frame" id="frame">
@@ -856,6 +920,20 @@ html.rm .sh-tip,html.rm .sh-tip.on{transform:translate(-50%,0)!important}
         </div>
       </div>
       <div class="sr" id="shlive" aria-live="polite"></div>
+    </section>
+    <section class="iv" id="invite" aria-label="Invite teammates">
+      <div class="iv-p">
+        <div class="iv-hd"><div class="iv-tt">Invite to Growth</div><div class="iv-sb">They'll join as members and can see shared reports.</div></div>
+        <div class="iv-g">
+          <div class="iv-fw">
+            <div class="iv-f" id="ivf"><span class="iv-iw" id="iviw"><input class="iv-in" id="ivin" type="text" autocomplete="off" spellcheck="false" placeholder="Add names or emails" aria-label="Add names or emails" role="combobox" aria-expanded="false" aria-controls="ivdd" aria-autocomplete="list"><span class="iv-gh" id="ivgh"></span><span class="iv-kc">Tab</span></span></div>
+            <div class="iv-dd" id="ivdd" role="listbox" aria-label="Teammates"></div>
+          </div>
+          <div class="iv-h" id="ivh"></div>
+        </div>
+        <div class="iv-ft"><span class="iv-mt">Invites expire in 7 days</span><div class="iv-ac"><button class="iv-cn" id="ivcn" type="button">Cancel</button><button class="iv-sd" id="ivsd" type="button" disabled><span class="b0"><span class="iv-bl" id="ivbl"></span></span><span class="b1"><span class="i" style="--s:16px;--m:url(assets/tick-02.svg)"></span><span id="ivdn">Invites sent</span></span></button></div></div>
+      </div>
+      <div class="sr" id="ivlive" aria-live="polite"></div>
     </section>
   </div>
   <div class="cur" id="cur"><svg viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.3 3 6.6 2.7-1.2-3-6.5h6.2z" fill="#0A0A0A" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
@@ -2255,6 +2333,258 @@ async function shareTake(id,home){
 }
 async function shareClear(id){shareReset();await sleep(500,id)}
 
+/* ── Invite teammates ──
+   Text becomes a chip where it was typed; teammates you know become photo chips. A bad address never blocks the
+   send (the button counts valid chips) and is fixed in place. Chips move with transform and clip-path; colour
+   never animates; keyboard actions (arrows, Backspace select) are instant. */
+const IV={f:$('#ivf'),iw:$('#iviw'),in:$('#ivin'),gh:$('#ivgh'),dd:$('#ivdd'),h:$('#ivh'),sd:$('#ivsd'),bl:$('#ivbl'),dn:$('#ivdn'),cn:$('#ivcn'),live:$('#ivlive'),ft:$('#invite .iv-ft'),
+  hl:-1,opts:[],sel:null,edit:false,ddOpen:false,count:-1,sent:false,sentMsg:'',sT:0};
+const IV_TEAM=[{n:'Ada Okafor',e:'ada@growth.co',p:'ada'},{n:'Adebayo Lawal',e:'adebayo@growth.co',p:'adebayo'},{n:'Mariam Adeyemi',e:'mariam@growth.co',p:'mariam'}];
+const IV_DOM='growth.co',IV_RE=/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i,IV_PH='Add names or emails';
+const IV_HELP='Separate emails with commas, or paste a list.';
+const EIO='cubic-bezier(.77,0,.175,1)';
+const ivChips=()=>[...IV.f.querySelectorAll('.iv-c:not(.gone)')];
+const ivValid=()=>ivChips().filter(c=>c.dataset.k!=='bad');
+const ivRM=()=>root.classList.contains('rm')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ivLbl=c=>c.querySelector('.iv-cl').textContent;
+const ivCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function ivMeasure(t){const c=ivMeasure.c||(ivMeasure.c=document.createElement('canvas').getContext('2d'));c.font='13px Geist, system-ui, sans-serif';return c.measureText(t).width}
+function ivSize(){
+  const v=IV.in.value,ph=!v&&!ivChips().length&&!IV.edit;
+  IV.in.placeholder=ph?IV_PH:'';IV.in.style.width=Math.ceil(ivMeasure(v||(ph?IV_PH:'')))+2+'px';
+}
+/* ghost completion: "nnamdi@growth" offers ".co" from the workspace domain; Tab accepts */
+function ivGhost(){
+  const m=IV.in.value.match(/^([^\s@,;]+)@([a-z0-9.-]+)$/i),d=m&&m[2].toLowerCase();
+  IV.gh.textContent=d&&d!==IV_DOM&&IV_DOM.startsWith(d)?IV_DOM.slice(d.length):'';
+}
+function ivResolve(t){
+  t=t.trim().replace(/^<|>$/g,'');if(!t)return null;const lo=t.toLowerCase();
+  const p=IV_TEAM.find(m=>m.e===lo);if(p)return{k:'person',v:p.e,label:p.n,p:p.p};
+  return IV_RE.test(t)?{k:'email',v:lo,label:lo}:{k:'bad',v:t,label:t};
+}
+function ivChip(o){
+  const c=el('span','iv-c');c.dataset.k=o.k;c.dataset.v=o.v;
+  if(o.k==='person'){const im=el('img');im.src='assets/avatars/'+o.p+'.jpg';im.alt='';c.append(im)}
+  else c.insertAdjacentHTML('beforeend',icon(o.k==='bad'?'alert-circle':'mail-01',14));
+  const l=el('span','iv-cl');l.textContent=o.label;c.append(l);
+  const x=el('button','iv-x');x.type='button';x.tabIndex=-1;x.setAttribute('aria-label','Remove '+o.label);x.innerHTML=icon('cancel-01',14);c.append(x);
+  if(o.k==='bad'){c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',o.label+' is not a full address. Press Enter to fix it.')}
+  return c;
+}
+/* FLIP: measure, change the DOM, then slide everything that moved from where it was (transform only) */
+function ivFlip(mutate,dur=200,ease=EIO){
+  const els=()=>[...IV.f.children,IV.h,IV.ft];
+  if(instant||ivRM()){mutate();return}
+  const before=new Map(els().map(e=>[e,e.getBoundingClientRect()]));
+  mutate();
+  for(const e of els()){const b=before.get(e);if(!b)continue;
+    e.getAnimations().forEach(a=>{if(a.id==='ivf')a.cancel()});
+    const a=e.getBoundingClientRect(),dx=(b.left-a.left)/scale,dy=(b.top-a.top)/scale;
+    if(Math.abs(dx)<.5&&Math.abs(dy)<.5)continue;
+    const an=e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:dur*S.slow,easing:ease});an.id='ivf'}
+}
+function ivIn(c,delay=0){
+  if(instant)return;
+  if(ivRM()){c.animate([{opacity:0},{opacity:1}],{duration:120*S.slow,easing:EO});return}
+  c.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:180*S.slow,easing:EO,delay:delay*S.slow,fill:'backwards'});
+}
+function ivPulse(c){
+  if(instant)return;
+  c.animate(ivRM()?[{opacity:1},{opacity:.6},{opacity:1}]:[{transform:'none'},{transform:'scale(1.04)'},{transform:'none'}],{duration:200*S.slow,easing:EIO});
+}
+function ivAdd(list,before=IV.iw){
+  const made=[];let dupes=[];
+  ivFlip(()=>{
+    for(const t of list){const o=ivResolve(t);if(!o)continue;
+      const ex=ivChips().find(c=>c.dataset.v.toLowerCase()===o.v.toLowerCase())||made.find(c=>c.dataset.v===o.v);
+      if(ex){dupes.push(ex);continue}
+      const c=ivChip(o);IV.f.insertBefore(c,before);made.push(c)}
+    ivSize();ivState();
+  },180,EO);
+  made.forEach((c,i)=>ivIn(c,i*40));   // a pasted list arrives left to right, so you see it parse
+  dupes.forEach(ivPulse);
+  const bad=made.filter(c=>c.dataset.k==='bad').length;
+  IV.live.textContent=(made.length?`Added ${made.length-bad}`+(bad?`, ${bad} need${bad===1?'s':''} fixing`:''):'')+(dupes.length?(made.length?'. ':'')+`${dupes.length} already added`:'');
+  return made;
+}
+function ivRemove(c){
+  if(!c||c.classList.contains('gone'))return;if(c===IV.sel)IV.sel=null;
+  c.classList.add('gone');IV.live.textContent='Removed '+ivLbl(c);
+  const done=()=>ivFlip(()=>{c.remove();ivSize()});
+  ivState();
+  if(instant){c.remove();ivSize();return}
+  const a=ivRM()?c.animate([{opacity:1},{opacity:0}],{duration:120*S.slow,fill:'forwards'})
+    :c.animate([{clipPath:'inset(0 0 0 0 round 999px)',opacity:1},{clipPath:'inset(0 100% 0 0 round 999px)',opacity:0}],{duration:140*S.slow,easing:EO,fill:'forwards'});
+  a.finished.then(done).catch(noop);
+}
+function ivSelect(c){IV.sel?.classList.remove('sel');IV.sel=c||null;c?.classList.add('sel');ivHelp()}
+/* the count on the button: only the digit rolls */
+function ivLabel(n){const s=el('span','tq-m');if(!n){s.textContent='Send invites';return s}
+  s.append('Send ');const d=el('span','iv-n');d.append(tLine(String(n)));const pl=el('span','iv-pl');pl.textContent=n===1?'':'s';s.append(d,' invite',pl);return s}
+function ivCount(n){
+  if(n===IV.count)return;const was=IV.count;IV.count=n;IV.sd.disabled=n===0||IV.sent;
+  IV.sd.setAttribute('aria-label',n?`Send ${n} invite${n===1?'':'s'}`:'Send invites');
+  const cur=[...IV.bl.children].find(x=>!x.classList.contains('out')),d=cur&&cur.querySelector('.iv-n');
+  if(instant||was<0){IV.bl.replaceChildren(ivLabel(n));return}
+  if(!n||!d){swapIn(IV.bl,ivLabel(n));return}
+  swapIn(d,tLine(String(n)));cur.querySelector('.iv-pl').textContent=n===1?'':'s';
+}
+function ivHelp(){
+  let t,err=false;const bad=ivChips().filter(c=>c.dataset.k==='bad');
+  if(IV.sent)t=IV.sentMsg;
+  else if(IV.sel)t=`Press Backspace again to remove ${ivLbl(IV.sel)}.`;
+  else if(IV.edit)t=IV.gh.textContent?'Press Tab to accept, Enter to turn it back into a chip.':'Press Enter to turn it back into a chip.';
+  else if(bad.length){err=true;t=bad.length===1?`${bad[0].dataset.v} isn’t a full address. Click it to fix.`:`${bad.length} addresses need fixing. Click one to fix it.`}
+  else t=IV_HELP;
+  const cur=[...IV.h.children].find(x=>!x.classList.contains('out'));
+  if(cur&&cur.dataset.t===t)return;
+  const n=el('span','tq-m'+(err?' err':''));n.dataset.t=t;if(err)n.innerHTML=icon('alert-circle',14);n.append(t);
+  if(instant||!cur)IV.h.replaceChildren(n);else swapIn(IV.h,n);
+}
+function ivState(){ivCount(ivValid().length);ivHelp()}
+/* suggestions */
+function ivMatches(q){
+  q=q.trim().toLowerCase();if(q.length<2||/[,;@]/.test(q)&&!q.endsWith('@')&&q.includes(','))return[];
+  const taken=new Set(ivChips().map(c=>c.dataset.v));
+  return IV_TEAM.filter(m=>!taken.has(m.e)).map(m=>{const lo=m.n.toLowerCase();let at=-1;
+    if(lo.startsWith(q))at=0;else{const i=lo.indexOf(' '+q);if(i>=0)at=i+1}
+    return(at>=0||m.e.startsWith(q))?{m,at,len:q.length}:null}).filter(Boolean);
+}
+function ivDD(on){
+  if(IV.ddOpen===on)return;IV.ddOpen=on;IV.dd.classList.toggle('open',on);IV.in.setAttribute('aria-expanded',on);
+  if(!on){IV.hl=-1;IV.in.removeAttribute('aria-activedescendant')}
+}
+function ivSuggest(){
+  const list=IV.edit?[]:ivMatches(IV.in.value);IV.opts=list.map(x=>x.m);
+  if(!list.length){ivDD(false);return}
+  IV.dd.replaceChildren(...list.map((x,i)=>{const o=el('div','iv-o');o.id='ivo'+i;o.setAttribute('role','option');o.dataset.i=i;
+    const nm=x.at>=0?`${x.m.n.slice(0,x.at)}<mark>${x.m.n.slice(x.at,x.at+x.len)}</mark>${x.m.n.slice(x.at+x.len)}`:x.m.n;
+    o.innerHTML=`<img src="assets/avatars/${x.m.p}.jpg" alt=""><span class="iv-ot"><span class="iv-on">${nm}</span><span class="iv-oe">${x.m.e}</span></span><span class="iv-kc">↵</span>`;return o}),
+    Object.assign(el('div','iv-ht'),{textContent:'↑ ↓ to move · Enter to add · Esc to close'}));
+  ivDD(true);ivHL(0);
+}
+function ivHL(i){IV.hl=i;[...IV.dd.querySelectorAll('.iv-o')].forEach((o,j)=>{o.classList.toggle('hl',j===i);o.setAttribute('aria-selected',j===i)});
+  if(i>=0)IV.in.setAttribute('aria-activedescendant','ivo'+i)}
+function ivPick(i){const m=IV.opts[i];if(!m)return;IV.in.value='';IV.gh.textContent='';ivDD(false);ivAdd([m.e])}
+/* typing */
+function ivOnInput(){
+  if(IV.sel)ivSelect(null);
+  if(IV.sent)ivUnsend();
+  let v=IV.in.value;
+  if(!IV.edit&&/[,;]/.test(v)){const parts=v.split(/[,;]/),rest=parts.pop();IV.in.value=rest.trimStart();ivAdd(parts.flatMap(p=>p.split(/\s+/)))}   // a separator turns what's before it into chips
+  else if(!IV.edit&&/\s$/.test(v)&&v.includes('@')){IV.in.value='';ivAdd([v])}
+  ivGhost();ivSize();ivSuggest();if(IV.edit)ivHelp();
+}
+function ivAccept(){if(!IV.gh.textContent)return false;IV.in.value+=IV.gh.textContent;IV.gh.textContent='';ivSize();ivHelp();IV.in.setSelectionRange(IV.in.value.length,IV.in.value.length);return true}
+function ivCommit(){
+  const v=IV.in.value.trim();IV.in.value='';IV.gh.textContent='';ivDD(false);
+  if(!IV.edit){if(v)ivAdd(v.split(/[\s,;]+/));ivSize();return}
+  let made=null;const had=document.activeElement===IV.in;   // moving the field in the DOM drops focus; give it back
+  ivFlip(()=>{IV.iw.classList.remove('edit');IV.edit=false;
+    const o=v&&ivResolve(v),ex=o&&ivChips().find(c=>c.dataset.v===o.v);
+    if(o&&!ex){made=ivChip(o);IV.f.insertBefore(made,IV.iw)}else if(ex)ivPulse(ex);
+    IV.f.append(IV.iw);ivSize();ivState()},180,EO);
+  if(had&&!instant)IV.in.focus({preventScroll:true});
+  if(made){if(!instant)made.animate([{opacity:0},{opacity:1}],{duration:120*S.slow,easing:EO});IV.live.textContent=made.dataset.k==='bad'?'Still not a full address':'Fixed: '+ivLbl(made)}
+}
+/* a bad chip turns back into text where it sits */
+function ivEdit(c){
+  if(IV.edit)ivCommit();if(IV.sel)ivSelect(null);
+  const v=c.dataset.v;
+  ivFlip(()=>{IV.f.insertBefore(IV.iw,c);c.remove();IV.iw.classList.add('edit');IV.edit=true;IV.in.value=v;ivGhost();ivSize();ivState()},180,EO);
+  if(!instant){IV.in.focus({preventScroll:true});IV.in.setSelectionRange(v.length,v.length);IV.iw.animate([{opacity:0},{opacity:1}],{duration:120*S.slow,easing:EO})}
+}
+function ivSummary(names){const n=names.length;return(n===1?names[0]:n===2?`${names[0]} and ${names[1]}`:n===3?`${names[0]}, ${names[1]} and ${names[2]}`:`${names[0]}, ${names[1]} and ${n-2} others`)+' will get an email.'}
+function ivSend(){
+  if(IV.sd.disabled||IV.sent)return;if(IV.edit)ivCommit();
+  const ok=ivValid(),n=ok.length;if(!n)return;
+  const names=ok.map(c=>c.dataset.k==='person'?ivLbl(c).split(' ')[0]:ivCap(c.dataset.v.split('@')[0]));
+  ivDD(false);if(IV.sel)ivSelect(null);
+  IV.sent=true;IV.sentMsg=ivSummary(names);IV.dn.textContent=`${n} invite${n===1?'':'s'} sent`;IV.sd.classList.add('done');IV.sd.disabled=true;
+  IV.live.textContent=`${n} invite${n===1?'':'s'} sent. `+IV.sentMsg;
+  ok.forEach(c=>c.classList.add('gone'));ivCount(0);ivHelp();
+  const out=()=>ivFlip(()=>{ok.forEach(c=>c.remove());ivSize()});
+  if(instant){out()}else{
+    const an=ok.map((c,i)=>c.animate(ivRM()?[{opacity:1},{opacity:0}]:[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}],{duration:160*S.slow,easing:EO,delay:(ivRM()?0:i*30)*S.slow,fill:'forwards'}));
+    an[an.length-1].finished.then(out).catch(noop)}
+  clearTimeout(IV.sT);if(!instant)IV.sT=setTimeout(ivUnsend,2000*S.slow);
+}
+function ivUnsend(){clearTimeout(IV.sT);if(!IV.sent)return;IV.sent=false;IV.sd.classList.remove('done');IV.count=-2;ivState()}
+IV.in.addEventListener('input',()=>{if(!playing)ivOnInput()});
+IV.in.addEventListener('focus',()=>IV.f.classList.add('focus'));
+IV.in.addEventListener('blur',()=>{if(playing)return;IV.f.classList.remove('focus');ivDD(false);if(IV.sel)ivSelect(null);
+  if(IV.edit)ivCommit();else if(IV.in.value.includes('@'))ivCommit()});
+IV.in.addEventListener('keydown',e=>{
+  if(playing)return;const k=e.key,empty=IV.in.value==='';
+  if(IV.ddOpen&&(k==='ArrowDown'||k==='ArrowUp')){e.preventDefault();const n=IV.opts.length;ivHL((IV.hl+(k==='ArrowDown'?1:n-1))%n);return}
+  if(k==='Enter'){e.preventDefault();if(IV.ddOpen&&IV.hl>=0)ivPick(IV.hl);else if(!empty||IV.edit)ivCommit();else if(!IV.sd.disabled)ivSend();return}
+  if(k==='Tab'&&IV.gh.textContent){e.preventDefault();ivAccept();return}
+  if(k==='Escape'){if(IV.ddOpen){e.stopPropagation();ivDD(false)}else if(IV.sel){e.stopPropagation();ivSelect(null)}else if(IV.edit){e.stopPropagation();ivCommit()}return}
+  if(k==='Backspace'&&empty&&!IV.edit){e.preventDefault();if(IV.sel)ivRemove(IV.sel);else{const cs=ivChips();if(cs.length){ivSelect(cs[cs.length-1]);IV.live.textContent=`${ivLbl(IV.sel)} selected. Press Backspace again to remove it.`}}return}
+  if(IV.sel&&k.length===1)ivSelect(null);
+});
+IV.in.addEventListener('paste',e=>{
+  if(playing||IV.edit)return;const t=e.clipboardData?.getData('text')||'';
+  if(!/[\s,;]/.test(t.trim()))return;   // one address pastes as text, so you can still edit it
+  e.preventDefault();const all=(IV.in.value+t).split(/[\s,;]+/).filter(Boolean);IV.in.value='';ivGhost();ivDD(false);ivAdd(all);
+});
+IV.dd.addEventListener('pointerdown',e=>e.preventDefault());
+IV.dd.addEventListener('pointermove',e=>{if(playing||e.pointerType!=='mouse')return;const o=e.target.closest('.iv-o');if(o&&+o.dataset.i!==IV.hl)ivHL(+o.dataset.i)});
+IV.dd.addEventListener('click',e=>{if(playing)return;const o=e.target.closest('.iv-o');if(o){ivPick(+o.dataset.i);IV.in.focus({preventScroll:true})}});
+IV.f.addEventListener('pointerdown',e=>{if(playing||e.target===IV.in)return;e.preventDefault();
+  const c=e.target.closest('.iv-c');
+  if(c&&e.target.closest('.iv-x')){ivRemove(c)}
+  else if(c&&c.dataset.k==='bad'){ivEdit(c);return}
+  else if(c){ivSelect(c===IV.sel?null:c)}
+  IV.in.focus({preventScroll:true});
+});
+IV.f.addEventListener('keydown',e=>{if(playing)return;const c=e.target.closest?.('.iv-c[data-k=bad]');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ivEdit(c)}});
+IV.sd.addEventListener('click',()=>{if(!playing)ivSend()});
+IV.cn.addEventListener('click',()=>{if(playing)return;const cs=ivChips();if(IV.edit)ivCommit();ivDD(false);ivChips().forEach(ivRemove);IV.in.value='';ivGhost();ivSize();if(cs.length)IV.live.textContent='Cleared'});
+function inviteReset(){
+  clearTimeout(IV.sT);root.classList.add('instant');
+  IV.f.querySelectorAll('.iv-c').forEach(c=>c.remove());IV.f.append(IV.iw);IV.iw.classList.remove('edit');
+  IV.edit=false;IV.sel=null;IV.sent=false;IV.sentMsg='';IV.in.value='';IV.gh.textContent='';IV.f.classList.remove('focus');
+  IV.ddOpen=true;ivDD(false);IV.dd.replaceChildren();IV.sd.classList.remove('done');IV.count=-1;IV.h.replaceChildren();
+  const i0=instant;instant=true;ivSize();ivState();instant=i0;IV.live.textContent='';
+  if(document.activeElement===IV.in)IV.in.blur();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
+}
+/* stills matching Figma frames 01–07 (08 is the Dark toggle) */
+function inviteSnap(state){
+  inviteReset();const i0=instant;instant=true;root.classList.add('instant');
+  const add=l=>ivAdd(l);
+  if(state!=='i-empty'&&state!=='i-sent')IV.f.classList.add('focus');
+  if(state==='i-typing'){IV.in.value='ad';ivSize();ivSuggest()}
+  if(state==='i-chip')add(['ada@growth.co']);
+  if(state==='i-pasted')add(['ada@growth.co','kemi@growth.co','tunde@growth.co','nnamdi@growth']);
+  if(state==='i-fixing'){add(['ada@growth.co','kemi@growth.co','tunde@growth.co','nnamdi@growth']);ivEdit(ivChips()[3])}
+  if(state==='i-backspace'){add(['ada@growth.co','kemi@growth.co','tunde@growth.co','nnamdi@growth.co']);ivSelect(ivChips()[3])}
+  if(state==='i-sent'){add(['ada@growth.co','kemi@growth.co','tunde@growth.co','nnamdi@growth.co']);ivSend()}
+  IV.live.textContent='';
+  instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));
+}
+async function ivType(s,id){for(const ch of s){IV.in.value+=ch;ivOnInput();await sleep(110+rnd()*50,id)}}
+async function inviteTake(id,home){
+  curTo(IV.f,850,.3,.5);await sleep(900,id);await click(id);IV.in.focus({preventScroll:true});
+  curTo({x:cx+70,y:cy+60},500);await sleep(400,id);
+  await ivType('ad',id);                       // suggestions open on the second letter
+  await sleep(1000,id);key('↵');ivPick(IV.hl);
+  await sleep(900,id);key('⌘V');               // a pasted list, with a duplicate and a typo
+  IV.in.value='';ivAdd(['nnamdi@growth','kemi@growth.co','ada@growth.co','tunde@growth.co']);
+  await sleep(1700,id);
+  const bad=ivChips().find(c=>c.dataset.k==='bad');curTo(bad,800,.5,.55);await sleep(850,id);await click(id);ivEdit(bad);
+  curTo({x:cx+40,y:cy+70},600);await sleep(1100,id);
+  key('⇥');ivAccept();await sleep(700,id);key('↵');ivCommit();
+  await sleep(1200,id);
+  key('⌫');{const cs=ivChips();ivSelect(cs[cs.length-1])}await sleep(1100,id);
+  key('⌫');ivRemove(IV.sel);await sleep(1100,id);
+  curTo(IV.sd,800,.5,.5);await sleep(850,id);await click(id,IV.sd);ivSend();
+  await sleep(2000,id);curTo(home,900);await sleep(1200,id);
+}
+async function inviteClear(id){if(document.activeElement===IV.in)IV.in.blur();inviteReset();await sleep(500,id)}
+
 /* stage */
 function layout(){
   const off=body.classList.contains('ui-off');
@@ -2264,7 +2594,7 @@ function layout(){
   let w=aw,h=ah;
   if(r){if(aw/ah>r){w=ah*r}else{h=aw/r}}
   Object.assign(frame.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',top:top+(ah-h)/2+'px'});
-  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',shr=S.scene==='share',bw=ag?520:shr?640:600,bh=ag?440:kp?500:tsc?480:upl||shr?560:700;const cm=S.scene==='cmdk';
+  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',shr=S.scene==='share',ivs=S.scene==='invite',bw=ag?520:shr?640:600,bh=ag?440:kp?500:tsc?480:upl||shr?560:ivs?460:700;const cm=S.scene==='cmdk';
   scale=cm?Math.min(S.size,(w*.9)/700,(h*.92)/660):Math.min(S.size,(w*.9)/bw,(h*.92)/bh);
   zoom.style.transform=`translate(-50%,-50%) scale(${scale})`;
   cur.style.width=cur.style.height=Math.round(22*Math.max(1,scale*.85))+'px';
@@ -2337,7 +2667,7 @@ async function pickerTake(id,home){
 }
 async function demo(){
   $('#snap').value='';
-  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();
+  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();
   const id=run;playing=true;
   frame.classList.add('demo');body.classList.add('ui-off');layout();
   try{
@@ -2345,7 +2675,7 @@ async function demo(){
       const f=frame.getBoundingClientRect(),home={x:f.width*.8,y:f.height*.9};
       curTo(home,0);if(S.cursor)cur.classList.add('show');
       await sleep(600,id);
-      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else if(S.scene==='share')await shareTake(id,home);else await chatTake(id,home);
+      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else if(S.scene==='share')await shareTake(id,home);else if(S.scene==='invite')await inviteTake(id,home);else await chatTake(id,home);
       if(!S.loop)break;
       cur.classList.remove('show');
       if(S.scene==='agent'){await agentClear(id);continue}
@@ -2355,6 +2685,7 @@ async function demo(){
       if(S.scene==='hold'){await holdClear(id);continue}
       if(S.scene==='upload'){await uploadClear(id);continue}
       if(S.scene==='share'){await shareClear(id);continue}
+      if(S.scene==='invite'){await inviteClear(id);continue}
       await clear(true,id);
       if(S.scene==='picker'){resetPicker();await sleep(300,id)}
       await sleep(500,id);
@@ -2371,7 +2702,7 @@ $('#play').addEventListener('click',()=>demo().catch(noop));
 /* still states, for pairing a clip with a static shot */
 async function jump(state){
   if(playing)endDemo(false);
-  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();
+  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();
   if(!state)return;
   if(state.startsWith('a-')){if(S.scene!=='agent'){S.scene='agent';save();sync()}agentSnap(state);return}
   if(state.startsWith('k-')){if(S.scene!=='kpi'){S.scene='kpi';save();sync()}kpiSnap(state);return}
@@ -2380,7 +2711,8 @@ async function jump(state){
   if(state.startsWith('h-')){if(S.scene!=='hold'){S.scene='hold';save();sync()}holdSnap(state);return}
   if(state.startsWith('u-')){if(S.scene!=='upload'){S.scene='upload';save();sync()}uSnap(state);return}
   if(state.startsWith('s-')){if(S.scene!=='share'){S.scene='share';save();sync()}shareSnap(state);return}
-  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'||S.scene==='share'){S.scene='chat';save();sync()}
+  if(state.startsWith('i-')){if(S.scene!=='invite'){S.scene='invite';save();sync()}inviteSnap(state);return}
+  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'||S.scene==='share'||S.scene==='invite'){S.scene='chat';save();sync()}
   const id=run;instant=true;root.classList.add('instant');
   try{
     if(state==='typed'){C.ta.value=DEMO_TEXT;onInput();C.comp.classList.add('focus')}
@@ -2398,7 +2730,7 @@ async function jump(state){
 $('#snap').addEventListener('change',e=>jump(e.target.value).catch(noop));
 
 addEventListener('keydown',e=>{
-  const typing=e.target===C.ta||e.target===X.inp;
+  const typing=e.target===C.ta||e.target===X.inp||e.target===IV.in;
   if(S.keys&&!playing){
     const m={Backspace:'⌫',Enter:'↵',Escape:'esc',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Tab:'⇥'};
     let lab=m[e.key];if((e.metaKey||e.ctrlKey)&&e.key.length===1)lab='⌘'+e.key.toUpperCase();
@@ -2407,7 +2739,7 @@ addEventListener('keydown',e=>{
   if(S.scene==='cmdk'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!playing)X.toggle();return}
   if(e.target===X.inp&&!playing)return;
   if(e.key==='Escape'){
-    if(playing){reset(false);tReset();hReset();uReset();shareReset();endDemo(!EMBED)}
+    if(playing){reset(false);tReset();hReset();uReset();shareReset();inviteReset();endDemo(!EMBED)}
     else if(C.pop.classList.contains('open'))closePicker();
     else if(body.classList.contains('ui-off')){body.classList.remove('ui-off');layout()}
     else if(typing)C.ta.blur();
@@ -2424,6 +2756,7 @@ addEventListener('keydown',e=>{
   else if(k==='r'&&S.scene==='hold'&&!playing){run++;tReset();hReset()}
   else if(k==='r'&&S.scene==='upload'&&!playing){run++;uReset()}
   else if(k==='r'&&S.scene==='share'&&!playing&&!X2.open){run++;shareReset()}
+  else if(k==='r'&&S.scene==='invite'&&!playing){run++;inviteReset()}
 });
 
 if(EMBED){
