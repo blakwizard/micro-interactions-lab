@@ -834,7 +834,7 @@ html.rm .sh-tip,html.rm .sh-tip.on{transform:translate(-50%,0)!important}
       <div class="sh-pop" id="shpop" role="dialog" aria-label="Share report" inert>
         <div class="sh-tt">Share report</div>
         <div class="sh-grp">
-          <div class="sh-acc"><span class="sh-tile"><span class="i" style="--s:16px;--m:url(assets/user-group.svg)"></span></span><div class="sh-at"><span class="sh-who">Growth workspace</span><span class="sh-sc" id="shsc"><span class="tq-m">Anyone in the workspace can view</span></span></div><span class="sh-rw"><button class="sh-role" id="shrole" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="shmenu"><span class="sh-rl"><span class="tq-m">Can view</span></span><span class="i" style="--s:12px;--m:url(assets/arrow-down-01.svg)"></span></button>
+          <div class="sh-acc"><span class="sh-tile"><span class="i" style="--s:16px;--m:url(assets/user-group.svg)"></span></span><div class="sh-at"><span class="sh-who">Growth workspace</span><span class="sh-sc" id="shsc">Anyone in the workspace</span></div><span class="sh-rw"><button class="sh-role" id="shrole" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="shmenu"><span class="sh-rl"><span class="tq-m">Can view</span></span><span class="i" style="--s:12px;--m:url(assets/arrow-down-01.svg)"></span></button>
             <span class="sh-menu" id="shmenu" role="menu" aria-label="Access" inert>
               <button class="sh-mi" role="menuitemradio" aria-checked="true" data-r="view" type="button"><span class="sh-mt2"><span class="sh-ml">Can view</span><span class="sh-md">Read the report</span></span><span class="sh-ck"><span class="i" style="--s:16px;--m:url(assets/tick-02.svg)"></span></span></button>
               <button class="sh-mi" role="menuitemradio" aria-checked="false" data-r="comment" type="button"><span class="sh-mt2"><span class="sh-ml">Can comment</span><span class="sh-md">View and leave comments</span></span><span class="sh-ck"><span class="i" style="--s:16px;--m:url(assets/tick-02.svg)"></span></span></button>
@@ -2184,7 +2184,7 @@ function shSetRole(r){
   if(!SH_ROLES[r])return;const changed=r!==X2.role;X2.role=r;
   shItems().forEach(i=>i.setAttribute('aria-checked',i.dataset.r===r));   // the ✓ cross-fades to the new row
   if(changed){const rl=X2.rb.querySelector('.sh-rl');rl.replaceChildren(tLine(SH_ROLES[r][0]));if(!instant)rl.firstChild.animate([{opacity:0},{opacity:1}],{duration:150*S.slow,easing:EO});   // one width change, not two: the label is swapped, then faded in
-    swapIn(X2.sc,tLine('Anyone in the workspace '+SH_ROLES[r][1]));
+    
     if(X2.copied)shNote(shDone());X2.live.textContent='Anyone in Growth '+SH_ROLES[r][1]}
 }
 X2.rb.addEventListener('click',e=>{if(playing)return;shMenu(!X2.menuOpen,e.detail===0)});
@@ -2219,7 +2219,7 @@ function shareReset(){
   X2.open=false;X2.pop.classList.remove('open');X2.pop.inert=true;X2.btn.setAttribute('aria-expanded','false');
   X2.copied=false;X2.cp.className='sh-cp';X2.sel.className='sh-sel';X2.sel.parentElement.classList.remove('ov');X2.note.replaceChildren(tLine(SH_IDLE));
   X2.menuOpen=false;X2.menu.className='sh-menu';X2.menu.inert=true;X2.rb.setAttribute('aria-expanded','false');shItems().forEach(i=>{i.classList.remove('hl');i.setAttribute('aria-checked',i.dataset.r==='view')});
-  X2.role='view';X2.rb.querySelector('.sh-rl').replaceChildren(tLine('Can view'));X2.sc.replaceChildren(tLine('Anyone in the workspace can view'));
+  X2.role='view';X2.rb.querySelector('.sh-rl').replaceChildren(tLine('Can view'));
   X2.ic.className='sh-ic';X2.tip.className='sh-tip';X2.tip.replaceChildren(tLine('Copy'));X2.hover=X2.ihover=false;X2.live.textContent='';
   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
 }
