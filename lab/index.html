@@ -635,7 +635,7 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .iv-sb{font-size:13px;line-height:18px;color:var(--t2)}
 .iv-g{display:flex;flex-direction:column;gap:8px}
 .iv-fw{position:relative;z-index:3}
-.iv-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;padding:7px 8px;border:1px solid var(--strong);border-radius:10px;background:var(--surface);cursor:text}
+.iv-f{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;padding:7px 8px;border:1px solid var(--strong);border-radius:10px;background:var(--surface);cursor:text}
 .iv-f.focus{border-color:var(--accent);box-shadow:0 0 0 .5px var(--accent)}
 .iv-c{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 8px;border-radius:999px;background:var(--subtle);font-size:12px;line-height:16px;font-weight:500;color:var(--t1);white-space:nowrap;cursor:default}
 .iv-c[data-k=person]{padding-left:3px}
@@ -653,6 +653,8 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .iv-iw.edit{flex:none;padding:0 6px;background:var(--subtle)}
 .iv-in{width:2px;height:28px;padding:0;border:0;outline:0;background:transparent;font:13px/18px Geist,system-ui,sans-serif;color:var(--t1);caret-color:var(--accent)}
 .iv-in::placeholder{color:var(--t3)}
+.iv-f.settle .iv-in{caret-color:transparent}   /* the caret waits for chips that are still sliding past it */
+.iv-ghost{position:absolute;margin:0;pointer-events:none;transform-origin:left center;z-index:1}
 .iv-gh{font-size:13px;line-height:18px;color:var(--t3);white-space:pre}
 .iv-kc{margin-left:6px;padding:0 5px;border:1px solid var(--hair);border-radius:4px;background:var(--surface);font-size:12px;line-height:16px;color:var(--t2)}
 .iv-gh:empty,.iv-gh:empty+.iv-kc{display:none}
@@ -2343,7 +2345,7 @@ const IV_TEAM=[{n:'Ada Okafor',e:'ada@growth.co',p:'ada'},{n:'Adebayo Lawal',e:'
 const IV_DOM='growth.co',IV_RE=/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i,IV_PH='Add names or emails';
 const IV_HELP='Separate emails with commas, or paste a list.';
 const EIO='cubic-bezier(.77,0,.175,1)';
-const ivChips=()=>[...IV.f.querySelectorAll('.iv-c:not(.gone)')];
+const ivChips=()=>[...IV.f.querySelectorAll('.iv-c:not(.iv-ghost)')];
 const ivValid=()=>ivChips().filter(c=>c.dataset.k!=='bad');
 const ivRM=()=>root.classList.contains('rm')||matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ivLbl=c=>c.querySelector('.iv-cl').textContent;
@@ -2372,17 +2374,35 @@ function ivChip(o){
   if(o.k==='bad'){c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label',o.label+' is not a full address. Press Enter to fix it.')}
   return c;
 }
-/* FLIP: measure, change the DOM, then slide everything that moved from where it was (transform only) */
-function ivFlip(mutate,dur=200,ease=EIO){
-  const els=()=>[...IV.f.children,IV.h,IV.ft];
+/* FLIP for chips only. The caret is your typing point, so it never travels: it is simply where you type next.
+   The field's height and everything below it change in the same frame (no sliding into the border).
+   A chip that stays on its row slides; one that changes rows fades in at its new place. */
+function ivFlip(mutate){
+  const cs=()=>[...IV.f.querySelectorAll('.iv-c:not(.iv-ghost)')];
   if(instant||ivRM()){mutate();return}
-  const before=new Map(els().map(e=>[e,e.getBoundingClientRect()]));
+  const before=new Map(cs().map(e=>[e,e.getBoundingClientRect()]));
   mutate();
-  for(const e of els()){const b=before.get(e);if(!b)continue;
+  let moved=false;
+  for(const e of cs()){const b=before.get(e);if(!b)continue;
     e.getAnimations().forEach(a=>{if(a.id==='ivf')a.cancel()});
     const a=e.getBoundingClientRect(),dx=(b.left-a.left)/scale,dy=(b.top-a.top)/scale;
-    if(Math.abs(dx)<.5&&Math.abs(dy)<.5)continue;
-    const an=e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:dur*S.slow,easing:ease});an.id='ivf'}
+    if(Math.abs(dx)<.5&&Math.abs(dy)<.5)continue;moved=true;
+    const an=Math.abs(dy)>2?e.animate([{opacity:0},{opacity:1}],{duration:150*S.slow,easing:EO})
+      :e.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:200*S.slow,easing:EIO});
+    an.id='ivf'}
+  if(moved){IV.f.classList.add('settle');clearTimeout(IV.cT);IV.cT=setTimeout(()=>IV.f.classList.remove('settle'),200*S.slow)}
+}
+/* exits run on a stand-in at the chip's last spot, so the gap closes in the same moment the chip leaves */
+function ivExit(cs,{lift=false,stagger=0}={}){
+  if(instant){ivFlip(()=>cs.forEach(c=>c.remove()));return}
+  const fr=IV.f.getBoundingClientRect(),gs=cs.map(c=>{const r=c.getBoundingClientRect(),g=c.cloneNode(true);
+    g.classList.add('iv-ghost');g.classList.remove('sel');g.removeAttribute('tabindex');g.setAttribute('aria-hidden','true');
+    g.style.left=(r.left-fr.left)/scale-IV.f.clientLeft+'px';g.style.top=(r.top-fr.top)/scale-IV.f.clientTop+'px';return g});
+  ivFlip(()=>{cs.forEach(c=>c.remove());gs.forEach(g=>IV.f.append(g))});
+  gs.forEach((g,i)=>{const an=g.animate(ivRM()?[{opacity:1},{opacity:0}]
+      :lift?[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}]:[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],
+      {duration:(lift?160:140)*S.slow,easing:EO,delay:i*stagger*S.slow,fill:'both'});
+    an.finished.then(()=>g.remove()).catch(()=>g.remove())});
 }
 function ivIn(c,delay=0){
   if(instant)return;
@@ -2401,7 +2421,7 @@ function ivAdd(list,before=IV.iw){
       if(ex){dupes.push(ex);continue}
       const c=ivChip(o);IV.f.insertBefore(c,before);made.push(c)}
     ivSize();ivState();
-  },180,EO);
+  });
   made.forEach((c,i)=>ivIn(c,i*40));   // a pasted list arrives left to right, so you see it parse
   dupes.forEach(ivPulse);
   const bad=made.filter(c=>c.dataset.k==='bad').length;
@@ -2409,14 +2429,9 @@ function ivAdd(list,before=IV.iw){
   return made;
 }
 function ivRemove(c){
-  if(!c||c.classList.contains('gone'))return;if(c===IV.sel)IV.sel=null;
-  c.classList.add('gone');IV.live.textContent='Removed '+ivLbl(c);
-  const done=()=>ivFlip(()=>{c.remove();ivSize()});
-  ivState();
-  if(instant){c.remove();ivSize();return}
-  const a=ivRM()?c.animate([{opacity:1},{opacity:0}],{duration:120*S.slow,fill:'forwards'})
-    :c.animate([{clipPath:'inset(0 0 0 0 round 999px)',opacity:1},{clipPath:'inset(0 100% 0 0 round 999px)',opacity:0}],{duration:140*S.slow,easing:EO,fill:'forwards'});
-  a.finished.then(done).catch(noop);
+  if(!c||!c.isConnected||c.classList.contains('iv-ghost'))return;if(c===IV.sel)IV.sel=null;
+  IV.live.textContent='Removed '+ivLbl(c);
+  ivExit([c]);ivSize();ivState();
 }
 function ivSelect(c){IV.sel?.classList.remove('sel');IV.sel=c||null;c?.classList.add('sel');ivHelp()}
 /* the count on the button: only the digit rolls */
@@ -2484,7 +2499,7 @@ function ivCommit(){
   ivFlip(()=>{IV.iw.classList.remove('edit');IV.edit=false;
     const o=v&&ivResolve(v),ex=o&&ivChips().find(c=>c.dataset.v===o.v);
     if(o&&!ex){made=ivChip(o);IV.f.insertBefore(made,IV.iw)}else if(ex)ivPulse(ex);
-    IV.f.append(IV.iw);ivSize();ivState()},180,EO);
+    IV.f.append(IV.iw);ivSize();ivState()});
   if(had&&!instant)IV.in.focus({preventScroll:true});
   if(made){if(!instant)made.animate([{opacity:0},{opacity:1}],{duration:120*S.slow,easing:EO});IV.live.textContent=made.dataset.k==='bad'?'Still not a full address':'Fixed: '+ivLbl(made)}
 }
@@ -2492,7 +2507,7 @@ function ivCommit(){
 function ivEdit(c){
   if(IV.edit)ivCommit();if(IV.sel)ivSelect(null);
   const v=c.dataset.v;
-  ivFlip(()=>{IV.f.insertBefore(IV.iw,c);c.remove();IV.iw.classList.add('edit');IV.edit=true;IV.in.value=v;ivGhost();ivSize();ivState()},180,EO);
+  ivFlip(()=>{IV.f.insertBefore(IV.iw,c);c.remove();IV.iw.classList.add('edit');IV.edit=true;IV.in.value=v;ivGhost();ivSize();ivState()});
   if(!instant){IV.in.focus({preventScroll:true});IV.in.setSelectionRange(v.length,v.length);IV.iw.animate([{opacity:0},{opacity:1}],{duration:120*S.slow,easing:EO})}
 }
 function ivSummary(names){const n=names.length;return(n===1?names[0]:n===2?`${names[0]} and ${names[1]}`:n===3?`${names[0]}, ${names[1]} and ${names[2]}`:`${names[0]}, ${names[1]} and ${n-2} others`)+' will get an email.'}
@@ -2503,11 +2518,7 @@ function ivSend(){
   ivDD(false);if(IV.sel)ivSelect(null);
   IV.sent=true;IV.sentMsg=ivSummary(names);IV.dn.textContent=`${n} invite${n===1?'':'s'} sent`;IV.sd.classList.add('done');IV.sd.disabled=true;
   IV.live.textContent=`${n} invite${n===1?'':'s'} sent. `+IV.sentMsg;
-  ok.forEach(c=>c.classList.add('gone'));ivCount(0);ivHelp();
-  const out=()=>ivFlip(()=>{ok.forEach(c=>c.remove());ivSize()});
-  if(instant){out()}else{
-    const an=ok.map((c,i)=>c.animate(ivRM()?[{opacity:1},{opacity:0}]:[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}],{duration:160*S.slow,easing:EO,delay:(ivRM()?0:i*30)*S.slow,fill:'forwards'}));
-    an[an.length-1].finished.then(out).catch(noop)}
+  ivExit(ok,{lift:true,stagger:ivRM()?0:30});ivSize();ivCount(0);ivHelp();
   clearTimeout(IV.sT);if(!instant)IV.sT=setTimeout(ivUnsend,2000*S.slow);
 }
 function ivUnsend(){clearTimeout(IV.sT);if(!IV.sent)return;IV.sent=false;IV.sd.classList.remove('done');IV.count=-2;ivState()}
@@ -2541,10 +2552,10 @@ IV.f.addEventListener('pointerdown',e=>{if(playing||e.target===IV.in)return;e.pr
 });
 IV.f.addEventListener('keydown',e=>{if(playing)return;const c=e.target.closest?.('.iv-c[data-k=bad]');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ivEdit(c)}});
 IV.sd.addEventListener('click',()=>{if(!playing)ivSend()});
-IV.cn.addEventListener('click',()=>{if(playing)return;const cs=ivChips();if(IV.edit)ivCommit();ivDD(false);ivChips().forEach(ivRemove);IV.in.value='';ivGhost();ivSize();if(cs.length)IV.live.textContent='Cleared'});
+IV.cn.addEventListener('click',()=>{if(playing)return;const cs=ivChips();if(IV.edit)ivCommit();ivDD(false);IV.sel=null;if(cs.length)ivExit(ivChips());ivState();IV.in.value='';ivGhost();ivSize();if(cs.length)IV.live.textContent='Cleared'});
 function inviteReset(){
   clearTimeout(IV.sT);root.classList.add('instant');
-  IV.f.querySelectorAll('.iv-c').forEach(c=>c.remove());IV.f.append(IV.iw);IV.iw.classList.remove('edit');
+  IV.f.querySelectorAll('.iv-c').forEach(c=>c.remove());IV.f.append(IV.iw);IV.f.classList.remove('settle');IV.iw.classList.remove('edit');
   IV.edit=false;IV.sel=null;IV.sent=false;IV.sentMsg='';IV.in.value='';IV.gh.textContent='';IV.f.classList.remove('focus');
   IV.ddOpen=true;ivDD(false);IV.dd.replaceChildren();IV.sd.classList.remove('done');IV.count=-1;IV.h.replaceChildren();
   const i0=instant;instant=true;ivSize();ivState();instant=i0;IV.live.textContent='';
