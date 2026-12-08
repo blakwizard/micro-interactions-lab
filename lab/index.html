@@ -2187,16 +2187,18 @@ function shareSnap(state){
   instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));
 }
 async function shareTake(id,home){
+  // story one: share the report, then close it
   curTo(X2.btn,850,.5,.5);await sleep(900,id);await click(id,X2.btn);shOpen(true);
   await sleep(700,id);
   curTo(X2.cp,700,.5,.5);await sleep(750,id);X2.hover=true;await click(id,X2.cp);await shCopy();
-  await sleep(1600,id);
-  curTo(X2.ic,900,.5,.5);X2.hover=false;shArm();await sleep(900,id);
+  await sleep(1500,id);
+  X2.hover=false;curTo(X2.btn,700,.5,.5);await sleep(750,id);await click(id,X2.btn);shOpen(false);
+  await sleep(900,id);
+  // story two: copy the API key, once the popover is out of the way
+  curTo(X2.ic,900,.5,.5);await sleep(950,id);
   X2.ihover=true;shTip(true,'Copy');await sleep(700,id);await click(id,X2.ic);await shKey();
   await sleep(1100,id);
-  curTo({x:cx-120,y:cy+60},700);X2.ihover=false;shTipOff();await sleep(1600,id);
-  curTo(X2.btn,800,.5,.5);await sleep(850,id);await click(id,X2.btn);shOpen(false);
-  curTo(home,900);await sleep(1400,id);
+  curTo(home,900);X2.ihover=false;shTipOff();await sleep(2200,id);
 }
 async function shareClear(id){shareReset();await sleep(500,id)}
 
