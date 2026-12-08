@@ -675,8 +675,8 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .iv-bl{display:grid}.iv-bl>*{grid-area:1/1;white-space:nowrap}
 .iv-n{display:inline-grid;vertical-align:top}.iv-n>*{grid-area:1/1}
 .iv-dd{position:absolute;left:0;top:calc(100% + 6px);width:300px;padding:6px;display:flex;flex-direction:column;gap:4px;background:var(--elevated);border-radius:12px;box-shadow:var(--shadow);
-  transform-origin:24px -6px;opacity:0;transform:scale(.97);pointer-events:none;transition:opacity calc(100ms*var(--t)) var(--eo),transform calc(100ms*var(--t)) var(--eo)}
-.iv-dd.open{opacity:1;transform:none;pointer-events:auto;transition-duration:calc(150ms*var(--t))}
+  transform-origin:24px -6px;opacity:0;transform:scale(.96);pointer-events:none;transition:opacity calc(140ms*var(--t)) var(--eo),transform calc(140ms*var(--t)) var(--eo)}
+.iv-dd.open{opacity:1;transform:none;pointer-events:auto;transition-duration:calc(220ms*var(--t))}
 .iv-o{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;border-radius:8px;cursor:pointer}
 .iv-o.hl{background:var(--subtle)}
 .iv-o img{flex:none;width:28px;height:28px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px var(--hair)}
@@ -2387,10 +2387,10 @@ function ivFlip(mutate){
     e.getAnimations().forEach(a=>{if(a.id==='ivf')a.cancel()});
     const a=e.getBoundingClientRect(),dx=(b.left-a.left)/scale,dy=(b.top-a.top)/scale;
     if(Math.abs(dx)<.5&&Math.abs(dy)<.5)continue;moved=true;
-    const an=Math.abs(dy)>2?e.animate([{opacity:0},{opacity:1}],{duration:150*S.slow,easing:EO})
-      :e.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:200*S.slow,easing:EIO});
+    const an=Math.abs(dy)>2?e.animate([{opacity:0},{opacity:1}],{duration:220*S.slow,easing:EO})
+      :e.animate([{transform:`translateX(${dx}px)`},{transform:'none'}],{duration:300*S.slow,easing:EIO});
     an.id='ivf'}
-  if(moved){IV.f.classList.add('settle');clearTimeout(IV.cT);IV.cT=setTimeout(()=>IV.f.classList.remove('settle'),200*S.slow)}
+  if(moved){IV.f.classList.add('settle');clearTimeout(IV.cT);IV.cT=setTimeout(()=>IV.f.classList.remove('settle'),300*S.slow)}
 }
 /* exits run on a stand-in at the chip's last spot, so the gap closes in the same moment the chip leaves */
 function ivExit(cs,{lift=false,stagger=0}={}){
@@ -2401,17 +2401,17 @@ function ivExit(cs,{lift=false,stagger=0}={}){
   ivFlip(()=>{cs.forEach(c=>c.remove());gs.forEach(g=>IV.f.append(g))});
   gs.forEach((g,i)=>{const an=g.animate(ivRM()?[{opacity:1},{opacity:0}]
       :lift?[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-8px)'}]:[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],
-      {duration:(lift?160:140)*S.slow,easing:EO,delay:i*stagger*S.slow,fill:'both'});
+      {duration:(lift?240:200)*S.slow,easing:EO,delay:i*stagger*S.slow,fill:'both'});
     an.finished.then(()=>g.remove()).catch(()=>g.remove())});
 }
 function ivIn(c,delay=0){
   if(instant)return;
-  if(ivRM()){c.animate([{opacity:0},{opacity:1}],{duration:120*S.slow,easing:EO});return}
-  c.animate([{opacity:0,transform:'scale(.96)'},{opacity:1,transform:'none'}],{duration:180*S.slow,easing:EO,delay:delay*S.slow,fill:'backwards'});
+  if(ivRM()){c.animate([{opacity:0},{opacity:1}],{duration:160*S.slow,easing:EO});return}
+  c.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:280*S.slow,easing:EO,delay:delay*S.slow,fill:'backwards'});
 }
 function ivPulse(c){
   if(instant)return;
-  c.animate(ivRM()?[{opacity:1},{opacity:.6},{opacity:1}]:[{transform:'none'},{transform:'scale(1.04)'},{transform:'none'}],{duration:200*S.slow,easing:EIO});
+  c.animate(ivRM()?[{opacity:1},{opacity:.6},{opacity:1}]:[{transform:'none'},{transform:'scale(1.05)'},{transform:'none'}],{duration:320*S.slow,easing:EIO});
 }
 function ivAdd(list,before=IV.iw){
   const made=[];let dupes=[];
@@ -2422,7 +2422,7 @@ function ivAdd(list,before=IV.iw){
       const c=ivChip(o);IV.f.insertBefore(c,before);made.push(c)}
     ivSize();ivState();
   });
-  made.forEach((c,i)=>ivIn(c,i*40));   // a pasted list arrives left to right, so you see it parse
+  made.forEach((c,i)=>ivIn(c,i*70));   // a pasted list arrives left to right, so you see it parse
   dupes.forEach(ivPulse);
   const bad=made.filter(c=>c.dataset.k==='bad').length;
   IV.live.textContent=(made.length?`Added ${made.length-bad}`+(bad?`, ${bad} need${bad===1?'s':''} fixing`:''):'')+(dupes.length?(made.length?'. ':'')+`${dupes.length} already added`:'');
@@ -2501,14 +2501,14 @@ function ivCommit(){
     if(o&&!ex){made=ivChip(o);IV.f.insertBefore(made,IV.iw)}else if(ex)ivPulse(ex);
     IV.f.append(IV.iw);ivSize();ivState()});
   if(had&&!instant)IV.in.focus({preventScroll:true});
-  if(made){if(!instant)made.animate([{opacity:0},{opacity:1}],{duration:120*S.slow,easing:EO});IV.live.textContent=made.dataset.k==='bad'?'Still not a full address':'Fixed: '+ivLbl(made)}
+  if(made){if(!instant)made.animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:280*S.slow,easing:EO});IV.live.textContent=made.dataset.k==='bad'?'Still not a full address':'Fixed: '+ivLbl(made)}
 }
 /* a bad chip turns back into text where it sits */
 function ivEdit(c){
   if(IV.edit)ivCommit();if(IV.sel)ivSelect(null);
   const v=c.dataset.v;
   ivFlip(()=>{IV.f.insertBefore(IV.iw,c);c.remove();IV.iw.classList.add('edit');IV.edit=true;IV.in.value=v;ivGhost();ivSize();ivState()});
-  if(!instant){IV.in.focus({preventScroll:true});IV.in.setSelectionRange(v.length,v.length);IV.iw.animate([{opacity:0},{opacity:1}],{duration:120*S.slow,easing:EO})}
+  if(!instant){IV.in.focus({preventScroll:true});IV.in.setSelectionRange(v.length,v.length);IV.iw.animate([{opacity:0},{opacity:1}],{duration:200*S.slow,easing:EO})}
 }
 function ivSummary(names){const n=names.length;return(n===1?names[0]:n===2?`${names[0]} and ${names[1]}`:n===3?`${names[0]}, ${names[1]} and ${names[2]}`:`${names[0]}, ${names[1]} and ${n-2} others`)+' will get an email.'}
 function ivSend(){
@@ -2518,7 +2518,7 @@ function ivSend(){
   ivDD(false);if(IV.sel)ivSelect(null);
   IV.sent=true;IV.sentMsg=ivSummary(names);IV.dn.textContent=`${n} invite${n===1?'':'s'} sent`;IV.sd.classList.add('done');IV.sd.disabled=true;
   IV.live.textContent=`${n} invite${n===1?'':'s'} sent. `+IV.sentMsg;
-  ivExit(ok,{lift:true,stagger:ivRM()?0:30});ivSize();ivCount(0);ivHelp();
+  ivExit(ok,{lift:true,stagger:ivRM()?0:50});ivSize();ivCount(0);ivHelp();
   clearTimeout(IV.sT);if(!instant)IV.sT=setTimeout(ivUnsend,2000*S.slow);
 }
 function ivUnsend(){clearTimeout(IV.sT);if(!IV.sent)return;IV.sent=false;IV.sd.classList.remove('done');IV.count=-2;ivState()}
@@ -2581,18 +2581,18 @@ async function inviteTake(id,home){
   curTo(IV.f,850,.3,.5);await sleep(900,id);await click(id);IV.in.focus({preventScroll:true});
   curTo({x:cx+70,y:cy+60},500);await sleep(400,id);
   await ivType('ad',id);                       // suggestions open on the second letter
-  await sleep(1000,id);key('↵');ivPick(IV.hl);
-  await sleep(900,id);key('⌘V');               // a pasted list, with a duplicate and a typo
+  await sleep(1200,id);key('↵');ivPick(IV.hl);
+  await sleep(1300,id);key('⌘V');               // a pasted list, with a duplicate and a typo
   IV.in.value='';ivAdd(['nnamdi@growth','kemi@growth.co','ada@growth.co','tunde@growth.co']);
-  await sleep(1700,id);
+  await sleep(2000,id);
   const bad=ivChips().find(c=>c.dataset.k==='bad');curTo(bad,800,.5,.55);await sleep(850,id);await click(id);ivEdit(bad);
-  curTo({x:cx+40,y:cy+70},600);await sleep(1100,id);
-  key('⇥');ivAccept();await sleep(700,id);key('↵');ivCommit();
-  await sleep(1200,id);
-  key('⌫');{const cs=ivChips();ivSelect(cs[cs.length-1])}await sleep(1100,id);
-  key('⌫');ivRemove(IV.sel);await sleep(1100,id);
+  curTo({x:cx+40,y:cy+70},600);await sleep(1300,id);
+  key('⇥');ivAccept();await sleep(900,id);key('↵');ivCommit();
+  await sleep(1500,id);
+  key('⌫');{const cs=ivChips();ivSelect(cs[cs.length-1])}await sleep(1300,id);
+  key('⌫');ivRemove(IV.sel);await sleep(1400,id);
   curTo(IV.sd,800,.5,.5);await sleep(850,id);await click(id,IV.sd);ivSend();
-  await sleep(2000,id);curTo(home,900);await sleep(1200,id);
+  await sleep(2400,id);curTo(home,900);await sleep(1200,id);
 }
 async function inviteClear(id){if(document.activeElement===IV.in)IV.in.blur();inviteReset();await sleep(500,id)}
 
