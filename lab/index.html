@@ -554,6 +554,63 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .up-ghost{position:absolute;left:14px;top:18px;display:flex;align-items:center;gap:6px;height:28px;padding:0 10px 0 8px;border-radius:8px;background:var(--elevated);box-shadow:var(--shadow);font-size:12px;font-weight:500;white-space:nowrap;transform:rotate(-3deg)}
 @media (prefers-reduced-motion:reduce){.dz.over .dz-tile,.uf.pre,.uf.out,.up-ft.pre{transform:none}.up .spin{animation:none}}
 
+/* ── Copy and share (Figma: Copy and share · draft v1; popover 400, copy button 100 fixed, field 260) ──
+   Copied is an action confirming itself, so it uses the accent tint, not the green of status. The tint and every
+   state are layers that cross-fade (no colour animates); the "what was copied" wipe is clip-path. */
+.frame[data-scene=share] #chat,.frame:not([data-scene=share]) #share{display:none}
+.sh{--eo:cubic-bezier(.23,1,.32,1);position:relative;width:640px;height:560px}
+.sh-hd{position:absolute;left:40px;top:56px;width:560px;display:flex;align-items:center;gap:16px;padding:16px 16px 16px 20px;background:var(--surface);border:1px solid var(--hair);border-radius:12px}
+.sh-tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.sh-tt,.sh-who,.sh-kt{font-weight:500}
+.sh-mt,.sh-kd{font-size:13px;line-height:18px;color:var(--t2)}
+.sh-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:8px;background:var(--subtle);font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
+.sh-btn .i,.sh-tile .i{color:var(--icon)}
+.sh-btn:active,.sh-btn.press,.sh-cp:active,.sh-cp.press,.sh-ic:active,.sh-ic.press{transform:scale(.97)}
+.sh-pop{position:absolute;right:40px;top:132px;width:400px;padding:16px;display:flex;flex-direction:column;gap:16px;background:var(--elevated);border-radius:16px;box-shadow:var(--shadow);z-index:3;
+  transform-origin:calc(100% - 62px) -10px;opacity:0;transform:scale(.96);pointer-events:none;
+  transition:opacity calc(150ms*var(--t)) var(--eo),transform calc(150ms*var(--t)) var(--eo)}
+.sh-pop.open{opacity:1;transform:none;pointer-events:auto;transition-duration:calc(200ms*var(--t))}
+.sh-grp{display:flex;flex-direction:column;gap:20px}.sh-lg{display:flex;flex-direction:column;gap:14px}
+.sh-acc{display:flex;align-items:center;gap:10px}
+.sh-tile{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--subtle)}
+.sh-at{flex:1;display:flex;flex-direction:column}
+.sh-sc{font-size:12px;line-height:18px;color:var(--t2)}
+.sh-role{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px 0 10px;border-radius:999px;background:var(--subtle);font-size:12px;line-height:16px;font-weight:500}
+.sh-role .i{color:var(--icon)}
+.sh-link{display:flex;align-items:center;gap:8px}
+.sh-f{position:relative;flex:1;min-width:0;height:36px;border:1px solid var(--strong);border-radius:8px;background:var(--surface)}
+.sh-f:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.sh-sel{position:absolute;left:6px;top:6px;bottom:6px;width:0;border-radius:4px;background:var(--accent);opacity:.18;clip-path:inset(0 100% 0 0)}
+.sh-sel.on{clip-path:inset(0 0 0 0);transition:clip-path calc(250ms*var(--t)) var(--eo)}
+.sh-sel.fade{opacity:0;transition:opacity calc(150ms*var(--t)) ease}
+.sh-in{position:relative;width:100%;height:100%;padding:0 10px;border:0;background:transparent;font:12px/16px 'Geist Mono',ui-monospace,monospace;color:var(--t1);outline:0;text-overflow:ellipsis}
+.sh-f.ov .sh-in::selection{background:transparent}   /* our highlight stands in for the native one only while it's showing */
+.sh-cp{position:relative;flex:none;width:100px;height:36px;border-radius:8px;overflow:hidden;font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
+.sh-cp>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;transition:opacity calc(200ms*var(--t)) var(--eo)}
+.sh-cp .c0{background:var(--subtle)}.sh-cp .c0 .i{color:var(--icon)}
+.sh-cp .c1{background:var(--accent-s);color:var(--accent-os);opacity:0}
+.sh-cp .c1 .i{transform:scale(.8);transition:transform calc(200ms*var(--t)) var(--eo)}
+.sh-cp .c2{background:var(--subtle);opacity:0}
+.sh-cp.ok .c1,.sh-cp.bl .c2{opacity:1}.sh-cp.ok .c1 .i{transform:none}
+.sh-cp.back>span{transition-duration:calc(150ms*var(--t))}
+.sh-note{display:grid;font-size:12px;line-height:18px;color:var(--t2)}.sh-note>*{grid-area:1/1}
+.sh-note .strong{color:var(--t1)}
+.sh-key{position:absolute;left:40px;top:356px;width:560px;padding:20px;display:flex;flex-direction:column;gap:16px;background:var(--surface);border:1px solid var(--hair);border-radius:12px}
+.sh-kh{display:flex;flex-direction:column;gap:2px}
+.sh-kr{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--hair);border-radius:10px}
+.sh-kv{font:12px/16px 'Geist Mono',ui-monospace,monospace;color:var(--t2)}
+.sh-icw{position:relative;flex:none}
+.sh-ic{position:relative;display:grid;width:28px;height:28px;border-radius:8px;transition:transform calc(160ms*var(--t)) var(--eo)}
+.sh-ic>span{grid-area:1/1;display:grid;place-items:center;border-radius:8px;transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
+.sh-ic .k0{background:var(--subtle);color:var(--icon)}.sh-ic .k1{color:var(--accent-os);opacity:0;transform:scale(.8)}
+.sh-ic.ok .k0{opacity:0}.sh-ic.ok .k1{opacity:1;transform:none}
+.sh-ic:focus-visible,.sh-cp:focus-visible,.sh-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sh-tip{position:absolute;left:50%;bottom:calc(100% + 6px);display:grid;width:max-content;padding:4px 8px;border-radius:6px;background:var(--inverse);color:var(--tinv);font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;pointer-events:none;
+  opacity:0;transform:translate(-50%,2px);transition:opacity calc(120ms*var(--t)) var(--eo),transform calc(120ms*var(--t)) var(--eo)}
+.sh-tip.on{opacity:1;transform:translate(-50%,0);transition-duration:calc(150ms*var(--t))}
+.sh-tip>*{grid-area:1/1;text-align:center}
+@media (prefers-reduced-motion:reduce){.sh-pop{transform:none!important}.sh-sel.on{clip-path:inset(0)!important;transition:none}.sh-cp .c1 .i,.sh-ic>span,.sh-tip{transform:none!important}.sh-tip.on{transform:translate(-50%,0)!important}}
+
 /* ── embed mode (library site) ── */
 body.embed{background:transparent}
 body.embed .frame{background:transparent!important;border-radius:0}
@@ -580,6 +637,10 @@ html.rm .hd-card.gone,html.rm .hd-empty{transform:none}
 html.rm .hb-v>*{transform:none!important}
 html.rm .dz.over .dz-tile,html.rm .uf.pre,html.rm .uf.out,html.rm .up-ft.pre{transform:none}
 html.rm .up .spin{animation:none}
+html.rm .sh-pop{transform:none!important}
+html.rm .sh-sel.on{clip-path:inset(0)!important;transition:none}
+html.rm .sh-cp .c1 .i,html.rm .sh-ic>span{transform:none!important}
+html.rm .sh-tip,html.rm .sh-tip.on{transform:translate(-50%,0)!important}
 </style>
 </head>
 <body>
@@ -594,18 +655,19 @@ html.rm .up .spin{animation:none}
     <button data-set="scene" data-v="toast">Toast stack</button>
     <button data-set="scene" data-v="hold">Hold to delete</button>
     <button data-set="scene" data-v="upload">Upload dropzone</button>
+    <button data-set="scene" data-v="share">Copy and share</button>
   </div>
   <button class="play" id="play"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Play demo <kbd>D</kbd></button>
   <div class="grp"><span class="lbl">State</span>
     <select id="snap" aria-label="Jump to a still state">
-      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup>
+      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup><optgroup label="Copy and share"><option value="s-idle">01 Idle</option><option value="s-open">02 Open</option><option value="s-copied">03 Copied</option><option value="s-inline">04 Inline copy</option><option value="s-inline-copied">05 Inline copied</option><option value="s-blocked">06 Clipboard blocked</option><option value="s-keyboard">07 Keyboard</option></optgroup>
     </select></div>
   <div class="grp"><button data-set="mode" data-v="light">Light</button><button data-set="mode" data-v="dark">Dark</button></div>
   <div class="grp"><span class="lbl">Frame</span><button data-set="ratio" data-v="fill">Fill</button><button data-set="ratio" data-v="1:1">1:1</button><button data-set="ratio" data-v="4:5">4:5</button><button data-set="ratio" data-v="4:3">4:3</button><button data-set="ratio" data-v="16:9">16:9</button></div>
   <div class="grp"><span class="lbl">Size</span><button data-set="size" data-v="1">1×</button><button data-set="size" data-v="1.25">1.25×</button><button data-set="size" data-v="1.5">1.5×</button></div>
   <div class="grp"><span class="lbl">Speed</span><button data-set="slow" data-v="1">1×</button><button data-set="slow" data-v="2">0.5×</button></div>
   <div class="grp"><button data-tog="cursor">Cursor</button><button data-tog="keys">Keys</button><button data-tog="loop">Loop</button></div>
-  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · <kbd>R</kbd> reset</span>
+  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · Share: copy the link · <kbd>R</kbd> reset</span>
 </header>
 
 <main class="frame" id="frame">
@@ -750,6 +812,32 @@ html.rm .up .spin{animation:none}
         <div class="up-ft" id="upft"><span class="up-sum" id="upsum">3 sources ready</span><button class="up-ask" type="button" id="upask">Ask Atlas</button></div>
       </div>
       <div class="sr" id="uplive" aria-live="polite"></div>
+    </section>
+    <section class="sh" id="share" aria-label="Copy and share">
+      <div class="sh-hd">
+        <div class="sh-tx"><div class="sh-tt">Q3 churn analysis</div><div class="sh-mt">Report · edited 2h ago</div></div>
+        <button class="sh-btn" id="shbtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="shpop"><span class="i" style="--s:16px;--m:url(assets/share-08.svg)"></span>Share</button>
+      </div>
+      <div class="sh-pop" id="shpop" role="dialog" aria-label="Share report" inert>
+        <div class="sh-tt">Share report</div>
+        <div class="sh-grp">
+          <div class="sh-acc"><span class="sh-tile"><span class="i" style="--s:16px;--m:url(assets/user-group.svg)"></span></span><div class="sh-at"><span class="sh-who">Growth workspace</span><span class="sh-sc">Anyone in the workspace</span></div><span class="sh-role">Can view<span class="i" style="--s:12px;--m:url(assets/arrow-down-01.svg)"></span></span></div>
+          <div class="sh-lg">
+            <div class="sh-link">
+              <div class="sh-f"><span class="sh-sel" id="shsel"></span><input class="sh-in" id="shin" readonly value="atlas.app/r/q3-churn-8K0W2Q" aria-label="Share link"></div>
+              <button class="sh-cp" id="shcp" type="button" aria-label="Copy link"><span class="c0"><span class="i" style="--s:16px;--m:url(assets/copy-01.svg)"></span>Copy</span><span class="c1"><span class="i" style="--s:16px;--m:url(assets/tick-02.svg)"></span>Copied</span><span class="c2" id="shkc">Press ⌘C</span></button>
+            </div>
+            <div class="sh-note" id="shnote"><span class="tq-m">People outside Growth will need to be invited.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="sh-key">
+        <div class="sh-kh"><div class="sh-kt">API keys</div><div class="sh-kd">Use this key to call Atlas from your own tools.</div></div>
+        <div class="sh-kr"><span class="sh-tile"><span class="i" style="--s:16px;--m:url(assets/key-01.svg)"></span></span><div class="sh-tx"><span class="sh-kt">Production key</span><span class="sh-kv">sk_live_51Hc••••••••••3f9a</span></div>
+          <span class="sh-icw"><button class="sh-ic" id="shic" type="button" aria-label="Copy production key"><span class="k0"><span class="i" style="--s:16px;--m:url(assets/copy-01.svg)"></span></span><span class="k1"><span class="i" style="--s:16px;--m:url(assets/tick-02.svg)"></span></span></button><span class="sh-tip" id="shtip" aria-hidden="true"><span class="tq-m">Copy</span></span></span>
+        </div>
+      </div>
+      <div class="sr" id="shlive" aria-live="polite"></div>
     </section>
   </div>
   <div class="cur" id="cur"><svg viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.3 3 6.6 2.7-1.2-3-6.5h6.2z" fill="#0A0A0A" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
@@ -2000,6 +2088,118 @@ async function uploadTake(id,home){
 }
 async function uploadClear(id){uReset();await sleep(600,id)}
 
+/* ── Copy and share ──
+   Copy confirms in place: the button's label and icon change on a fixed-width button, a wipe shows what was copied,
+   and the line under the link says who can open it. The scripted take never touches your real clipboard. */
+const X2={btn:$('#shbtn'),pop:$('#shpop'),inp:$('#shin'),sel:$('#shsel'),cp:$('#shcp'),note:$('#shnote'),ic:$('#shic'),tip:$('#shtip'),live:$('#shlive'),open:false,copied:false,rT:0,iT:0,tipT:0,hover:false,ihover:false};
+const SH_URL='https://atlas.app/r/q3-churn-8K0W2Q',SH_KEY='sk_live_51Hc••••••••••3f9a';
+const SH_MAC=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent),SH_KC=SH_MAC?'⌘C':'Ctrl+C';
+$('#shkc').textContent='Press '+SH_KC;
+const SH_IDLE='People outside Growth will need to be invited.',SH_DONE='Link copied · anyone in Growth can open it';
+const shNote=(t,strong)=>{const n=el('span','tq-m'+(strong?' strong':''));n.textContent=t;swapIn(X2.note,n)};
+function shOpen(on,quiet){
+  if(X2.open===on)return;X2.open=on;
+  if(quiet){root.classList.add('instant');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}))}
+  X2.pop.classList.toggle('open',on);X2.pop.inert=!on;X2.btn.setAttribute('aria-expanded',on);
+  if(on&&quiet)X2.cp.focus({preventScroll:true});
+  if(!on){shReset(true);if(X2.pop.contains(document.activeElement))X2.btn.focus({preventScroll:true})}
+}
+/* how wide the link text is, so the highlight covers exactly what was copied */
+function shSelWidth(){const c=shSelWidth.c||(shSelWidth.c=document.createElement('canvas').getContext('2d'));c.font="12px 'Geist Mono', ui-monospace, monospace";
+  const w=c.measureText(X2.inp.value).width+8,max=X2.inp.clientWidth-12;X2.sel.style.width=Math.min(w,max)+'px'}
+async function shWrite(text){   // clipboard API first, then the old selection-based copy; false means the browser said no
+  if(playing||instant)return true;
+  try{await navigator.clipboard.writeText(text);return true}catch{}
+  try{X2.inp.focus({preventScroll:true});X2.inp.select();return document.execCommand('copy')}catch{return false}
+}
+async function shCopy(quiet){
+  if(X2.copied)return;   // a second click while it says Copied does nothing
+  const ok=await shWrite(SH_URL);
+  if(!ok){shBlocked();return}
+  shCopied(quiet);
+}
+function shCopied(quiet){
+  X2.copied=true;clearTimeout(X2.rT);
+  if(quiet){root.classList.add('instant')}
+  X2.cp.classList.remove('bl','back');X2.cp.classList.add('ok');X2.cp.setAttribute('aria-label','Link copied');
+  shSelWidth();X2.sel.classList.remove('fade','on');X2.sel.parentElement.classList.add('ov');X2.sel.offsetWidth;X2.sel.classList.add('on');   // the wipe: what's on your clipboard
+  if(X2.note.textContent!==SH_DONE)shNote(SH_DONE);
+  X2.live.textContent='Link copied. Anyone in Growth can open it';
+  if(quiet)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
+  shArm();
+}
+function shArm(){clearTimeout(X2.rT);X2.rT=setTimeout(()=>{if(X2.hover)return;shReset()},2000*S.slow)}   // waits for the pointer to leave
+function shReset(now){
+  clearTimeout(X2.rT);if(!X2.copied&&!X2.cp.classList.contains('bl'))return;
+  X2.copied=false;X2.cp.classList.add('back');X2.cp.classList.remove('ok','bl');X2.cp.setAttribute('aria-label','Copy link');
+  X2.sel.classList.add('fade');setTimeout(()=>{X2.sel.classList.remove('on','fade');X2.sel.parentElement.classList.remove('ov')},(now?0:160)*S.slow);
+  if(X2.note.textContent!==SH_IDLE)shNote(SH_IDLE);
+}
+function shBlocked(){
+  X2.cp.classList.remove('ok');X2.cp.classList.add('bl');
+  X2.inp.focus({preventScroll:true});X2.inp.select();
+  shNote(`Your browser blocked the clipboard. The link is selected, so press ${SH_KC} on your keyboard.`,true);
+  X2.live.textContent=`Couldn’t copy automatically. The link is selected; press ${SH_KC}.`;
+}
+X2.btn.addEventListener('click',e=>{if(playing)return;shOpen(!X2.open,e.detail===0)});
+X2.cp.addEventListener('click',e=>{if(playing)return;shCopy(e.detail===0)});
+X2.cp.addEventListener('pointerenter',()=>X2.hover=true);
+X2.cp.addEventListener('pointerleave',()=>{X2.hover=false;if(X2.copied)shArm()});
+X2.inp.addEventListener('focus',()=>{if(!playing)X2.inp.select()});
+X2.inp.addEventListener('copy',e=>{if(playing)return;e.clipboardData?.setData('text/plain',SH_URL);e.preventDefault();shCopied(true)});   // same full link as the button   // ⌘C in the field: confirmed at once, no wipe or press
+document.addEventListener('pointerdown',e=>{if(playing||!X2.open||S.scene!=='share')return;if(!X2.pop.contains(e.target)&&!X2.btn.contains(e.target))shOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&X2.open&&S.scene==='share'&&!playing){e.stopPropagation();shOpen(false,true)}},true);
+/* inline copy: an icon button with a tooltip that becomes the confirmation */
+function shTip(on,label){
+  if(label){const cur=X2.tip.querySelector('.tq-m:not(.out)');if(!cur||cur.textContent!==label){const n=el('span','tq-m');n.textContent=label;swapIn(X2.tip,n)}}
+  X2.tip.classList.toggle('on',on);
+}
+async function shKey(quiet){
+  if(X2.ic.classList.contains('ok'))return;
+  const ok=await shWrite(SH_KEY);
+  if(!ok){shTip(true,'Couldn’t copy');return}
+  if(quiet)root.classList.add('instant');
+  X2.ic.classList.add('ok');X2.ic.setAttribute('aria-label','Production key copied');shTip(true,'Copied');X2.live.textContent='Production key copied';
+  if(quiet)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
+  clearTimeout(X2.iT);X2.iT=setTimeout(()=>{X2.ic.classList.remove('ok');X2.ic.setAttribute('aria-label','Copy production key');if(!X2.ihover&&!X2.ic.matches(':focus-visible'))shTip(false);else shTip(true,'Copy')},2000*S.slow);
+}
+const shTipOff=()=>{clearTimeout(X2.tipT);X2.tipT=setTimeout(()=>{if(!X2.ihover&&!X2.ic.matches(':focus-visible')){shTip(false);setTimeout(()=>{if(!X2.ic.classList.contains('ok'))shTip(false,'Copy')},160)}},(X2.ic.classList.contains('ok')?1200:0)*S.slow)};
+X2.ic.addEventListener('pointerenter',e=>{if(playing||e.pointerType!=='mouse')return;X2.ihover=true;clearTimeout(X2.tipT);shTip(true,X2.ic.classList.contains('ok')?'Copied':'Copy')});
+X2.ic.addEventListener('pointerleave',()=>{X2.ihover=false;if(!playing)shTipOff()});
+X2.ic.addEventListener('focus',()=>{if(!playing&&X2.ic.matches(':focus-visible'))shTip(true,X2.ic.classList.contains('ok')?'Copied':'Copy')});
+X2.ic.addEventListener('blur',()=>{if(!playing)shTipOff()});
+X2.ic.addEventListener('click',e=>{if(playing)return;shKey(e.detail===0)});
+function shareReset(){
+  clearTimeout(X2.rT);clearTimeout(X2.iT);clearTimeout(X2.tipT);root.classList.add('instant');
+  X2.open=false;X2.pop.classList.remove('open');X2.pop.inert=true;X2.btn.setAttribute('aria-expanded','false');
+  X2.copied=false;X2.cp.className='sh-cp';X2.sel.className='sh-sel';X2.sel.parentElement.classList.remove('ov');X2.note.replaceChildren(tLine(SH_IDLE));
+  X2.ic.className='sh-ic';X2.tip.className='sh-tip';X2.tip.replaceChildren(tLine('Copy'));X2.hover=X2.ihover=false;X2.live.textContent='';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
+}
+/* stills matching Figma frames 01–07 (08 is the Dark toggle) */
+function shareSnap(state){
+  shareReset();const i0=instant;instant=true;root.classList.add('instant');
+  if(state!=='s-idle'&&state!=='s-inline'&&state!=='s-inline-copied'){X2.open=true;X2.pop.classList.add('open');X2.pop.inert=false}
+  if(state==='s-copied'||state==='s-keyboard'){X2.copied=true;X2.cp.classList.add('ok');shSelWidth();X2.sel.classList.add('on');X2.sel.parentElement.classList.add('ov');X2.note.replaceChildren(tLine(SH_DONE));if(state==='s-keyboard')X2.inp.focus({preventScroll:true})}
+  if(state==='s-blocked'){X2.cp.classList.add('bl');shSelWidth();X2.sel.classList.add('on');X2.sel.parentElement.classList.add('ov');const n=tLine(`Your browser blocked the clipboard. The link is selected, so press ${SH_KC} on your keyboard.`);n.classList.add('strong');X2.note.replaceChildren(n)}
+  if(state==='s-inline'){X2.tip.classList.add('on')}
+  if(state==='s-inline-copied'){X2.ic.classList.add('ok');X2.tip.replaceChildren(tLine('Copied'));X2.tip.classList.add('on')}
+  instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));
+}
+async function shareTake(id,home){
+  curTo(X2.btn,850,.5,.5);await sleep(900,id);await click(id,X2.btn);shOpen(true);
+  await sleep(700,id);
+  curTo(X2.cp,700,.5,.5);await sleep(750,id);X2.hover=true;await click(id,X2.cp);await shCopy();
+  await sleep(1600,id);
+  curTo(X2.ic,900,.5,.5);X2.hover=false;shArm();await sleep(900,id);
+  X2.ihover=true;shTip(true,'Copy');await sleep(700,id);await click(id,X2.ic);await shKey();
+  await sleep(1100,id);
+  curTo({x:cx-120,y:cy+60},700);X2.ihover=false;shTipOff();await sleep(1600,id);
+  curTo(X2.btn,800,.5,.5);await sleep(850,id);await click(id,X2.btn);shOpen(false);
+  curTo(home,900);await sleep(1400,id);
+}
+async function shareClear(id){shareReset();await sleep(500,id)}
+
 /* stage */
 function layout(){
   const off=body.classList.contains('ui-off');
@@ -2009,7 +2209,7 @@ function layout(){
   let w=aw,h=ah;
   if(r){if(aw/ah>r){w=ah*r}else{h=aw/r}}
   Object.assign(frame.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',top:top+(ah-h)/2+'px'});
-  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',bw=ag?520:600,bh=ag?440:kp?500:tsc?480:upl?560:700;const cm=S.scene==='cmdk';
+  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',shr=S.scene==='share',bw=ag?520:shr?640:600,bh=ag?440:kp?500:tsc?480:upl||shr?560:700;const cm=S.scene==='cmdk';
   scale=cm?Math.min(S.size,(w*.9)/700,(h*.92)/660):Math.min(S.size,(w*.9)/bw,(h*.92)/bh);
   zoom.style.transform=`translate(-50%,-50%) scale(${scale})`;
   cur.style.width=cur.style.height=Math.round(22*Math.max(1,scale*.85))+'px';
@@ -2082,7 +2282,7 @@ async function pickerTake(id,home){
 }
 async function demo(){
   $('#snap').value='';
-  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();
+  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();
   const id=run;playing=true;
   frame.classList.add('demo');body.classList.add('ui-off');layout();
   try{
@@ -2090,7 +2290,7 @@ async function demo(){
       const f=frame.getBoundingClientRect(),home={x:f.width*.8,y:f.height*.9};
       curTo(home,0);if(S.cursor)cur.classList.add('show');
       await sleep(600,id);
-      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else await chatTake(id,home);
+      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else if(S.scene==='share')await shareTake(id,home);else await chatTake(id,home);
       if(!S.loop)break;
       cur.classList.remove('show');
       if(S.scene==='agent'){await agentClear(id);continue}
@@ -2099,6 +2299,7 @@ async function demo(){
       if(S.scene==='toast'){await toastClear(id);continue}
       if(S.scene==='hold'){await holdClear(id);continue}
       if(S.scene==='upload'){await uploadClear(id);continue}
+      if(S.scene==='share'){await shareClear(id);continue}
       await clear(true,id);
       if(S.scene==='picker'){resetPicker();await sleep(300,id)}
       await sleep(500,id);
@@ -2115,7 +2316,7 @@ $('#play').addEventListener('click',()=>demo().catch(noop));
 /* still states, for pairing a clip with a static shot */
 async function jump(state){
   if(playing)endDemo(false);
-  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();
+  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();
   if(!state)return;
   if(state.startsWith('a-')){if(S.scene!=='agent'){S.scene='agent';save();sync()}agentSnap(state);return}
   if(state.startsWith('k-')){if(S.scene!=='kpi'){S.scene='kpi';save();sync()}kpiSnap(state);return}
@@ -2123,7 +2324,8 @@ async function jump(state){
   if(state.startsWith('t-')){if(S.scene!=='toast'){S.scene='toast';save();sync()}toastSnap(state);return}
   if(state.startsWith('h-')){if(S.scene!=='hold'){S.scene='hold';save();sync()}holdSnap(state);return}
   if(state.startsWith('u-')){if(S.scene!=='upload'){S.scene='upload';save();sync()}uSnap(state);return}
-  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'){S.scene='chat';save();sync()}
+  if(state.startsWith('s-')){if(S.scene!=='share'){S.scene='share';save();sync()}shareSnap(state);return}
+  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'||S.scene==='share'){S.scene='chat';save();sync()}
   const id=run;instant=true;root.classList.add('instant');
   try{
     if(state==='typed'){C.ta.value=DEMO_TEXT;onInput();C.comp.classList.add('focus')}
@@ -2150,7 +2352,7 @@ addEventListener('keydown',e=>{
   if(S.scene==='cmdk'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!playing)X.toggle();return}
   if(e.target===X.inp&&!playing)return;
   if(e.key==='Escape'){
-    if(playing){reset(false);tReset();hReset();uReset();endDemo(!EMBED)}
+    if(playing){reset(false);tReset();hReset();uReset();shareReset();endDemo(!EMBED)}
     else if(C.pop.classList.contains('open'))closePicker();
     else if(body.classList.contains('ui-off')){body.classList.remove('ui-off');layout()}
     else if(typing)C.ta.blur();
@@ -2166,6 +2368,7 @@ addEventListener('keydown',e=>{
   else if(k==='r'&&S.scene==='toast'&&!playing){run++;tReset()}
   else if(k==='r'&&S.scene==='hold'&&!playing){run++;tReset();hReset()}
   else if(k==='r'&&S.scene==='upload'&&!playing){run++;uReset()}
+  else if(k==='r'&&S.scene==='share'&&!playing&&!X2.open){run++;shareReset()}
 });
 
 if(EMBED){

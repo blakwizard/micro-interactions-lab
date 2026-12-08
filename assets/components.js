@@ -108,6 +108,21 @@ window.MIL = {
         '“Ask Atlas” only appears once every source is ready. Nothing is uploaded anywhere: the progress is simulated.'
       ],
       states: [['u-idle', 'Idle'], ['u-over', 'Drag over'], ['u-bad', 'Rejected'], ['u-uploading', 'Uploading'], ['u-reading', 'Reading'], ['u-large', 'Too large'], ['u-done', 'Done']]
+    },
+    {
+      slug: 'share', scene: 'share', tag: 'Feedback', card: 'wave',
+      name: 'Copy and share',
+      blurb: 'Copy confirms in place: the button changes, a highlight shows what was copied, and the line below says who can open it.',
+      about: 'A share popover for a report, plus an icon-only copy on an API key. Copying swaps the button to “Copied” without changing its size, wipes a highlight across the link and tells you who the link works for. If the browser blocks the clipboard, it selects the link and tells you what to press.',
+      tryIt: ['Open Share and copy the link, then paste it somewhere', 'Hover the copy icon on the API key, then click it', 'Tab to Copy and press Enter: it confirms without motion', 'Click inside the link and press ⌘C'],
+      why: [
+        '“Copied” is an action confirming itself, so it uses the accent tint, not the green of a status.',
+        'The button is fixed-width and its states are stacked layers, so the label change never reflows and no colour animates.',
+        'A highlight wipes across the link (clip-path) so you can see exactly what’s on your clipboard.',
+        'Copying a link isn’t granting access, so the confirmation says who can open it.',
+        'Blocked clipboard? The link is selected and the button says what to press: a next step, not an error. Keyboard copies stay instant.'
+      ],
+      states: [['s-idle', 'Idle'], ['s-open', 'Open'], ['s-copied', 'Copied'], ['s-inline', 'Inline'], ['s-inline-copied', 'Inline copied'], ['s-blocked', 'Blocked'], ['s-keyboard', 'Keyboard']]
     }
   ]
 };
