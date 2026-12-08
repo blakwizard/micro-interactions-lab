@@ -576,7 +576,7 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .sh-at{flex:1;display:flex;flex-direction:column}
 .sh-sc{font-size:12px;line-height:18px;color:var(--t2)}
 .sh-rw{position:relative;flex:none}
-.sh-role{display:inline-flex;align-items:center;justify-content:space-between;gap:4px;width:112px;height:24px;padding:0 6px 0 10px;border-radius:999px;background:var(--subtle);font-size:12px;line-height:16px;font-weight:500}   /* fixed width: "Can comment" never pushes anything */
+.sh-role{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px 0 10px;border-radius:999px;background:var(--subtle);font-size:12px;line-height:16px;font-weight:500;white-space:nowrap}   /* hugs its label; it sits at the row's end, so only its left edge moves */
 .sh-role[aria-expanded=true]{box-shadow:inset 0 0 0 1px var(--strong)}
 .sh-role:focus-visible,.sh-mi:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .sh-rl,.sh-sc{display:grid}.sh-rl>*,.sh-sc>*{grid-area:1/1;text-align:left}
@@ -2183,7 +2183,8 @@ function shMenu(on,quiet){
 function shSetRole(r){
   if(!SH_ROLES[r])return;const changed=r!==X2.role;X2.role=r;
   shItems().forEach(i=>i.setAttribute('aria-checked',i.dataset.r===r));   // the ✓ cross-fades to the new row
-  if(changed){swapIn(X2.rb.querySelector('.sh-rl'),tLine(SH_ROLES[r][0]));swapIn(X2.sc,tLine('Anyone in the workspace '+SH_ROLES[r][1]));
+  if(changed){const rl=X2.rb.querySelector('.sh-rl');rl.replaceChildren(tLine(SH_ROLES[r][0]));if(!instant)rl.firstChild.animate([{opacity:0},{opacity:1}],{duration:150*S.slow,easing:EO});   // one width change, not two: the label is swapped, then faded in
+    swapIn(X2.sc,tLine('Anyone in the workspace '+SH_ROLES[r][1]));
     if(X2.copied)shNote(shDone());X2.live.textContent='Anyone in Growth '+SH_ROLES[r][1]}
 }
 X2.rb.addEventListener('click',e=>{if(playing)return;shMenu(!X2.menuOpen,e.detail===0)});
