@@ -687,6 +687,94 @@ html[data-mode=dark]{--cbar:#262626;--cgrid:#262626}
 .iv-ht{padding:6px 10px 4px;font-size:12px;line-height:16px;color:var(--t3)}
 @media (prefers-reduced-motion:reduce){.iv-dd{transform:none!important}.iv-sd .b1 .i{transform:none!important}}
 
+/* ── Usage meter (Figma: Usage meter · draft v1; card 440, padding 24, gap 20, bar 390×8 r4) ──
+   What stays still: the card, title, pill slot, the 0 and 80% marks. Only the fill, the forecast, the cap tick
+   and changed digits move. Colour never animates: accent / amber / red are stacked layers that swap by opacity.
+   The card grows for the warning row as three slices (top still, sides scaleY, bottom edge translateY), so the
+   border never snaps ahead of the content. */
+html[data-mode=light]{--um-nbg:#F5F5F5;--um-ntx:#525252}
+html[data-mode=dark]{--um-nbg:#262626;--um-ntx:#D4D4D4}
+.frame[data-scene=meter] #chat,.frame:not([data-scene=meter]) #meter{display:none}
+.um{--eo:cubic-bezier(.23,1,.32,1);--eio:cubic-bezier(.77,0,.175,1);--fd:600ms;--fe:var(--eo);position:relative;width:600px;height:460px;font-variant-numeric:tabular-nums}
+.um-card{position:absolute;left:80px;top:var(--top,67px);width:440px}
+/* surface, in three slices */
+.um-bt,.um-bm,.um-bb{position:absolute;left:0;right:0;background:var(--surface);border:1px solid var(--hair)}
+.um-bt{top:0;height:calc(var(--hc) - 16px);border-bottom:0;border-radius:16px 16px 0 0}
+.um-bm{top:calc(var(--hc) - 17px);height:calc(var(--d) + 2px);border-top:0;border-bottom:0;transform-origin:50% 0;transform:scaleY(0)}
+.um-bb{top:calc(var(--hc) - 16px);height:16px;border-top:0;border-radius:0 0 16px 16px}
+.um-bm,.um-bb{transition:transform calc(200ms*var(--t)) var(--eo)}
+.um-card.um-open .um-bm{transform:scaleY(1)}.um-card.um-open .um-bb{transform:translateY(var(--d))}
+.um-card.um-open .um-bm,.um-card.um-open .um-bb{transition-duration:calc(280ms*var(--t))}
+.um-in{position:relative;padding:25px;display:flex;flex-direction:column;gap:20px}
+/* header */
+.um-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.um-tt{font-weight:500;font-size:14px;line-height:20px}
+.um-sb{margin-top:2px;font-size:13px;line-height:18px;color:var(--t2)}
+/* pill: three complete pills stacked, right-aligned; tone swaps by opacity, only the digits roll */
+.um-pill{display:grid;justify-items:end}
+.um-pill>span{grid-area:1/1;padding:3px 8px;border-radius:11px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity calc(var(--td,240ms)*var(--t)) var(--fe)}
+.um-pill .um-n{background:var(--um-nbg);color:var(--um-ntx)}.um-pill .um-w{background:var(--warn-bg);color:var(--warn-tx)}.um-pill .um-d{background:var(--err-bg);color:var(--err-tx)}
+.um-card[data-tone=n] .um-pill .um-n,.um-card[data-tone=w] .um-pill .um-w,.um-card[data-tone=d] .um-pill .um-d{opacity:1}
+/* figures */
+.um-fig{display:flex;flex-direction:column;gap:4px}
+.um-hero{display:flex;align-items:baseline;gap:6px}
+.um-big{font-weight:500;font-size:36px;line-height:40px;letter-spacing:-.02em}
+.um-of,.um-rate{font-size:13px;line-height:18px;color:var(--t2)}.um-of{font-size:14px;line-height:20px}
+/* meter */
+.um-m{display:flex;flex-direction:column;gap:8px}
+.um-lg{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;line-height:16px;color:var(--t2)}
+.um-keys{display:flex;gap:12px}.um-key{display:flex;align-items:center;gap:6px}
+.um-sw{position:relative;width:10px;height:8px;border-radius:2px;overflow:hidden}
+.um-fv{white-space:nowrap}
+#umfk{transition:opacity calc(var(--td,240ms)*var(--t)) var(--eo)}
+.um-fc{transition:transform calc(var(--fd)*var(--t)) var(--fe),opacity calc(var(--td,240ms)*var(--t)) var(--eo)}
+.um-card[data-tone=d] #umfk,.um-card[data-tone=d] .um-fc{opacity:0}.um-fv .ov{color:var(--warn-tx)}
+.um-ax{position:relative;display:flex;flex-direction:column;gap:8px;cursor:pointer;border-radius:4px}
+.um-ax:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.um-bar{position:relative;height:14px}
+.um-tr{position:absolute;left:0;right:0;top:3px;height:8px;border-radius:4px;background:var(--subtle);overflow:hidden}
+/* tone layers: fills, forecasts and swatches each carry one layer per tone */
+.um-l{position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity calc(var(--td,240ms)*var(--t)) var(--fe)}
+.um-l.um-a{--c:var(--accent)}.um-l.um-w{--c:var(--warn)}.um-l.um-d{--c:var(--err)}
+.um-card[data-tone=n] .um-l.um-a,.um-card[data-tone=w] .um-l.um-w,.um-card[data-tone=d] .um-l.um-d{opacity:1}
+.um-fl,.um-fc{position:absolute;inset:0;border-radius:4px;transform:translateX(var(--x,-100%));transition:transform calc(var(--fd)*var(--t)) var(--fe)}
+.um-fl .um-l{background:var(--c);box-shadow:2px 0 0 var(--subtle)}   /* 2px of track between the fill and its forecast */
+.um-hatch{background:repeating-linear-gradient(135deg,transparent 0 2.4px,color-mix(in srgb,var(--c) 75%,transparent) 2.4px 3.5px),color-mix(in srgb,var(--c) 10%,transparent)}
+.um-sw .um-l:not(.um-hatch){background:var(--c)}
+.um-tk{position:absolute;top:0;width:2px;height:14px;border-radius:1px;background:var(--strong)}
+.um-sc{position:relative;height:16px;font:11px/16px 'Geist Mono',ui-monospace,monospace;color:var(--t2);white-space:nowrap}
+.um-sc>*{position:absolute;top:0}
+.um-z{left:0}.um-80{left:80%;transform:translateX(-50%);transition:opacity calc(120ms*var(--t)) var(--eo)}
+.um-80.dim{opacity:0}   /* steps aside while the old cap's label slides past it; the tick stays */
+.um-cl{right:0;display:grid;justify-items:end}.um-cl>*{grid-area:1/1}
+.um-cl>.in{opacity:0}.um-cl>span{transition:opacity calc(200ms*var(--t)) var(--eo) var(--cd,0ms)}.um-cl>.out{opacity:0;transition-duration:calc(140ms*var(--t));transition-delay:0ms}
+/* the cap you had: a tick + label that slide from the end to where that number now sits */
+.um-old{position:absolute;left:0;top:0;width:0;height:38px;pointer-events:none;opacity:0;transform:translateX(var(--ox,390px));transition:transform calc(var(--fd)*var(--t)) var(--fe),opacity calc(200ms*var(--t)) var(--eo)}
+.um-old.on{opacity:1;transition:transform calc(var(--fd)*var(--t)) var(--fe),opacity 0s}
+.um-old .tk{position:absolute;left:-1px;top:0;width:2px;height:14px;border-radius:1px;background:var(--t2);opacity:.7}
+.um-old .lb{position:absolute;left:0;top:22px;width:max-content;display:grid;font:11px/16px 'Geist Mono',ui-monospace,monospace;color:var(--t2);white-space:nowrap;transform:translateX(var(--oa,-100%));transition:transform calc(var(--fd)*var(--t)) var(--fe)}
+.um-old .lb>*{grid-area:1/1;justify-self:center}
+.um-old.rest .lb,.um-old.rest .tk{opacity:.7}
+/* the row: revealed from the top on the bottom edge's own curve, so it never shows outside the border; leaves the same way, faster */
+.um-rw{display:grid;opacity:0;clip-path:inset(-6px -6px 100% -6px);
+  transition:clip-path calc(200ms*var(--t)) var(--eo),opacity 0s calc(200ms*var(--t))}
+.um-card.um-open .um-rw{opacity:1;clip-path:inset(-6px);transition:opacity calc(280ms*var(--t)) var(--eo),clip-path calc(280ms*var(--t)) var(--eo)}
+.um-r{grid-area:1/1;display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 10px 10px 12px;border-radius:10px;opacity:0;transition:opacity calc(140ms*var(--t)) var(--eo)}
+.um-r.on{opacity:1;transition-duration:calc(180ms*var(--t))}
+.um-r.um-w{background:var(--warn-bg)}.um-r.um-w>.i{color:var(--warn-tx)}
+.um-r.um-d{background:var(--err-bg)}.um-r.um-d>.i{color:var(--err-tx)}
+.um-r.um-ok{background:var(--ok-bg);padding-right:14px}.um-r.um-ok>.i{color:var(--ok-tx)}
+.um-msg{flex:1;display:grid;font-size:13px;line-height:18px;color:var(--t1)}.um-msg>*{grid-area:1/1}
+.um-btn{flex:none;height:32px;padding:0 12px;border-radius:8px;background:var(--accent);color:var(--on-accent);font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;transition:transform calc(160ms*var(--t)) var(--eo)}
+@media (hover:hover) and (pointer:fine){.um-btn:hover{background:var(--accent-h)}.um-undo:hover{background:rgba(22,163,74,.08)}}
+.um-btn:active,.um-btn.press,.um-undo:active,.um-undo.press{transform:scale(.97)}
+.um-undo{flex:none;margin-right:-6px;padding:4px 6px;border-radius:6px;font-size:13px;line-height:18px;font-weight:500;color:var(--ok-tx);transition:transform calc(160ms*var(--t)) var(--eo)}
+.um-btn:focus-visible,.um-undo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  .um-fl,.um-fc,.um-old,.um-old .lb,.um-bm,.um-bb{transition-duration:0s!important}
+  .um-btn:active,.um-undo:active{transform:none}
+}
+
 /* ── embed mode (library site) ── */
 body.embed{background:transparent}
 body.embed .frame{background:transparent!important;border-radius:0}
@@ -719,6 +807,8 @@ html.rm .sh-cp .c1 .i,html.rm .sh-ic>span{transform:none!important}
 html.rm .sh-tip,html.rm .sh-tip.on{transform:translate(-50%,0)!important}
 html.rm .iv-dd{transform:none!important}
 html.rm .iv-sd .b1 .i{transform:none!important}
+html.rm .um-fl,html.rm .um-fc,html.rm .um-old,html.rm .um-old .lb,html.rm .um-bm,html.rm .um-bb{transition-duration:0s!important}
+html.rm .um-btn:active,html.rm .um-undo:active{transform:none}
 </style>
 </head>
 <body>
@@ -735,18 +825,19 @@ html.rm .iv-sd .b1 .i{transform:none!important}
     <button data-set="scene" data-v="upload">Upload dropzone</button>
     <button data-set="scene" data-v="share">Copy and share</button>
     <button data-set="scene" data-v="invite">Invite teammates</button>
+    <button data-set="scene" data-v="meter">Usage meter</button>
   </div>
   <button class="play" id="play"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Play demo <kbd>D</kbd></button>
   <div class="grp"><span class="lbl">State</span>
     <select id="snap" aria-label="Jump to a still state">
-      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup><optgroup label="Copy and share"><option value="s-idle">01 Idle</option><option value="s-open">02 Open</option><option value="s-role">03 Role menu</option><option value="s-role-changed">04 Role changed</option><option value="s-copied">05 Copied</option><option value="s-inline">06 Inline copy</option><option value="s-inline-copied">07 Inline copied</option><option value="s-blocked">08 Clipboard blocked</option><option value="s-keyboard">09 Keyboard</option></optgroup><optgroup label="Invite teammates"><option value="i-empty">01 Empty</option><option value="i-typing">02 Typing, suggestions</option><option value="i-chip">03 Chip added</option><option value="i-pasted">04 Pasted list</option><option value="i-fixing">05 Fixing a chip</option><option value="i-backspace">06 Backspace selects</option><option value="i-sent">07 Sent</option></optgroup>
+      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup><optgroup label="Copy and share"><option value="s-idle">01 Idle</option><option value="s-open">02 Open</option><option value="s-role">03 Role menu</option><option value="s-role-changed">04 Role changed</option><option value="s-copied">05 Copied</option><option value="s-inline">06 Inline copy</option><option value="s-inline-copied">07 Inline copied</option><option value="s-blocked">08 Clipboard blocked</option><option value="s-keyboard">09 Keyboard</option></optgroup><optgroup label="Invite teammates"><option value="i-empty">01 Empty</option><option value="i-typing">02 Typing, suggestions</option><option value="i-chip">03 Chip added</option><option value="i-pasted">04 Pasted list</option><option value="i-fixing">05 Fixing a chip</option><option value="i-backspace">06 Backspace selects</option><option value="i-sent">07 Sent</option></optgroup><optgroup label="Usage meter"><option value="um-ok">01 On track</option><option value="um-near">02 Near the limit</option><option value="um-almost">03 Almost out</option><option value="um-raised">05 Limit raised</option><option value="um-reached">06 Limit reached</option></optgroup>
     </select></div>
   <div class="grp"><button data-set="mode" data-v="light">Light</button><button data-set="mode" data-v="dark">Dark</button></div>
   <div class="grp"><span class="lbl">Frame</span><button data-set="ratio" data-v="fill">Fill</button><button data-set="ratio" data-v="1:1">1:1</button><button data-set="ratio" data-v="4:5">4:5</button><button data-set="ratio" data-v="4:3">4:3</button><button data-set="ratio" data-v="16:9">16:9</button></div>
   <div class="grp"><span class="lbl">Size</span><button data-set="size" data-v="1">1×</button><button data-set="size" data-v="1.25">1.25×</button><button data-set="size" data-v="1.5">1.5×</button></div>
   <div class="grp"><span class="lbl">Speed</span><button data-set="slow" data-v="1">1×</button><button data-set="slow" data-v="2">0.5×</button></div>
   <div class="grp"><button data-tog="cursor">Cursor</button><button data-tog="keys">Keys</button><button data-tog="loop">Loop</button></div>
-  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · Share: copy the link · Invite: type or paste emails · <kbd>R</kbd> reset</span>
+  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · Share: copy the link · Invite: type or paste emails · Meter: click the bar, then Raise limit · <kbd>R</kbd> reset</span>
 </header>
 
 <main class="frame" id="frame">
@@ -936,6 +1027,44 @@ html.rm .iv-sd .b1 .i{transform:none!important}
         <div class="iv-ft"><span class="iv-mt">Invites expire in 7 days</span><div class="iv-ac"><button class="iv-cn" id="ivcn" type="button">Cancel</button><button class="iv-sd" id="ivsd" type="button" disabled><span class="b0"><span class="iv-bl" id="ivbl"></span></span><span class="b1"><span class="i" style="--s:16px;--m:url(assets/tick-02.svg)"></span><span id="ivdn">Invites sent</span></span></button></div></div>
       </div>
       <div class="sr" id="ivlive" aria-live="polite"></div>
+    </section>
+    <section class="um" id="meter" aria-label="Usage meter">
+      <div class="um-card" id="umcard" data-tone="n">
+        <div class="um-bt"></div><div class="um-bm"></div><div class="um-bb"></div>
+        <div class="um-in">
+          <div class="um-hd">
+            <div><div class="um-tt">AI credits</div><div class="um-sb">Atlas workspace · resets Jan 1</div></div>
+            <div class="um-pill" aria-hidden="true"><span class="um-n"><span class="umpc"></span> used</span><span class="um-w"><span class="umpc"></span> used</span><span class="um-d">Paused</span></div>
+          </div>
+          <div class="um-fig">
+            <div class="um-hero"><span class="um-big" id="umused"></span><span class="um-of">of <span id="umcap"></span> credits</span></div>
+            <div class="um-rate"><span id="umleft"></span> left · <span id="umrate"></span></div>
+          </div>
+          <div class="um-m">
+            <div class="um-lg">
+              <div class="um-keys"><span class="um-key"><span class="um-sw"><span class="um-l um-a"></span><span class="um-l um-w"></span><span class="um-l um-d"></span></span>Used</span><span class="um-key" id="umfk"><span class="um-sw"><span class="um-l um-a um-hatch"></span><span class="um-l um-w um-hatch"></span></span>Forecast to Jan 1</span></div>
+              <span class="um-fv xf" id="umfv"></span>
+            </div>
+            <div class="um-ax" id="umax" role="button" tabindex="0" aria-label="Add usage (demo)">
+              <div class="um-bar">
+                <div class="um-tr">
+                  <div class="um-fc" id="umfc"><span class="um-l um-a um-hatch"></span><span class="um-l um-w um-hatch"></span></div>
+                  <div class="um-fl" id="umfl"><span class="um-l um-a"></span><span class="um-l um-w"></span><span class="um-l um-d"></span></div>
+                </div>
+                <span class="um-tk" style="left:calc(80% - 1px)"></span>
+              </div>
+              <div class="um-sc"><span class="um-z">0</span><span class="um-80">80%</span><span class="um-cl" id="umcl"></span></div>
+              <div class="um-old" id="umold"><span class="tk"></span><span class="lb" id="umolb"></span></div>
+            </div>
+          </div>
+          <div class="um-rw" id="umrw">
+            <div class="um-r um-w" data-r="w"><span class="i" style="--s:16px;--m:url(assets/alert-circle.svg)"></span><span class="um-msg" id="umwm"></span><button class="um-btn" type="button">Raise limit</button></div>
+            <div class="um-r um-d" data-r="d"><span class="i" style="--s:16px;--m:url(assets/alert-circle.svg)"></span><span class="um-msg">Limit reached. Runs are paused.</span><button class="um-btn" type="button">Raise limit</button></div>
+            <div class="um-r um-ok" data-r="ok"><span class="i" style="--s:16px;--m:url(assets/check-circle.svg)"></span><span class="um-msg">Limit raised to 100,000 credits</span><button class="um-undo" type="button" id="umundo">Undo</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="sr" aria-live="polite" id="umlive"></div>
     </section>
   </div>
   <div class="cur" id="cur"><svg viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.3 3 6.6 2.7-1.2-3-6.5h6.2z" fill="#0A0A0A" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
@@ -2596,6 +2725,150 @@ async function inviteTake(id,home){
 }
 async function inviteClear(id){if(document.activeElement===IV.in)IV.in.blur();inviteReset();await sleep(500,id)}
 
+/* ── Usage meter ──
+   Usage climbs in steps (click the bar). Crossing 80% swaps the tone in the frame the fill passes the tick, and
+   the warning row arrives with the card's bottom edge. "Raise limit" stretches the ceiling: the fill and forecast
+   rescale while the old cap tick slides from the end to where 50k now sits (600ms ease-in-out, all together).
+   Undo plays it back at exit speed. Real usage that updates often would snap; only these steps animate. */
+const UM={card:$('#umcard'),ax:$('#umax'),fl:$('#umfl'),fc:$('#umfc'),old:$('#umold'),olb:$('#umolb'),cl:$('#umcl'),rw:$('#umrw'),
+  used:$('#umused'),cap:$('#umcap'),left:$('#umleft'),rate:$('#umrate'),fv:$('#umfv'),wm:$('#umwm'),undo:$('#umundo'),live:$('#umlive'),
+  pcs:[...document.querySelectorAll('#meter .umpc')],step:0,capN:50000,raised:false,row:null,tone:'n',tm:[],toneT:0};
+const UMW=390,UMCAP=50000,UMUP=100000;
+const UST=[{used:31040,rate:1000,fc:46500},{used:42060,rate:1400,fc:58800,msg:"At this pace you'll hit the cap in 6 days"},
+  {used:48520,rate:1400,fc:58800,msg:"You'll hit the cap tomorrow"},{used:50000,rate:1400,fc:60200}];
+const umK=n=>Math.round(n/1000)+'k';
+const umLater=(fn,ms)=>{const id=run;UM.tm.push(setTimeout(()=>{if(id===run)fn()},ms*S.slow))};
+/* time at which a cubic-bezier reaches progress q (to land a colour swap on the tick) */
+function bzAt(x1,y1,x2,y2,q){let lo=0,hi=1;for(let i=0;i<28;i++){const m=(lo+hi)/2,y=3*(1-m)**2*m*y1+3*(1-m)*m*m*y2+m**3;if(y<q)lo=m;else hi=m}
+  const t=(lo+hi)/2;return 3*(1-t)**2*t*x1+3*(1-t)*t*t*x2+t**3}
+/* numbers: roll the changed digits; if the shape changes (1,480 → 51,480) cross-fade, then quietly become a roll again */
+function umNum(e,val){
+  const old=e.dataset.v;if(old===val)return;
+  const same=old&&old.length===val.length&&[...old].every((c,i)=>/\d/.test(c)===/\d/.test(val[i]));
+  if(instant||!old){e.classList.remove('xf');mkRoll(e,val);return}
+  if(same&&e.querySelector('.rly')){setRoll(e,val);return}
+  e.classList.remove('roll');e.classList.add('xf');delete e.dataset.h;e.innerHTML=`<span>${old}</span>`;e.dataset.v=val;xf(e,val);
+  setTimeout(()=>{if(e.dataset.v===val){e.classList.remove('xf');mkRoll(e,val)}},260*S.slow);
+}
+function umMeasure(){
+  if(S.scene!=='meter'||!UM.card.offsetHeight)return;
+  const full=UM.card.querySelector('.um-in').offsetHeight,d=UM.rw.offsetHeight+20;
+  UM.card.style.setProperty('--hc',full-d+'px');UM.card.style.setProperty('--d',d+'px');UM.card.style.setProperty('--top',Math.round((460-full)/2)+'px');
+}
+function umTone(t,delay=0,then=noop){   // tone, and whatever arrives with it, in one frame
+  clearTimeout(UM.toneT);UM.tone=t;
+  if(!delay||instant){UM.card.dataset.tone=t;then();return}
+  UM.toneT=setTimeout(()=>{UM.card.dataset.tone=t;then()},delay*S.slow);
+}
+function umRow(k){
+  if(k===UM.row)return;
+  const ae=document.activeElement,had=UM.rw.contains(ae);UM.row=k;
+  UM.card.classList.toggle('um-open',!!k);
+  UM.rw.querySelectorAll('.um-r').forEach(r=>{const on=r.dataset.r===k;r.classList.toggle('on',on);r.inert=!on});
+  UM.rw.inert=!k;
+  if(had){const t=k&&UM.rw.querySelector(`.um-r[data-r="${k}"] button`);(t||UM.ax).focus({preventScroll:true})}   // focus follows the action
+}
+function umCapLabel(txt,how){
+  const n=el('span');n.textContent=txt;
+  if(how==='instant'||instant){UM.cl.replaceChildren(n);return}
+  [...UM.cl.children].forEach(o=>{if(how==='handoff'){o.style.transition='none';o.style.opacity=0}else o.classList.add('out');setTimeout(()=>o.remove(),200*S.slow)});
+  n.classList.add('in');n.style.setProperty('--cd',how==='handoff'?300*S.slow+'ms':'0ms')   /* the new cap waits until the old label has slid clear of the end */;UM.cl.append(n);n.offsetWidth;requestAnimationFrame(()=>n.classList.remove('in'));
+}
+function umOld(x,align,on){   // place the old-cap tick without animating
+  const o=UM.old;o.style.transition='none';o.querySelector('.lb').style.transition='none';
+  o.style.setProperty('--ox',x+'px');o.style.setProperty('--oa',align);o.classList.toggle('on',on);o.offsetWidth;
+  o.style.transition='';o.querySelector('.lb').style.transition='';
+}
+function umDim(a,b){const e=UM.card.querySelector('.um-80');umLater(()=>e.classList.add('dim'),a);umLater(()=>e.classList.remove('dim'),b)}
+function umOldLabel(txt){const n=tLine(txt);if(instant||!UM.olb.children.length)UM.olb.replaceChildren(n);else swapIn(UM.olb,n)}
+function umDraw(mode){
+  const s=UST[UM.step],cap=UM.capN,p=Math.min(1,s.used/cap),reached=!UM.raised&&UM.step===3;
+  const tone=reached?'d':p>=.8?'w':'n',prevP=UM.p??p;UM.p=p;
+  const T={step:['600ms','var(--eo)','240ms'],stretch:['600ms','var(--eio)','600ms'],undo:['400ms','var(--eio)','400ms']}[mode]||['600ms','var(--eo)','240ms'];
+  UM.card.style.setProperty('--fd',T[0]);UM.card.style.setProperty('--fe',T[1]);UM.card.style.setProperty('--td',T[2]);
+  UM.fl.style.setProperty('--x',-(1-p)*100+'%');
+  UM.fc.style.setProperty('--x',-(1-Math.min(1,s.fc/cap))*100+'%');
+  // the amber lands in the frame the fill passes the 80% tick, not before or after
+  let dl=0;
+  if(mode==='step'&&tone!==UM.tone&&UM.tone==='n'&&tone==='w'&&p>prevP)dl=600*bzAt(.23,1,.32,1,Math.max(0,Math.min(1,(.8-prevP)/(p-prevP))));
+  const rowK=tone==='w'?'w':tone==='d'?'d':null;
+  umTone(tone,dl,()=>{if(UM.row!=='ok')umRow(rowK)});
+  umNum(UM.used,nfmt(s.used));umNum(UM.cap,nfmt(cap));umNum(UM.left,nfmt(Math.max(0,cap-s.used)));
+  UM.rate.textContent=reached?'resets Jan 1':'about '+nfmt(s.rate)+' a day';
+  UM.pcs.forEach(e=>umNum(e,Math.round(p*100)+'%'));
+  xf(UM.fv,reached?'':s.fc>cap?`≈ ${nfmt(s.fc)} · <span class="ov">${nfmt(s.fc-cap)} over</span>`:`≈ ${nfmt(s.fc)} by Jan 1`);
+  if(tone==='w'&&s.msg&&UM.wm.textContent!==s.msg)(instant||!UM.wm.children.length)?UM.wm.replaceChildren(tLine(s.msg)):swapIn(UM.wm,tLine(s.msg));
+}
+function umAdd(){
+  if(UM.raised||UM.step>=3)return;
+  UM.step++;umDraw('step');
+  UM.live.textContent=UM.step===3?'Limit reached. Runs are paused.':Math.round(UM.p*100)+'% of this month’s credits used';
+}
+function umRaise(){
+  if(UM.raised||UM.step===0)return;
+  UM.tm.forEach(clearTimeout);UM.tm=[];
+  UM.raised=true;UM.capN=UMUP;
+  // the cap you had becomes a moving copy of its own label, then the scale rescales under it
+  umOld(UMW,'-100%',true);umOldLabel(umK(UMCAP)+' cap');UM.old.classList.remove('rest');
+  umCapLabel(umK(UMUP)+' cap','handoff');
+  requestAnimationFrame(()=>{UM.old.style.setProperty('--ox',UMW*UMCAP/UMUP+'px');UM.old.style.setProperty('--oa','-50%')});
+  umRow('ok');umDraw('stretch');
+  UM.live.textContent='Limit raised to 100,000 credits';
+  umDim(160,440);
+  umLater(()=>{umOldLabel('previous cap');UM.old.classList.add('rest')},650);
+  umLater(()=>UM.old.classList.remove('on'),3000);          // the reference fades once it's been read
+  umLater(()=>{umRow(null)},5600);                          // the confirmation steps aside; undo window over
+}
+function umUndo(){
+  if(!UM.raised)return;
+  UM.tm.forEach(clearTimeout);UM.tm=[];
+  UM.raised=false;UM.capN=UMCAP;
+  if(!UM.old.classList.contains('on'))umOld(UMW*UMCAP/UMUP,'-50%',true);
+  UM.old.classList.remove('rest');umOldLabel(umK(UMCAP)+' cap');
+  umCapLabel('','out');
+  UM.old.style.setProperty('--ox',UMW+'px');UM.old.style.setProperty('--oa','-100%');
+  UM.row='undo';umDraw('undo');   // the row cross-fades back to the warning; focus goes Undo → Raise limit
+  umDim(90,300);
+  umLater(()=>{umCapLabel(umK(UMCAP)+' cap','instant');umOld(UMW,'-100%',false)},420);
+  UM.live.textContent='Limit back to 50,000 credits';
+}
+UM.ax.addEventListener('click',()=>{if(!playing)umAdd()});
+UM.ax.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();if(!playing)umAdd()}});
+UM.rw.querySelectorAll('.um-btn').forEach(b=>b.addEventListener('click',()=>{if(!playing)umRaise()}));
+UM.undo.addEventListener('click',()=>{if(!playing)umUndo()});
+function meterReset(){
+  UM.tm.forEach(clearTimeout);UM.tm=[];clearTimeout(UM.toneT);
+  const i0=instant;instant=true;root.classList.add('instant');
+  UM.step=0;UM.capN=UMCAP;UM.raised=false;UM.p=undefined;UM.row='x';
+  umOld(UMW,'-100%',false);UM.old.classList.remove('rest');UM.olb.replaceChildren();UM.card.querySelector('.um-80').classList.remove('dim');
+  umCapLabel(umK(UMCAP)+' cap','instant');umDraw('instant');umRow(null);UM.live.textContent='';
+  instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
+}
+/* stills matching Figma frames 01, 02, 03, 05, 06 (04 is mid-motion; 07 is the Dark toggle) */
+function meterSnap(state){
+  meterReset();const i0=instant;instant=true;root.classList.add('instant');
+  UM.step={'um-ok':0,'um-near':1,'um-almost':2,'um-raised':2,'um-reached':3}[state]??0;umDraw('instant');
+  if(state==='um-raised'){UM.raised=true;UM.capN=UMUP;umOld(UMW*UMCAP/UMUP,'-50%',true);umOldLabel('previous cap');UM.old.classList.add('rest');umCapLabel(umK(UMUP)+' cap','instant');umRow('ok');umDraw('instant')}
+  instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));
+}
+async function meterTake(id,home){
+  await sleep(700,id);
+  curTo(UM.ax,900,.55,.18);await sleep(950,id);await click(id);umAdd();   // 84%: amber on the tick, the warning arrives
+  await sleep(1700,id);
+  await click(id);umAdd();                                                 // 97%: tomorrow
+  await sleep(1500,id);
+  const b=UM.rw.querySelector('.um-r.um-w .um-btn');curTo(b,800,.5,.5);await sleep(850,id);await click(id,b);umRaise();
+  await sleep(1400,id);curTo(home,900);await sleep(2400,id);              // watch it settle; the previous cap fades
+}
+async function meterClear(id){
+  UM.card.style.transition=`opacity ${220*S.slow}ms ${EO}`;UM.card.style.opacity=0;
+  await sleep(240,id);meterReset();await sleep(60,id);
+  UM.card.style.opacity=1;await sleep(260,id);UM.card.style.transition='';
+}
+function umShown(){if(S.scene==='meter')umMeasure()}
+meterReset();
+document.fonts&&document.fonts.ready.then(umShown);
+
 /* stage */
 function layout(){
   const off=body.classList.contains('ui-off');
@@ -2605,7 +2878,7 @@ function layout(){
   let w=aw,h=ah;
   if(r){if(aw/ah>r){w=ah*r}else{h=aw/r}}
   Object.assign(frame.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',top:top+(ah-h)/2+'px'});
-  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',shr=S.scene==='share',ivs=S.scene==='invite',bw=ag?520:shr?640:600,bh=ag?440:kp?500:tsc?480:upl||shr?560:ivs?460:700;const cm=S.scene==='cmdk';
+  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',shr=S.scene==='share',ivs=S.scene==='invite',bw=ag?520:shr?640:600,bh=ag?440:kp?500:tsc?480:upl||shr?560:ivs||S.scene==='meter'?460:700;const cm=S.scene==='cmdk';
   scale=cm?Math.min(S.size,(w*.9)/700,(h*.92)/660):Math.min(S.size,(w*.9)/bw,(h*.92)/bh);
   zoom.style.transform=`translate(-50%,-50%) scale(${scale})`;
   cur.style.width=cur.style.height=Math.round(22*Math.max(1,scale*.85))+'px';
@@ -2614,7 +2887,7 @@ function sync(){
   root.dataset.mode=S.mode;root.style.setProperty('--t',S.slow);frame.dataset.scene=S.scene;
   document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.set])===b.dataset.v));
   document.querySelectorAll('[data-tog]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.tog]));
-  layout();kShown();
+  layout();kShown();umShown();
 }
 bar.addEventListener('click',e=>{
   const b=e.target.closest('[data-set],[data-tog]');if(!b)return;
@@ -2678,7 +2951,7 @@ async function pickerTake(id,home){
 }
 async function demo(){
   $('#snap').value='';
-  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();
+  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();
   const id=run;playing=true;
   frame.classList.add('demo');body.classList.add('ui-off');layout();
   try{
@@ -2686,7 +2959,7 @@ async function demo(){
       const f=frame.getBoundingClientRect(),home={x:f.width*.8,y:f.height*.9};
       curTo(home,0);if(S.cursor)cur.classList.add('show');
       await sleep(600,id);
-      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else if(S.scene==='share')await shareTake(id,home);else if(S.scene==='invite')await inviteTake(id,home);else await chatTake(id,home);
+      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else if(S.scene==='share')await shareTake(id,home);else if(S.scene==='invite')await inviteTake(id,home);else if(S.scene==='meter')await meterTake(id,home);else await chatTake(id,home);
       if(!S.loop)break;
       cur.classList.remove('show');
       if(S.scene==='agent'){await agentClear(id);continue}
@@ -2697,6 +2970,7 @@ async function demo(){
       if(S.scene==='upload'){await uploadClear(id);continue}
       if(S.scene==='share'){await shareClear(id);continue}
       if(S.scene==='invite'){await inviteClear(id);continue}
+      if(S.scene==='meter'){await meterClear(id);continue}
       await clear(true,id);
       if(S.scene==='picker'){resetPicker();await sleep(300,id)}
       await sleep(500,id);
@@ -2713,7 +2987,7 @@ $('#play').addEventListener('click',()=>demo().catch(noop));
 /* still states, for pairing a clip with a static shot */
 async function jump(state){
   if(playing)endDemo(false);
-  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();
+  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();
   if(!state)return;
   if(state.startsWith('a-')){if(S.scene!=='agent'){S.scene='agent';save();sync()}agentSnap(state);return}
   if(state.startsWith('k-')){if(S.scene!=='kpi'){S.scene='kpi';save();sync()}kpiSnap(state);return}
@@ -2723,7 +2997,8 @@ async function jump(state){
   if(state.startsWith('u-')){if(S.scene!=='upload'){S.scene='upload';save();sync()}uSnap(state);return}
   if(state.startsWith('s-')){if(S.scene!=='share'){S.scene='share';save();sync()}shareSnap(state);return}
   if(state.startsWith('i-')){if(S.scene!=='invite'){S.scene='invite';save();sync()}inviteSnap(state);return}
-  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'||S.scene==='share'||S.scene==='invite'){S.scene='chat';save();sync()}
+  if(state.startsWith('um-')){if(S.scene!=='meter'){S.scene='meter';save();sync()}meterSnap(state);return}
+  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'||S.scene==='share'||S.scene==='invite'||S.scene==='meter'){S.scene='chat';save();sync()}
   const id=run;instant=true;root.classList.add('instant');
   try{
     if(state==='typed'){C.ta.value=DEMO_TEXT;onInput();C.comp.classList.add('focus')}
@@ -2750,7 +3025,7 @@ addEventListener('keydown',e=>{
   if(S.scene==='cmdk'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!playing)X.toggle();return}
   if(e.target===X.inp&&!playing)return;
   if(e.key==='Escape'){
-    if(playing){reset(false);tReset();hReset();uReset();shareReset();inviteReset();endDemo(!EMBED)}
+    if(playing){reset(false);tReset();hReset();uReset();shareReset();inviteReset();meterReset();endDemo(!EMBED)}
     else if(C.pop.classList.contains('open'))closePicker();
     else if(body.classList.contains('ui-off')){body.classList.remove('ui-off');layout()}
     else if(typing)C.ta.blur();
@@ -2768,6 +3043,7 @@ addEventListener('keydown',e=>{
   else if(k==='r'&&S.scene==='upload'&&!playing){run++;uReset()}
   else if(k==='r'&&S.scene==='share'&&!playing&&!X2.open){run++;shareReset()}
   else if(k==='r'&&S.scene==='invite'&&!playing){run++;inviteReset()}
+  else if(k==='r'&&S.scene==='meter'&&!playing){run++;meterReset()}
 });
 
 if(EMBED){

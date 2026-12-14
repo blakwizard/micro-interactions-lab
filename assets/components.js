@@ -138,6 +138,21 @@ window.MIL = {
         'Removed chips wipe out to the left (clip-path) and the others close the gap; exits are faster than entries. No colour animates.'
       ],
       states: [['i-empty', 'Empty'], ['i-typing', 'Suggestions'], ['i-chip', 'Chip added'], ['i-pasted', 'Pasted list'], ['i-fixing', 'Fixing'], ['i-backspace', 'Backspace'], ['i-sent', 'Sent']]
+    },
+    {
+      slug: 'meter', scene: 'meter', tag: 'Data', card: 'wave',
+      name: 'Usage meter',
+      blurb: 'Usage fills toward the cap, a warning arrives with one action, and raising the limit stretches the ceiling.',
+      about: 'A monthly credits meter for an AI workspace. A hatched forecast shows where the month will end, so the warning explains itself. Raise the limit and the scale stretches: the bar rescales and the old cap slides to where it now sits, so you can see how much room you bought.',
+      tryIt: ['Click the bar to add usage until it crosses 80%', 'Hit “Raise limit” and watch the old cap slide to the middle', 'Undo it, then click the bar until the limit is reached', 'Tab to the bar and press Enter: it works from the keyboard'],
+      why: [
+        'The amber arrives in the frame the fill crosses the 80% tick. Colours never animate: each tone is a layer that fades in.',
+        'The hatched forecast is the reason for the warning, so you see it before you read it.',
+        'The card grows for the warning in three slices: the top stays still, the sides stretch and the bottom edge moves down. The border never snaps ahead of what’s inside.',
+        'Raising the limit rescales the scale instead of emptying the bar, and the old cap stays behind for a moment as “previous cap”.',
+        'Only the digits that change roll. Real usage that ticks often would snap; only meaningful steps animate.'
+      ],
+      states: [['um-ok', 'On track'], ['um-near', 'Near the limit'], ['um-almost', 'Almost out'], ['um-raised', 'Limit raised'], ['um-reached', 'Limit reached']]
     }
   ]
 };
