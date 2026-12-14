@@ -884,8 +884,9 @@ html[data-mode=dark] .hp-scrim{background:rgba(0,0,0,.6)}
 .hp-bg,.hp-ok{position:absolute;inset:0;border-radius:inherit}
 .hp-bg{background:var(--t1)}.hp-ok{background:var(--ok);opacity:0;transition:opacity calc(240ms*var(--t)) var(--eo)}
 .hp[data-s=sent] .hp-ok{opacity:1}
-.hp-in{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:100%}
-.hp-lb{display:grid;white-space:nowrap}.hp-lb>*{grid-area:1/1}
+.hp-in{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:100%;transition:transform calc(280ms*var(--t)) var(--eo)}
+/* label swap: the outgoing line leaves the layout at once, so the pill re-centres in one step and the ring + label glide there (FLIP on .hp-in) */
+.hp-lb{position:relative;display:grid;white-space:nowrap}.hp-lb>*{grid-area:1/1}.hp-lb>.out{position:absolute;left:0;top:0}
 /* ring: track, two clipped halves, a spinner arc and the check share one 22px cell */
 .hp-ri{position:relative;width:22px;height:22px;display:grid}
 .hp-ri>*{grid-area:1/1;width:22px;height:22px}
@@ -895,10 +896,11 @@ html[data-mode=dark] .hp-scrim{background:rgba(0,0,0,.6)}
 .hp-arc{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2.2px var(--tinv);transform:rotate(0deg)}
 .hp-hf.r .hp-arc{clip-path:inset(0 50% 0 0)}.hp-hf.l .hp-arc{clip-path:inset(0 0 0 50%)}
 .hp-sp{border-radius:50%;border:2.2px solid transparent;border-top-color:var(--tinv);border-right-color:var(--tinv);opacity:0;transition:opacity calc(240ms*var(--t)) var(--eo);animation:spin calc(800ms*var(--t)) linear infinite}
-.hp-ck{--s:22px;color:var(--tinv);clip-path:inset(0 100% 0 0);opacity:0}
+.hp-ck{display:block;opacity:0;transform:scale(.5) rotate(-24deg);transform-origin:30% 75%;-webkit-user-drag:none;pointer-events:none}
 .hp[data-s=sending] .hp-pg{opacity:0}.hp[data-s=sending] .hp-sp{opacity:1}
 .hp[data-s=sent] .hp-pg,.hp[data-s=sent] .hp-tr,.hp[data-s=sent] .hp-sp{opacity:0}
-.hp[data-s=sent] .hp-ck{opacity:1;clip-path:inset(0 0 0 0);transition:clip-path calc(260ms*var(--t)) var(--eo) calc(120ms*var(--t)),opacity 0s calc(120ms*var(--t))}
+/* the confetti pops from its mouth: rare, positive moment, so it gets a little more travel */
+.hp[data-s=sent] .hp-ck{opacity:1;transform:none;transition:transform calc(380ms*var(--t)) var(--eo) calc(120ms*var(--t)),opacity calc(160ms*var(--t)) var(--eo) calc(120ms*var(--t))}
 .hp-hp{display:grid;justify-items:center;font-size:13px;line-height:18px;color:var(--t2);text-align:center}.hp-hp>*{grid-area:1/1}
 .hp-hp .hp-teach{color:var(--t1);font-weight:500}
 .hp-xf{display:grid}.hp-xf>*{grid-area:1/1}
@@ -906,6 +908,7 @@ html[data-mode=dark] .hp-scrim{background:rgba(0,0,0,.6)}
   .hp-btn.hp-down,.hp-rv:active{transform:none}
   .hp.hp-closed .hp-sh{transform:none;opacity:0}.hp-sh{transition:opacity calc(160ms*var(--t)) linear}
   .hp-sp{animation:none;border-left-color:var(--tinv);opacity:0}.hp[data-s=sending] .hp-sp{opacity:.6}
+  .hp-in{transition:none}.hp-ck{transform:none}
 }
 
 /* ── embed mode (library site) ── */
@@ -949,6 +952,7 @@ html.rm .ct-stop:active,html.rm .ct-card.ct-set .ct-chip:active{transform:none}
 html.rm .hp-btn.hp-down,html.rm .hp-rv:active{transform:none}
 html.rm .hp.hp-closed .hp-sh{transform:none;opacity:0}html.rm .hp-sh{transition:opacity calc(160ms*var(--t)) linear}
 html.rm .hp-sp{animation:none;border-left-color:var(--tinv);opacity:0}html.rm .hp[data-s=sending] .hp-sp{opacity:.6}
+html.rm .hp-in{transition:none!important}html.rm .hp-ck{transform:none!important}
 </style>
 </head>
 <body>
@@ -1245,7 +1249,7 @@ html.rm .hp-sp{animation:none;border-left-color:var(--tinv);opacity:0}html.rm .h
           <div class="hp-act">
             <button class="hp-btn" id="hpbtn" type="button" aria-describedby="hphp">
               <span class="hp-bg"></span><span class="hp-ok"></span>
-              <span class="hp-in"><span class="hp-ri" aria-hidden="true"><span class="hp-tr"></span><span class="hp-pg"><span class="hp-hf r"><span class="hp-arc" id="hpar"></span></span><span class="hp-hf l"><span class="hp-arc" id="hpal"></span></span></span><span class="hp-sp"></span><span class="i hp-ck" style="--m:url(assets/tick-02.svg)"></span></span><span class="hp-lb" id="hplb"></span></span>
+              <span class="hp-in"><span class="hp-ri" aria-hidden="true"><span class="hp-tr"></span><span class="hp-pg"><span class="hp-hf r"><span class="hp-arc" id="hpar"></span></span><span class="hp-hf l"><span class="hp-arc" id="hpal"></span></span></span><span class="hp-sp"></span><img class="hp-ck" src="assets/confetti.svg" alt="" width="22" height="22" draggable="false"></span><span class="hp-lb" id="hplb"></span></span>
             </button>
             <div class="hp-hp" id="hphp"></div>
           </div>
@@ -3230,13 +3234,27 @@ costReset();
    unwinds in 200ms; a press under 250ms is a tap, and the helper teaches the gesture instead of doing nothing.
    At 100% the ring gives way to a spinner in the same cell, then the success layer fades over the dark pill and
    a check draws in. Nothing moves until you touch it; the scrim closes the sheet, "Review transfer" reopens it. */
-const HP={el:$('#pay'),btn:$('#hpbtn'),ar:$('#hpar'),al:$('#hpal'),lb:$('#hplb'),hp:$('#hphp'),nm:$('#hpnm'),an:$('#hpan'),scrim:$('#hpscrim'),rv:$('#hprv'),live:$('#hplive'),
+const HP={el:$('#pay'),btn:$('#hpbtn'),ar:$('#hpar'),al:$('#hpal'),lb:$('#hplb'),in:$('#hpbtn .hp-in'),ri:$('#hpbtn .hp-ri'),label:'',hp:$('#hphp'),nm:$('#hpnm'),an:$('#hpan'),scrim:$('#hpscrim'),rv:$('#hprv'),live:$('#hplive'),
   s:'idle',t0:0,tm:[],hold:0,teachT:0};
 const HP_MS=1500,HP_TAP=250,HP_LABEL='Hold to send ₦250,050',HP_HELP='Hold for 1.5 seconds · let go to cancel';
 const hpBuzz=p=>{try{if(!playing)navigator.vibrate?.(p)}catch(e){}};   // Android only; a no-op elsewhere
 const hpAng=e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return ((Math.atan2(m.b,m.a)*180/Math.PI)+360)%360};
 function hpLine(box,txt,cls){const n=tLine(txt);if(cls)n.classList.add(cls);if(instant||!box.children.length||box.textContent===txt&&!cls)box.replaceChildren(n);else swapIn(box,n)}
-function hpLabel(t){if(HP.lb.textContent!==t)hpLine(HP.lb,t)}
+function hpLabel(t){
+  if(HP.label===t)return;HP.label=t;
+  const box=HP.lb,inn=HP.in,n=tLine(t);
+  const rm=document.documentElement.classList.contains('rm')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(instant||!box.children.length){box.replaceChildren(n);inn.style.transition='none';inn.style.transform='';inn.offsetWidth;inn.style.transition='';return}
+  const x0=HP.ri.getBoundingClientRect().left,sc=HP.btn.getBoundingClientRect().width/HP.btn.offsetWidth||1;
+  const old=[...box.children].filter(o=>!o.classList.contains('out'));
+  old.forEach(o=>o.classList.add('out'));n.classList.add('in');box.append(n);   // new width takes effect now
+  if(!rm){inn.style.transition='none';inn.style.transform='';
+    const x1=HP.ri.getBoundingClientRect().left;
+    inn.style.transform=`translateX(${(x0-x1)/sc}px)`;inn.offsetWidth;
+    inn.style.transition='';inn.style.transform=''}
+  requestAnimationFrame(()=>n.classList.remove('in'));
+  setTimeout(()=>old.forEach(o=>o.remove()),200*S.slow);
+}
 function hpHelp(t,teach){clearTimeout(HP.teachT);hpLine(HP.hp,t,teach?'hp-teach':'')}
 /* ring: right half covers 0–50%, left half 50–100%; each turns 0→180deg */
 function hpRing(p,how){
@@ -3299,7 +3317,7 @@ function payReset(keepClosed){
   const i0=instant;instant=true;root.classList.add('instant');
   HP.s='idle';HP.el.dataset.s='idle';HP.btn.classList.remove('hp-down');HP.btn.removeAttribute('aria-disabled');HP.btn.tabIndex=0;HP.rv.tabIndex=-1;
   if(!keepClosed){HP.el.classList.remove('hp-closed')}else{HP.s='closed';HP.btn.tabIndex=-1;HP.rv.tabIndex=0}
-  hpRing(0,'set');hpLabel(HP_LABEL);HP.lb.replaceChildren(tLine(HP_LABEL));HP.hp.replaceChildren(tLine(HP_HELP));
+  hpRing(0,'set');HP.label=HP_LABEL;HP.lb.replaceChildren(tLine(HP_LABEL));HP.in.style.transform='';HP.hp.replaceChildren(tLine(HP_HELP));
   xf(HP.nm,'Adaeze Okafor');xf(HP.an,'+ ₦50 fee · arrives instantly');HP.live.textContent='';
   HP.btn.setAttribute('aria-label','Hold to send ₦250,050. Press and hold for 1.5 seconds.');
   instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
