@@ -860,30 +860,55 @@ html[data-mode=dark]{--um-nbg:#262626;--um-ntx:#D4D4D4}
 .hp.hp-closed .hp-app{opacity:1;transition-duration:calc(260ms*var(--t));transition-timing-function:var(--eo)}.hp.hp-closed .hp-appb{opacity:0}
 .hp-scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);transition:opacity calc(400ms*var(--t)) var(--drawer)}
 html[data-mode=dark] .hp-scrim{background:rgba(0,0,0,.6)}
-.hp-sh{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:24px;padding:8px 24px 34px;border-radius:28px 28px 0 0;background:var(--elevated);
+.hp-sh{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:24px;padding:37px 24px 34px;isolation:isolate;
   transition:transform calc(400ms*var(--t)) var(--drawer)}
+/* the sheet's surface is its own layer, so it can grow to full screen while the content travels on its own (smart-animate style FLIP) */
+.hp-sf{position:absolute;inset:0;z-index:-1;border-radius:28px 28px 0 0;background:var(--elevated)}
 .hp.hp-closed .hp-sh{transform:translateY(100%);transition-duration:calc(260ms*var(--t));transition-timing-function:var(--eo)}
 .hp.hp-closed .hp-scrim{opacity:0;pointer-events:none;transition-duration:calc(260ms*var(--t));transition-timing-function:var(--eo)}
-.hp-gr{align-self:center;width:36px;height:5px;border-radius:3px;background:var(--strong);transition:opacity calc(200ms*var(--t)) var(--eo)}
+.hp-gr{position:absolute;top:8px;left:50%;margin-left:-18px;width:36px;height:5px;border-radius:3px;background:var(--strong);transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(520ms*var(--t)) var(--drawer)}
 .hp[data-s=sending] .hp-gr{opacity:.4}   /* can't be swiped away while it sends */
 .hp-rc{display:flex;align-items:center;gap:12px}
 .hp-av{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--subtle)}
 .hp-nm{font-weight:500;font-size:16px;line-height:22px}.hp-bk{margin-top:2px;font-size:14px;line-height:20px;color:var(--t2)}
-.hp-am{font-weight:500;font-size:48px;line-height:56px;letter-spacing:-.02em}
-.hp-an{margin-top:4px;font-size:14px;line-height:20px;color:var(--t2)}
+.hp-am{width:fit-content;font-weight:500;font-size:48px;line-height:56px;letter-spacing:-.02em}
+.hp-an{width:fit-content;margin-top:4px;font-size:14px;line-height:20px;color:var(--t2)}
+.hp-amw{display:flex;flex-direction:column}
+/* success: full-screen sheet, everything centred, a badge on top */
+.hp-bd{display:none;width:60px;height:60px;margin-bottom:16px;border-radius:50%;background:var(--ok);color:#fff;place-items:center}
+.hp-pp{--s:32px}
+.hp.hp-full .hp-sh{top:0;justify-content:center;align-items:center;padding-top:8px}
+.hp.hp-full .hp-sf{border-radius:28px 28px 0 0}
+.hp.hp-full .hp-gr{transform:translateY(4px)}
+.hp.hp-full .hp-bd{display:grid;animation:hp-bd calc(460ms*var(--t)) var(--eo) calc(160ms*var(--t)) both}
+.hp.hp-full .hp-pp{transform-origin:22% 82%;animation:hp-pp calc(560ms*var(--t)) var(--eo) calc(260ms*var(--t)) both}
+.hp.hp-full .hp-av{width:40px;height:40px}
+.hp.hp-full .hp-amw{align-items:center;text-align:center}
+.hp.hp-full .hp-dl,.hp.hp-full .hp-act{align-self:stretch}
+/* only "Sent to" is new: it fades in in front of the name, which travels; the note line hands over (old out, then new in) */
+.hp-who,.hp-bk{display:inline-block}.hp-bk{display:block;width:fit-content}
+.hp-pre{display:none}
+.hp.hp-full .hp-pre{display:inline;animation:hp-fade calc(240ms*var(--t)) var(--eo) calc(300ms*var(--t)) both}   /* waits until the name has nearly landed */
+.hp-an{position:relative}.hp-an>span{transition:opacity calc(240ms*var(--t)) var(--eo) calc(150ms*var(--t))}
+.hp-an>.hp-i{opacity:0}.hp-an>.hp-o{position:absolute;left:0;top:0;opacity:0;transition:opacity calc(120ms*var(--t)) var(--eo)}
+.instant .hp-pre{animation:none!important}
+@keyframes hp-fade{from{opacity:0}}
+@keyframes hp-bd{from{opacity:0;transform:scale(.6)}}
+@keyframes hp-pp{from{opacity:0;transform:scale(.4) rotate(-35deg)}}
+.instant .hp-bd,.instant .hp-pp{animation:none!important}
+.hp-xf{position:relative}.hp-xf>.xout{position:absolute;left:0;top:0}   /* the leaving line stops taking space, so the box is its new width at once */
 .hp-dl{border:1px solid var(--hair);border-radius:16px}
 .hp-dr{display:flex;justify-content:space-between;padding:14px 16px;font-size:15px;line-height:20px}.hp-dr+.hp-dr{border-top:1px solid var(--hair)}
 .hp-dr span{color:var(--t2)}
+html[data-mode=dark] .hp-dl,html[data-mode=dark] .hp-dr+.hp-dr{border-color:var(--strong)}   /* hairline = elevated in dark, so the box would vanish on the sheet */
 .hp-act{display:flex;flex-direction:column;align-items:center;gap:12px}
 /* the pill */
 .hp-btn{position:relative;width:100%;height:56px;border-radius:28px;color:var(--tinv);font-size:16px;line-height:22px;font-weight:500;
   -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
   transition:transform calc(160ms*var(--t)) var(--eo)}
-.hp-btn.hp-down{transform:scale(.97);transition-duration:calc(100ms*var(--t))}
+.hp-btn.hp-down,.hp[data-s=sent] .hp-btn:active,.hp-btn.press{transform:scale(.97);transition-duration:calc(100ms*var(--t))}
 .hp-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.hp-bg,.hp-ok{position:absolute;inset:0;border-radius:inherit}
-.hp-bg{background:var(--t1)}.hp-ok{background:var(--ok);opacity:0;transition:opacity calc(240ms*var(--t)) var(--eo)}
-.hp[data-s=sent] .hp-ok{opacity:1}
+.hp-bg{position:absolute;inset:0;border-radius:inherit;background:var(--t1)}
 .hp-in{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:100%;transition:transform calc(280ms*var(--t)) var(--eo)}
 /* label swap: the outgoing line leaves the layout at once, so the pill re-centres in one step and the ring + label glide there (FLIP on .hp-in) */
 .hp-lb{position:relative;display:grid;white-space:nowrap}.hp-lb>*{grid-area:1/1}.hp-lb>.out{position:absolute;left:0;top:0}
@@ -896,11 +921,9 @@ html[data-mode=dark] .hp-scrim{background:rgba(0,0,0,.6)}
 .hp-arc{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2.2px var(--tinv);transform:rotate(0deg)}
 .hp-hf.r .hp-arc{clip-path:inset(0 50% 0 0)}.hp-hf.l .hp-arc{clip-path:inset(0 0 0 50%)}
 .hp-sp{border-radius:50%;border:2.2px solid transparent;border-top-color:var(--tinv);border-right-color:var(--tinv);opacity:0;transition:opacity calc(240ms*var(--t)) var(--eo);animation:spin calc(800ms*var(--t)) linear infinite}
-.hp-ck{display:block;opacity:0;transform:scale(.5) rotate(-24deg);transform-origin:30% 75%;-webkit-user-drag:none;pointer-events:none}
 .hp[data-s=sending] .hp-pg{opacity:0}.hp[data-s=sending] .hp-sp{opacity:1}
 .hp[data-s=sent] .hp-pg,.hp[data-s=sent] .hp-tr,.hp[data-s=sent] .hp-sp{opacity:0}
-/* the confetti pops from its mouth: rare, positive moment, so it gets a little more travel */
-.hp[data-s=sent] .hp-ck{opacity:1;transform:none;transition:transform calc(380ms*var(--t)) var(--eo) calc(120ms*var(--t)),opacity calc(160ms*var(--t)) var(--eo) calc(120ms*var(--t))}
+.hp[data-s=sent] .hp-ri{position:absolute;top:17px}   /* out of the flow so "Done" centres; JS pins its left where it was */
 .hp-hp{display:grid;justify-items:center;font-size:13px;line-height:18px;color:var(--t2);text-align:center}.hp-hp>*{grid-area:1/1}
 .hp-hp .hp-teach{color:var(--t1);font-weight:500}
 .hp-xf{display:grid}.hp-xf>*{grid-area:1/1}
@@ -908,7 +931,7 @@ html[data-mode=dark] .hp-scrim{background:rgba(0,0,0,.6)}
   .hp-btn.hp-down,.hp-rv:active{transform:none}
   .hp.hp-closed .hp-sh{transform:none;opacity:0}.hp-sh{transition:opacity calc(160ms*var(--t)) linear}
   .hp-sp{animation:none;border-left-color:var(--tinv);opacity:0}.hp[data-s=sending] .hp-sp{opacity:.6}
-  .hp-in{transition:none}.hp-ck{transform:none}
+  .hp-in{transition:none}.hp.hp-full .hp-bd{animation-name:hp-fade}.hp.hp-full .hp-pp{animation:none}
 }
 
 /* ── embed mode (library site) ── */
@@ -952,7 +975,7 @@ html.rm .ct-stop:active,html.rm .ct-card.ct-set .ct-chip:active{transform:none}
 html.rm .hp-btn.hp-down,html.rm .hp-rv:active{transform:none}
 html.rm .hp.hp-closed .hp-sh{transform:none;opacity:0}html.rm .hp-sh{transition:opacity calc(160ms*var(--t)) linear}
 html.rm .hp-sp{animation:none;border-left-color:var(--tinv);opacity:0}html.rm .hp[data-s=sending] .hp-sp{opacity:.6}
-html.rm .hp-in{transition:none!important}html.rm .hp-ck{transform:none!important}
+html.rm .hp-in{transition:none!important}html.rm .hp.hp-full .hp-bd{animation-name:hp-fade!important}html.rm .hp.hp-full .hp-pp{animation:none!important}
 </style>
 </head>
 <body>
@@ -1242,14 +1265,15 @@ html.rm .hp-in{transition:none!important}html.rm .hp-ck{transform:none!important
         <button class="hp-rv" id="hprv" type="button" tabindex="-1">Review transfer</button>
         <div class="hp-scrim" id="hpscrim"></div>
         <div class="hp-sh" id="hpsh" role="dialog" aria-label="Confirm transfer">
-          <div class="hp-gr"></div>
-          <div class="hp-rc"><img class="hp-av" src="assets/avatars/adaeze.jpg" alt="" width="48" height="48"><div><div class="hp-nm hp-xf" id="hpnm"></div><div class="hp-bk">GTBank · 0123456789</div></div></div>
-          <div><div class="hp-am">₦250,000</div><div class="hp-an hp-xf" id="hpan"></div></div>
-          <div class="hp-dl"><div class="hp-dr"><span>From</span>Everyday ·· 4417</div><div class="hp-dr"><span>Note</span>January rent</div></div>
-          <div class="hp-act">
+          <div class="hp-sf" id="hpsf"><div class="hp-gr"></div></div>
+          <div class="hp-bd" aria-hidden="true"><span class="i hp-pp" style="--m:url(assets/party-popper.svg)"></span></div>
+          <div class="hp-rc"><img class="hp-av" id="hpav" src="assets/avatars/adaeze.jpg" alt="" width="48" height="48"><div id="hpnb"><div class="hp-nm" id="hpnm"><span class="hp-pre">Sent to </span><span class="hp-who" id="hpwho">Adaeze Okafor</span></div><div class="hp-bk">GTBank · 0123456789</div></div></div>
+          <div class="hp-amw"><div class="hp-am" id="hpam">₦250,000</div><div class="hp-an" id="hpan"></div></div>
+          <div class="hp-dl" id="hpdl"><div class="hp-dr"><span>From</span>Everyday ·· 4417</div><div class="hp-dr"><span>Note</span>January rent</div></div>
+          <div class="hp-act" id="hpact">
             <button class="hp-btn" id="hpbtn" type="button" aria-describedby="hphp">
-              <span class="hp-bg"></span><span class="hp-ok"></span>
-              <span class="hp-in"><span class="hp-ri" aria-hidden="true"><span class="hp-tr"></span><span class="hp-pg"><span class="hp-hf r"><span class="hp-arc" id="hpar"></span></span><span class="hp-hf l"><span class="hp-arc" id="hpal"></span></span></span><span class="hp-sp"></span><img class="hp-ck" src="assets/confetti.svg" alt="" width="22" height="22" draggable="false"></span><span class="hp-lb" id="hplb"></span></span>
+              <span class="hp-bg"></span>
+              <span class="hp-in"><span class="hp-ri" aria-hidden="true"><span class="hp-tr"></span><span class="hp-pg"><span class="hp-hf r"><span class="hp-arc" id="hpar"></span></span><span class="hp-hf l"><span class="hp-arc" id="hpal"></span></span></span><span class="hp-sp"></span></span><span class="hp-lb" id="hplb"></span></span>
             </button>
             <div class="hp-hp" id="hphp"></div>
           </div>
@@ -3234,22 +3258,23 @@ costReset();
    unwinds in 200ms; a press under 250ms is a tap, and the helper teaches the gesture instead of doing nothing.
    At 100% the ring gives way to a spinner in the same cell, then the success layer fades over the dark pill and
    a check draws in. Nothing moves until you touch it; the scrim closes the sheet, "Review transfer" reopens it. */
-const HP={el:$('#pay'),btn:$('#hpbtn'),ar:$('#hpar'),al:$('#hpal'),lb:$('#hplb'),in:$('#hpbtn .hp-in'),ri:$('#hpbtn .hp-ri'),label:'',hp:$('#hphp'),nm:$('#hpnm'),an:$('#hpan'),scrim:$('#hpscrim'),rv:$('#hprv'),live:$('#hplive'),
+const HP={el:$('#pay'),btn:$('#hpbtn'),ar:$('#hpar'),al:$('#hpal'),lb:$('#hplb'),in:$('#hpbtn .hp-in'),ri:$('#hpbtn .hp-ri'),label:'',hp:$('#hphp'),sh:$('#hpsh'),who:$('#hpwho'),bk:$('#hpnb .hp-bk'),sf:$('#hpsf'),ph:$('#pay .hp-ph'),av:$('#hpav'),nb:$('#hpnb'),am:$('#hpam'),dl:$('#hpdl'),act:$('#hpact'),growT:0,nm:$('#hpnm'),an:$('#hpan'),scrim:$('#hpscrim'),rv:$('#hprv'),live:$('#hplive'),
   s:'idle',t0:0,tm:[],hold:0,teachT:0};
 const HP_MS=1500,HP_TAP=250,HP_LABEL='Hold to send ₦250,050',HP_HELP='Hold for 1.5 seconds · let go to cancel';
 const hpBuzz=p=>{try{if(!playing)navigator.vibrate?.(p)}catch(e){}};   // Android only; a no-op elsewhere
 const hpAng=e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return ((Math.atan2(m.b,m.a)*180/Math.PI)+360)%360};
 function hpLine(box,txt,cls){const n=tLine(txt);if(cls)n.classList.add(cls);if(instant||!box.children.length||box.textContent===txt&&!cls)box.replaceChildren(n);else swapIn(box,n)}
-function hpLabel(t){
+function hpLabel(t,ref=HP.ri){
   if(HP.label===t)return;HP.label=t;
   const box=HP.lb,inn=HP.in,n=tLine(t);
   const rm=document.documentElement.classList.contains('rm')||matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(instant||!box.children.length){box.replaceChildren(n);inn.style.transition='none';inn.style.transform='';inn.offsetWidth;inn.style.transition='';return}
-  const x0=HP.ri.getBoundingClientRect().left,sc=HP.btn.getBoundingClientRect().width/HP.btn.offsetWidth||1;
+  const x0=ref.getBoundingClientRect().left,sc=HP.btn.getBoundingClientRect().width/HP.btn.offsetWidth||1;
+  if(ref!==HP.ri){const L=HP.ri.offsetLeft;Object.assign(HP.ri.style,{position:'absolute',left:L+'px',top:'17px'})}   // the ring leaves the flow but fades where it was
   const old=[...box.children].filter(o=>!o.classList.contains('out'));
   old.forEach(o=>o.classList.add('out'));n.classList.add('in');box.append(n);   // new width takes effect now
   if(!rm){inn.style.transition='none';inn.style.transform='';
-    const x1=HP.ri.getBoundingClientRect().left;
+    const x1=ref.getBoundingClientRect().left;
     inn.style.transform=`translateX(${(x0-x1)/sc}px)`;inn.offsetWidth;
     inn.style.transition='';inn.style.transform=''}
   requestAnimationFrame(()=>n.classList.remove('in'));
@@ -3289,11 +3314,36 @@ function hpDone(){
   hpLabel('Sending…');hpHelp('This takes a second or two');hpBuzz(16);HP.live.textContent='Sending ₦250,050 to Adaeze Okafor';
   const id=run;HP.tm.push(setTimeout(()=>{if(id===run)hpSent()},instant?0:1200*S.slow));
 }
+/* Sent: the sheet grows into a full-screen success. The surface rises on the drawer curve, and every element that exists
+   in both layouts travels from where it was to where it lands on the same curve and clock (FLIP), so it reads as one object.
+   Only new things enter: the badge scales in as the surface settles, then the popper pops from its mouth. */
+const HP_GROW=520;
+function hpNote(t){
+  const b=HP.an;if(instant||!b.children.length){b.innerHTML=`<span>${t}</span>`;return}
+  const o=[...b.children];o.forEach(x=>x.className='hp-o');const n=el('span','hp-i');n.textContent=t;b.append(n);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>n.className=''));setTimeout(()=>o.forEach(x=>x.remove()),160*S.slow);
+}
 function hpSent(){
-  HP.s='sent';HP.el.dataset.s='sent';
-  hpLabel('Sent');hpHelp('Receipt saved to Activity');hpBuzz([10,40,10]);
-  xf(HP.nm,'Sent to Adaeze Okafor');xf(HP.an,'Sent just now · ref TX-8K0W2Q');
+  HP.s='sent';HP.btn.removeAttribute('aria-disabled');HP.btn.setAttribute('aria-label','Done');HP.sh.setAttribute('aria-label','Transfer sent');
+  const T=[HP.av,HP.who,HP.bk,HP.am,HP.an,HP.dl,HP.act];
+  const rm=root.classList.contains('rm')||matchMedia('(prefers-reduced-motion: reduce)').matches,anim=!instant&&!rm;
+  const sc=HP.ph.getBoundingClientRect().width/HP.ph.offsetWidth||1;
+  const r0=T.map(e=>e.getBoundingClientRect()),top0=HP.sh.getBoundingClientRect().top;
+  hpLabel('Done',HP.lb);HP.el.dataset.s='sent';
+  hpNote('Sent just now · ref TX-8K0W2Q');
+  HP.el.classList.add('hp-full');
+  hpHelp('Receipt saved to Activity');hpBuzz([10,40,10]);
   HP.live.textContent='Sent. ₦250,050 to Adaeze Okafor. Receipt saved to Activity.';
+  if(!anim)return;
+  const r1=T.map(e=>e.getBoundingClientRect()),top1=HP.sh.getBoundingClientRect().top;
+  const all=[HP.sf,...T];
+  all.forEach(e=>{e.style.transition='none';e.style.transformOrigin='0 0'});
+  HP.sf.style.transform=`translateY(${(top0-top1)/sc}px)`;
+  T.forEach((e,i)=>{const a=r0[i],b=r1[i],k=a.width/b.width;
+    e.style.transform=`translate(${(a.left-b.left)/sc}px,${(a.top-b.top)/sc}px)`+(Math.abs(k-1)>.01?` scale(${k})`:'')});
+  HP.sh.offsetWidth;
+  all.forEach(e=>{e.style.transition=`transform ${HP_GROW*S.slow}ms cubic-bezier(.32,.72,0,1)`;e.style.transform=''});
+  clearTimeout(HP.growT);HP.growT=setTimeout(()=>all.forEach(e=>{e.style.transition='';e.style.transformOrigin=''}),(HP_GROW+40)*S.slow);
 }
 function hpClose(now){
   if(HP.s==='hold'||HP.s==='sending')return;
@@ -3304,10 +3354,11 @@ function hpClose(now){
 function hpOpen(){   // reset behind the scenes first, then let the sheet rise on the drawer curve
   payReset(true);requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{HP.s='idle';HP.btn.tabIndex=0;HP.rv.tabIndex=-1;HP.el.classList.remove('hp-closed');if(!playing)HP.btn.focus({preventScroll:true})})));
 }
-HP.btn.addEventListener('pointerdown',e=>{if(playing||e.button>0)return;HP.btn.setPointerCapture?.(e.pointerId);hpDown()});   // native focus, so no keyboard ring after a mouse press
+HP.btn.addEventListener('pointerdown',e=>{HP.pd=HP.s;if(playing||e.button>0)return;HP.btn.setPointerCapture?.(e.pointerId);hpDown()});   // native focus, so no keyboard ring after a mouse press
 for(const ev of ['pointerup','pointercancel','lostpointercapture'])HP.btn.addEventListener(ev,()=>{if(!playing)hpUp()});
 HP.btn.addEventListener('contextmenu',e=>e.preventDefault());   // a long press must not open the OS menu
-HP.btn.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();e.stopPropagation();if(!e.repeat&&!playing)hpDown()}});
+HP.btn.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();e.stopPropagation();if(e.repeat||playing)return;if(HP.s==='sent')hpClose();else hpDown()}});
+HP.btn.addEventListener('click',()=>{if(!playing&&HP.s==='sent'&&HP.pd==='sent')hpClose()});   // a hold that outlasts sending must not count as a tap on Done   // on the success screen the pill is a plain "Done"
 HP.btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!playing)hpUp()}});
 HP.btn.addEventListener('blur',()=>{if(!playing)hpUp()});
 HP.scrim.addEventListener('click',()=>{if(!playing)hpClose()});
@@ -3317,8 +3368,10 @@ function payReset(keepClosed){
   const i0=instant;instant=true;root.classList.add('instant');
   HP.s='idle';HP.el.dataset.s='idle';HP.btn.classList.remove('hp-down');HP.btn.removeAttribute('aria-disabled');HP.btn.tabIndex=0;HP.rv.tabIndex=-1;
   if(!keepClosed){HP.el.classList.remove('hp-closed')}else{HP.s='closed';HP.btn.tabIndex=-1;HP.rv.tabIndex=0}
+  clearTimeout(HP.growT);HP.el.classList.remove('hp-full');HP.sh.setAttribute('aria-label','Confirm transfer');
+  for(const e of [HP.sf,HP.av,HP.who,HP.bk,HP.am,HP.an,HP.dl,HP.act])e.style.cssText='';HP.ri.style.cssText='';
   hpRing(0,'set');HP.label=HP_LABEL;HP.lb.replaceChildren(tLine(HP_LABEL));HP.in.style.transform='';HP.hp.replaceChildren(tLine(HP_HELP));
-  xf(HP.nm,'Adaeze Okafor');xf(HP.an,'+ ₦50 fee · arrives instantly');HP.live.textContent='';
+  HP.an.innerHTML='<span>+ ₦50 fee · arrives instantly</span>';HP.live.textContent='';
   HP.btn.setAttribute('aria-label','Hold to send ₦250,050. Press and hold for 1.5 seconds.');
   instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
 }
@@ -3340,8 +3393,8 @@ async function payTake(id,home){
   cur.classList.add('down');hpDown();await sleep(120,id);hpUp();cur.classList.remove('down');   // a tap: it teaches
   await sleep(1500,id);
   cur.classList.add('down');hpDown();await sleep(HP_MS+120,id);cur.classList.remove('down');hpUp();   // a real hold
-  await waitFor(()=>HP.s==='sent',id);await sleep(1600,id);
-  curTo(HP.scrim,700,.5,.25);await sleep(760,id);await click(id);hpClose();
+  await waitFor(()=>HP.s==='sent',id);await sleep(1900,id);
+  curTo(HP.btn,800,.5,.55);await sleep(860,id);await click(id,HP.btn);hpClose();   // Done
   await sleep(500,id);curTo(home,900);await sleep(1000,id);
 }
 async function payClear(id){
