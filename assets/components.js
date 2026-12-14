@@ -159,7 +159,7 @@ window.MIL = {
       name: 'Live cost ticker',
       blurb: 'An AI run’s cost counts up as it writes, turns amber past the estimate, and settles into a receipt.',
       about: 'The footer of an AI research run. The cost starts at what reading the sources cost, climbs as the answer streams, and turns amber the moment it passes the estimate you saw before the run. When it finishes, the number becomes a button for a small receipt; stop it early and the receipt opens to show what you were charged.',
-      tryIt: ['Watch the chip while the answer streams in', 'Press R and hit Stop partway through', 'When it settles, click the amount to open the receipt', 'Tab to the amount and press Enter to close it again'],
+      tryIt: ['Click Run (or anywhere on the card) and watch the chip as the answer streams', 'Run it again and hit Stop partway through', 'When it settles, click the amount to open the receipt', 'Click a finished card to run it again, or press R to reset'],
       why: [
         'Tokens arrive dozens of times a second, so the chip only samples 4× a second. The fractions of a cent snap; only the cents roll.',
         'It starts at the input cost, because reading the sources is billed first. It never counts up from $0.',

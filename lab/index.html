@@ -794,12 +794,13 @@ html[data-mode=dark]{--um-nbg:#262626;--um-ntx:#D4D4D4}
 .ct-q{font-weight:500;font-size:14px;line-height:20px}
 .ct-m{margin-top:2px;font-size:13px;line-height:18px;color:var(--t2)}
 .ct-a{min-height:20px;font-size:14px;line-height:20px;color:var(--t1)}
-.ct-a:empty{display:none}.ct-th{font-size:14px;line-height:20px;color:var(--t2)}.ct-th[hidden]{display:none}
+.ct-a[hidden]{display:none}.ct-th{display:grid;font-size:14px;line-height:20px;color:var(--t2);transition:opacity calc(140ms*var(--t)) var(--eo)}.ct-th>*{grid-area:1/1}.ct-th[hidden]{display:none}.ct-th.ct-thout{opacity:0}
+.ct-card.ct-idle .ct-in,.ct-card.ct-again .ct-in{cursor:pointer}   /* click the card to run, as the agent card does */
 /* footer */
 .ct-ft{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--hair)}
 .ct-st{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--t2);white-space:nowrap}
 .ct-si{display:grid;width:16px;height:16px;color:var(--icon)}.ct-si>*{grid-area:1/1;opacity:0;transform:scale(.8);transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
-.ct-si[data-s=run]>.r,.ct-si[data-s=done]>.k,.ct-si[data-s=stop]>.x{opacity:1;transform:none}
+.ct-si[data-s=idle]>.s,.ct-si[data-s=run]>.r,.ct-si[data-s=done]>.k,.ct-si[data-s=stop]>.x{opacity:1;transform:none}
 .ct-sx{display:grid}.ct-sx>*{grid-area:1/1;white-space:nowrap}
 .ct-cg{display:flex;align-items:center;gap:8px}
 .ct-es{font-size:12px;line-height:16px;color:var(--t2);white-space:nowrap;justify-items:end}.ct-es .o{color:var(--warn-tx)}
@@ -809,12 +810,12 @@ html[data-mode=dark]{--um-nbg:#262626;--um-ntx:#D4D4D4}
 .ct-card.ct-live .ct-chip{opacity:1}
 .ct-card.ct-set .ct-chip{margin-right:0;clip-path:inset(0 0 0 0 round 8px);cursor:pointer}
 .ct-ly{grid-area:1/1;display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;font:500 13px/18px 'Geist Mono',ui-monospace,monospace;white-space:nowrap;transition:opacity calc(240ms*var(--t)) var(--eo)}
-.ct-ly.n{background:var(--subtle);color:var(--t1)}.ct-ly.w{background:var(--warn-bg);color:var(--warn-tx);opacity:0}
-.ct-card[data-tone=w] .ct-ly.w{opacity:1}.ct-card[data-tone=w] .ct-ly.n{opacity:0}
+.ct-ly.ct-neu{background:var(--subtle);color:var(--t1)}.ct-ly.ct-amb{background:var(--warn-bg);color:var(--warn-tx);opacity:0}
+.ct-card[data-tone=w] .ct-ly.ct-amb{opacity:1}.ct-card[data-tone=w] .ct-ly.ct-neu{opacity:0}
 .ct-ly .roll .rst{transition-duration:calc(180ms*var(--t))}
 .ct-cv{--s:14px;color:var(--icon);opacity:0;transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
 .ct-card.ct-set .ct-cv{opacity:1}.ct-card.ct-open .ct-cv{transform:rotate(180deg)}
-@media (hover:hover) and (pointer:fine){.ct-card.ct-set .ct-chip:hover .ct-ly.n{background:var(--hair)}}
+@media (hover:hover) and (pointer:fine){.ct-card.ct-set .ct-chip:hover .ct-ly.ct-neu{background:var(--hair)}}
 .ct-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;clip-path:none}
 .ct-stop{height:30px;padding:0 12px;border-radius:8px;background:var(--subtle);font-size:13px;line-height:18px;font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
 @media (hover:hover) and (pointer:fine){.ct-stop:hover{background:var(--hair)}}
@@ -1140,17 +1141,17 @@ html.rm .ct-stop:active,html.rm .ct-card.ct-set .ct-chip:active{transform:none}
         <div class="ct-bt"></div><div class="ct-bm"></div><div class="ct-bb"></div>
         <div class="ct-in">
           <div><div class="ct-q">Summarise last week's churn and flag anything odd</div><div class="ct-m">Atlas 2 · Research run</div></div>
-          <div class="ct-th shim" id="ctth" hidden>Reading 3 sources…</div>
-          <div class="ct-a" id="cta"></div>
+          <div class="ct-th" id="ctth"></div>
+          <div class="ct-a" id="cta" hidden></div>
           <div class="ct-ft">
-            <div class="ct-st"><span class="ct-si" id="ctsi" data-s="run"><span class="r spin"><span class="i" style="--s:16px;--m:url(assets/loading-03.svg)"></span></span><span class="k i" style="--s:16px;--m:url(assets/tick-02.svg)"></span><span class="x i" style="--s:16px;--m:url(assets/cancel-01.svg)"></span></span><span class="ct-sx" id="ctsx"></span></div>
+            <div class="ct-st"><span class="ct-si" id="ctsi" data-s="idle"><span class="s i" style="--s:16px;--m:url(assets/sparkles.svg)"></span><span class="r spin"><span class="i" style="--s:16px;--m:url(assets/loading-03.svg)"></span></span><span class="k i" style="--s:16px;--m:url(assets/tick-02.svg)"></span><span class="x i" style="--s:16px;--m:url(assets/cancel-01.svg)"></span></span><span class="ct-sx" id="ctsx"></span></div>
             <div class="ct-cg">
               <span class="ct-es xf" id="ctes"></span>
               <button class="ct-chip" id="ctchip" type="button" tabindex="-1" aria-expanded="false" aria-controls="ctrw" aria-label="Run cost">
-                <span class="ct-ly n"><span><span class="ct-r"></span><span class="ct-f"></span></span><span class="i ct-cv" style="--m:url(assets/arrow-down-01.svg)"></span></span>
-                <span class="ct-ly w" aria-hidden="true"><span><span class="ct-r"></span><span class="ct-f"></span></span><span class="i ct-cv" style="--m:url(assets/arrow-down-01.svg)"></span></span>
+                <span class="ct-ly ct-neu"><span><span class="ct-r"></span><span class="ct-f"></span></span><span class="i ct-cv" style="--m:url(assets/arrow-down-01.svg)"></span></span>
+                <span class="ct-ly ct-amb" aria-hidden="true"><span><span class="ct-r"></span><span class="ct-f"></span></span><span class="i ct-cv" style="--m:url(assets/arrow-down-01.svg)"></span></span>
               </button>
-              <button class="ct-stop" id="ctstop" type="button">Stop</button>
+              <button class="ct-stop" id="ctstop" type="button"><span class="xf" id="ctbl"></span></button>
             </div>
           </div>
           <div class="ct-rw" id="ctrw"><div class="ct-rc" id="ctrc"></div></div>
@@ -2962,40 +2963,57 @@ meterReset();
 document.fonts&&document.fonts.ready.then(umShown);
 
 /* ── Cost ticker ──
-   A run reads (input is billed first, so the chip appears at $0.0055), then streams. Tokens arrive far faster than
-   anything should animate, so the chip samples 4× a second: the fractions of a cent snap, only the cents roll.
-   Passing the estimate swaps the chip to amber in the sample it happens. Done or Stop: the estimate and Stop leave
-   on stand-ins while the chip slides to its new place and clips its chevron in; Stop also opens the receipt. */
-const CT={card:$('#ctcard'),a:$('#cta'),th:$('#ctth'),si:$('#ctsi'),sx:$('#ctsx'),es:$('#ctes'),chip:$('#ctchip'),stop:$('#ctstop'),
-  rw:$('#ctrw'),rc:$('#ctrc'),live:$('#ctlive'),phase:'idle',out:0,t0:0,iv:0,tm:[],k:0,gen:0};
+   Nothing moves until you ask: the card waits, Ready, with the estimate and a Run button (click the card or Run).
+   The answer streams the way the AI chat does: small tokens, each fading in with a 3px blur, so a handful are always
+   mid-arrival. When a line wraps, the footer, the receipt slot and the card's bottom edge slide down together
+   (220ms) instead of jumping. The chip samples 4× a second: the fractions of a cent snap, only the cents roll.
+   Done or Stop: the estimate and Stop leave on stand-ins while the chip slides into place and clips its chevron in. */
+const CT={card:$('#ctcard'),in:$('#ctcard .ct-in'),ft:$('#ctcard .ct-ft'),bt:$('#ctcard .ct-bt'),bb:$('#ctcard .ct-bb'),a:$('#cta'),th:$('#ctth'),si:$('#ctsi'),sx:$('#ctsx'),es:$('#ctes'),
+  chip:$('#ctchip'),btn:$('#ctstop'),bl:$('#ctbl'),rw:$('#ctrw'),rc:$('#ctrc'),live:$('#ctlive'),phase:'idle',out:0,t0:0,iv:0,tm:[],k:0,gen:0,sl:null};
 const CT_IN=1820,CT_PIN=3e-6,CT_POUT=15e-6,CT_EST=.04,CT_OUT=2960;
 const CTB1="Churn was 2.8% last week, up from 2.1% the week before. Most of the jump came from the Starter plan: 41 of 63 cancellations,";
 const CTB2=CTB1+" and 29 of those left within their first 14 days. One thing looks odd: 18 cancellation notes mention the new invoice export,";
 const CTB3=CTB2+" all after Tuesday's release. I'd look at that first, then check whether the onboarding emails went out on time.";
+const CT_TOK=tokenize(CTB3);
 const ctCost=out=>CT_IN*CT_PIN+out*CT_POUT;
 const ctMoney=c=>'$'+(Math.round(c*1e4)/1e4).toFixed(4);
-new ResizeObserver(()=>CT.card.style.setProperty('--d',CT.rw.offsetHeight+16+'px')).observe(CT.rw);
+const ctEstTxt=()=>ctMoney(CT_EST).replace(/0+$/,'');
+const ctD=()=>CT.card.style.setProperty('--d',CT.rw.offsetHeight+16+'px');   // set in the same frame the receipt changes; an observer would land a frame late
+new ResizeObserver(ctD).observe(CT.rw);
+/* growth: everything under the answer, and the card's bottom edge, slides down by the new line's height */
+function ctGrow(mutate){
+  const h0=CT.in.offsetHeight;mutate();const dy=CT.in.offsetHeight-h0;
+  if(instant||Math.abs(dy)<.5)return;
+  const cur=new DOMMatrix(getComputedStyle(CT.ft).transform).m42;   // retarget from wherever a previous slide is
+  const from=cur-dy,opts={duration:220*S.slow,easing:EO};
+  for(const e of [CT.ft,CT.rw,CT.bb]){e.getAnimations().forEach(a=>a.id==='grow'&&a.cancel());
+    const a=e.animate([{transform:`translateY(${from}px)`},{transform:'translateY(0)'}],{...opts,composite:'add'});a.id='grow'}
+  CT.bt.getAnimations().forEach(a=>a.id==='grow'&&a.cancel());
+  const c=CT.bt.animate([{clipPath:`inset(0 0 ${-from}px 0)`},{clipPath:'inset(0 0 0 0)'}],opts);c.id='grow';   // the surface never shows below the moving edge
+}
 function ctSetCost(c){
   const s=ctMoney(c),cents=s.slice(0,5),frac=s.slice(5);   // "$0.04" rolls · "99" snaps
   CT.chip.querySelectorAll('.ct-ly').forEach(l=>{const r=l.querySelector('.ct-r');if(!r.dataset.v||instant)mkRoll(r,cents);else setRoll(r,cents);l.querySelector('.ct-f').textContent=frac});
   CT.cost=c;
 }
-function ctStatus(icon,txt,swap){CT.si.dataset.s=icon;
-  if(swap&&!instant&&CT.sx.children.length)swapIn(CT.sx,tLine(txt));else CT.sx.replaceChildren(tLine(txt))}
+function ctStatus(icon,txt,swap){CT.si.dataset.s=icon;CT.sl=tLine(txt);
+  if(swap&&!instant&&CT.sx.children.length)swapIn(CT.sx,CT.sl);else CT.sx.replaceChildren(CT.sl)}
 function ctTone(t){CT.card.dataset.tone=t}
-function ctEst(over){xf(CT.es,over?`<span class="o">over est. ${ctMoney(CT_EST).replace(/0+$/,'')}</span>`:`est. ≈ ${ctMoney(CT_EST).replace(/0+$/,'')}`)}
+function ctEst(over){xf(CT.es,over?`<span class="o">over est. ${ctEstTxt()}</span>`:`est. ≈ ${ctEstTxt()}`)}
+function ctTh(txt,shim){CT.th.classList.toggle('shim',!!shim);const n=tLine(txt);if(instant||!CT.th.children.length)CT.th.replaceChildren(n);else swapIn(CT.th,n)}
 function ctSample(){   // 4× a second while it runs: no tween on the fast digits, no flicker on the status line
   const c=ctCost(CT.out);ctSetCost(c);
-  if(CT.phase==='write'){const l=CT.sx.firstChild;if(l)l.textContent='Writing · '+nfmt(CT.out)+' tokens'}
-  if(c>CT_EST&&CT.card.dataset.tone!=='w'&&CT.phase!=='done'){ctTone('w');ctEst(true)}
+  if(CT.phase==='write'&&CT.sl)CT.sl.textContent='Writing · '+nfmt(CT.out)+' tokens';
+  if(c>CT_EST&&CT.card.dataset.tone!=='w'&&(CT.phase==='read'||CT.phase==='write')){ctTone('w');ctEst(true)}
 }
 function ctReceipt(kind){
   const c=ctCost(CT.out),rows=[['Input · '+nfmt(CT_IN)+' tokens',ctMoney(CT_IN*CT_PIN)],['Output · '+nfmt(CT.out)+' tokens',ctMoney(CT.out*CT_POUT)]];
   const pct=Math.round(Math.abs(c-CT_EST)/CT_EST*100);
-  const note=kind==='stopped'?'Charged for what was written before you stopped'
-    :`Estimate was ${ctMoney(CT_EST).replace(/0+$/,'')} · ${pct}% ${c>CT_EST?'over':'under'} · Atlas 2 at $3 in / $15 out per 1M tokens`;
+  const note=kind==='stopped'?(CT.out?'Charged for what was written before you stopped':'Charged only for reading the sources')
+    :`Estimate was ${ctEstTxt()} · ${pct}% ${c>CT_EST?'over':'under'} · Atlas 2 at $3 in / $15 out per 1M tokens`;
   CT.rc.innerHTML=rows.map(([l,v],i)=>`<div class="ct-rr" style="--i:${i}"><span>${l}</span><b>${v}</b></div>`).join('')
     +`<div class="ct-dv" style="--i:2"></div><div class="ct-rr t" style="--i:2"><span>Total</span><b>${ctMoney(c)}</b></div><div class="ct-nt" style="--i:3">${note}</div>`;
+  ctD();
 }
 function ctOpen(on){
   if(!CT.card.classList.contains('ct-set'))return;
@@ -3003,22 +3021,22 @@ function ctOpen(on){
 }
 function ctLeave(e){   // exit on a stand-in so the real element can leave the layout in the same frame
   if(e.classList.contains('ct-gone'))return;
-  if(!instant){const ft=CT.card.querySelector('.ct-ft'),fr=ft.getBoundingClientRect(),r=e.getBoundingClientRect(),g=e.cloneNode(true);
-    g.removeAttribute('id');g.classList.add('ct-ghost');g.setAttribute('aria-hidden','true');g.tabIndex=-1;
-    Object.assign(g.style,{left:(r.left-fr.left)/scale+'px',top:(r.top-fr.top)/scale+'px'});ft.append(g);
+  if(!instant){const fr=CT.ft.getBoundingClientRect(),r=e.getBoundingClientRect(),g=e.cloneNode(true);
+    g.removeAttribute('id');g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.classList.add('ct-ghost');g.setAttribute('aria-hidden','true');g.tabIndex=-1;
+    Object.assign(g.style,{left:(r.left-fr.left)/scale+'px',top:(r.top-fr.top)/scale+'px'});CT.ft.append(g);
     requestAnimationFrame(()=>{g.style.opacity=0;setTimeout(()=>g.remove(),200*S.slow)})}
   e.classList.add('ct-gone');
 }
 function ctSettle(kind){
-  clearInterval(CT.iv);CT.phase=kind;CT.th.hidden=true;
+  clearInterval(CT.iv);CT.phase=kind;CT.card.classList.add('ct-again');
   ctSample();   // one last sample, so the chip, the receipt and the announcement all show the same charge
   const secs=instant?(kind==='done'?14.2:5.1):Math.max(.1,(performance.now()-CT.t0)/1000/S.slow);
   const tok=nfmt(CT_IN+CT.out);
   ctStatus(kind==='done'?'done':'stop',kind==='done'?`Done in ${secs.toFixed(1)}s · ${tok} tokens`:`Stopped by you at ${secs.toFixed(1)}s · ${tok} tokens`,true);
   ctReceipt(kind);
-  const had=document.activeElement===CT.stop;
+  const had=document.activeElement===CT.btn;
   const f=CT.chip.getBoundingClientRect();
-  ctLeave(CT.es);ctLeave(CT.stop);ctTone('n');
+  ctLeave(CT.es);ctLeave(CT.btn);ctTone('n');
   CT.card.classList.add('ct-set');CT.chip.tabIndex=0;CT.chip.setAttribute('aria-label','Run cost '+ctMoney(CT.cost)+', show receipt');
   if(!instant&&!root.classList.contains('rm')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){   // FLIP: the chip slides to where it now lives
     const l=CT.chip.getBoundingClientRect(),dx=(f.left-l.left)/scale;
@@ -3030,45 +3048,60 @@ function ctSettle(kind){
   CT.live.textContent=(kind==='done'?'Run finished. ':'Stopped. ')+'Cost '+ctMoney(CT.cost);
   if(kind==='stopped'){const id=run;CT.tm.push(setTimeout(()=>{if(id===run)ctOpen(true)},instant?0:380*S.slow))}
 }
-async function ctRun(id,stopAt){
+async function ctRun(id){
   if(CT.phase!=='idle')return;
   const g=++CT.gen,live=()=>g===CT.gen;   // a reset or a still state retires this run
-  CT.phase='read';CT.t0=performance.now();CT.out=0;
-  CT.th.hidden=false;CT.card.classList.add('ct-live');ctStatus('run','Reading · '+nfmt(CT_IN)+' tokens in');ctEst(false);ctSetCost(ctCost(0));
+  CT.phase='read';CT.t0=performance.now();CT.out=0;CT.card.classList.remove('ct-idle');
+  // Run becomes Stop in place; the chip arrives at the input cost; the idle line becomes the reading line
+  xf(CT.bl,'Stop');CT.btn.setAttribute('aria-label','Stop the run');
+  ctSetCost(ctCost(0));CT.card.classList.add('ct-live');
+  ctStatus('run','Reading · '+nfmt(CT_IN)+' tokens in',true);ctTh('Reading 3 sources…',true);
+  CT.live.textContent='Run started';
   clearInterval(CT.iv);CT.iv=setInterval(()=>{if(id!==run||!live()){clearInterval(CT.iv);return}ctSample()},250*S.slow);
   try{
-    await sleep(1300,id);
+    await sleep(1400,id);
     if(!live()||CT.phase!=='read')return;
-    CT.phase='write';CT.th.hidden=true;ctStatus('run','Writing · 0 tokens');
-    const words=CTB3.split(' ');let text='';
-    for(let i=0;i<words.length;i++){
-      text+=(i?' ':'')+words[i];CT.a.textContent=text;CT.out=Math.round(CT_OUT*text.length/CTB3.length);
-      if(stopAt&&CT.out>=stopAt){ctSettle('stopped');return}
-      await sleep(85+rnd()*45,id);
+    // the reading line steps aside and the first tokens land where it was
+    CT.th.classList.add('ct-thout');await sleep(140,id);if(!live()||CT.phase!=='read')return;
+    CT.phase='write';ctStatus('run','Writing · 0 tokens',true);
+    let chars=0;
+    for(let i=0;i<CT_TOK.length;i++){
+      const t=CT_TOK[i];
+      ctGrow(()=>{if(i===0){CT.th.hidden=true;CT.a.hidden=false}const w=el('span',instant?'':'w');w.textContent=t.w;CT.a.append(w)});
+      chars+=t.w.length;CT.out=Math.round(CT_OUT*chars/CTB3.length);
+      await sleep(/[.,:?]\s*$/.test(t.w)?150:42+rnd()*30,id);
       if(!live()||CT.phase!=='write')return;
     }
     ctSettle('done');
   }catch(e){if(!(e instanceof Cancel))throw e}
 }
-function ctStopNow(){if(CT.phase==='read'||CT.phase==='write')ctSettle('stopped')}
-CT.stop.addEventListener('click',()=>{if(!playing)ctStopNow()});
-CT.chip.addEventListener('click',()=>{if(!playing&&CT.card.classList.contains('ct-set'))ctOpen(!CT.card.classList.contains('ct-open'))});
+function ctStopNow(){if(CT.phase==='read'||CT.phase==='write'){if(CT.phase==='read')ctTh('Stopped before it started writing',false);ctSettle('stopped')}}
+CT.btn.addEventListener('click',e=>{e.stopPropagation();if(playing)return;if(CT.phase==='idle')ctRun(run).catch(noop);else ctStopNow()});
+CT.chip.addEventListener('click',e=>{e.stopPropagation();if(!playing&&CT.card.classList.contains('ct-set'))ctOpen(!CT.card.classList.contains('ct-open'))});
+// like the agent card: click the card to run it, and click a finished card to run it again
+CT.card.addEventListener('click',e=>{
+  if(playing||e.target.closest('button,.ct-rw'))return;
+  if(CT.phase==='idle')ctRun(run).catch(noop);
+  else if(CT.card.classList.contains('ct-again')){costReset();ctRun(run).catch(noop)}
+});
 function costReset(){
   clearInterval(CT.iv);CT.tm.forEach(clearTimeout);CT.tm=[];CT.gen++;CT.phase='idle';CT.out=0;
   const i0=instant;instant=true;root.classList.add('instant');
-  CT.card.classList.remove('ct-live','ct-set','ct-open');ctTone('n');CT.chip.style.transform='';CT.chip.tabIndex=-1;CT.chip.setAttribute('aria-expanded','false');CT.chip.setAttribute('aria-label','Run cost');
-  CT.card.querySelectorAll('.ct-ghost').forEach(g=>g.remove());CT.es.classList.remove('ct-gone');CT.stop.classList.remove('ct-gone');
-  CT.a.textContent='';CT.th.hidden=false;CT.rc.replaceChildren();CT.rw.inert=true;
-  ctStatus('run','Reading · '+nfmt(CT_IN)+' tokens in');ctEst(false);ctSetCost(ctCost(0));CT.live.textContent='';
+  CT.card.getAnimations({subtree:true}).forEach(a=>a.id==='grow'&&a.cancel());
+  CT.card.classList.remove('ct-live','ct-set','ct-open','ct-again');CT.card.classList.add('ct-idle');ctTone('n');
+  CT.chip.style.transform='';CT.chip.tabIndex=-1;CT.chip.setAttribute('aria-expanded','false');CT.chip.setAttribute('aria-label','Run cost');
+  CT.card.querySelectorAll('.ct-ghost').forEach(g=>g.remove());CT.es.classList.remove('ct-gone');CT.btn.classList.remove('ct-gone');
+  xf(CT.bl,'Run');CT.btn.setAttribute('aria-label','Run');
+  CT.a.replaceChildren();CT.a.hidden=true;CT.th.hidden=false;CT.th.classList.remove('ct-thout');ctTh('Reads 3 sources, then writes a summary',false);
+  CT.rc.replaceChildren();ctD();CT.rw.inert=true;
+  ctStatus('idle','Ready');ctEst(false);ctSetCost(ctCost(0));CT.live.textContent='';
   instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
 }
-/* live: a run starts whenever the scene is shown fresh (R replays it) */
-function ctAuto(){if(S.scene==='cost'&&!playing&&CT.phase==='idle')ctRun(run).catch(noop)}
 /* stills matching Figma frames 01–06 (07 is the Dark toggle) */
 function costSnap(state){
   costReset();const i0=instant;instant=true;root.classList.add('instant');
-  CT.phase='snap';CT.card.classList.add('ct-live');
-  const at=(out,body,txt)=>{CT.out=out;CT.a.textContent=body;CT.th.hidden=!!body;ctSetCost(ctCost(out));ctStatus('run',txt)};
+  CT.phase='snap';CT.card.classList.remove('ct-idle');CT.card.classList.add('ct-live');xf(CT.bl,'Stop');
+  const at=(out,body,txt)=>{CT.out=out;CT.a.replaceChildren(...(body?[document.createTextNode(body)]:[]));CT.a.hidden=!body;CT.th.hidden=!!body;ctTh('Reading 3 sources…',true);ctSetCost(ctCost(out));ctStatus('run',txt)};
   if(state==='ct-start')at(0,'','Reading · 1,820 tokens in');
   if(state==='ct-stream')at(1180,CTB1,'Writing · 1,180 tokens');
   if(state==='ct-over'){at(2400,CTB2,'Writing · 2,400 tokens');ctTone('w');ctEst(true)}
@@ -3079,10 +3112,10 @@ function costSnap(state){
 }
 async function costTake(id,home){
   const stopRun=CT.k++%2===1;                       // every other loop: stop it partway
-  ctRun(id).catch(noop);
-  await sleep(1600,id);curTo(CT.chip,1100,.5,.6);await sleep(1200,id);
+  await sleep(500,id);curTo(CT.btn,900,.5,.5);await sleep(950,id);await click(id,CT.btn);ctRun(id).catch(noop);
+  await sleep(1200,id);curTo(CT.chip,900,.5,.7);
   if(stopRun){
-    await waitFor(()=>CT.out>=640,id);curTo(CT.stop,520,.5,.5);await sleep(560,id);await click(id,CT.stop);ctStopNow();
+    await waitFor(()=>CT.out>=640,id);curTo(CT.btn,500,.5,.5);await sleep(560,id);await click(id,CT.btn);ctStopNow();
     await sleep(2800,id);
   }else{
     await waitFor(()=>CT.phase==='done',id);
@@ -3097,7 +3130,6 @@ async function costClear(id){
   CT.card.style.opacity=1;await sleep(260,id);CT.card.style.transition='';
 }
 costReset();
-document.fonts&&document.fonts.ready.then(()=>{if(S.scene==='cost')ctAuto()});
 
 /* stage */
 function layout(){
@@ -3117,7 +3149,7 @@ function sync(){
   root.dataset.mode=S.mode;root.style.setProperty('--t',S.slow);frame.dataset.scene=S.scene;
   document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.set])===b.dataset.v));
   document.querySelectorAll('[data-tog]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.tog]));
-  layout();kShown();umShown();ctAuto();
+  layout();kShown();umShown();
 }
 bar.addEventListener('click',e=>{
   const b=e.target.closest('[data-set],[data-tog]');if(!b)return;
@@ -3219,7 +3251,7 @@ $('#play').addEventListener('click',()=>demo().catch(noop));
 async function jump(state){
   if(playing)endDemo(false);
   await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();
-  if(!state){ctAuto();return}
+  if(!state)return;
   if(state.startsWith('a-')){if(S.scene!=='agent'){S.scene='agent';save();sync()}agentSnap(state);return}
   if(state.startsWith('k-')){if(S.scene!=='kpi'){S.scene='kpi';save();sync()}kpiSnap(state);return}
   if(state.startsWith('x-')){if(S.scene!=='cmdk'){S.scene='cmdk';save();sync()}cmdkSnap(state);return}
@@ -3276,7 +3308,7 @@ addEventListener('keydown',e=>{
   else if(k==='r'&&S.scene==='share'&&!playing&&!X2.open){run++;shareReset()}
   else if(k==='r'&&S.scene==='invite'&&!playing){run++;inviteReset()}
   else if(k==='r'&&S.scene==='meter'&&!playing){run++;meterReset()}
-  else if(k==='r'&&S.scene==='cost'&&!playing){run++;costReset();ctAuto()}
+  else if(k==='r'&&S.scene==='cost'&&!playing){run++;costReset()}
 });
 
 if(EMBED){
