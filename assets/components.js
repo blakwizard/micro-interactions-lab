@@ -168,6 +168,21 @@ window.MIL = {
         'The receipt grows the card from the bottom edge (no height animation), and its rows arrive 50ms apart.'
       ],
       states: [['ct-start', 'Starting'], ['ct-stream', 'Streaming'], ['ct-over', 'Past the estimate'], ['ct-done', 'Settled'], ['ct-receipt', 'Receipt'], ['ct-stopped', 'Stopped']]
+    },
+    {
+      slug: 'pay', scene: 'pay', tag: 'Feedback', card: 'wave',
+      name: 'Hold to pay',
+      blurb: 'A mobile payment sheet: hold the button and a ring closes, then it sends and turns into a check.',
+      about: 'The positive sequel to Hold to delete, on a phone. Review who you are paying and what it costs, then press and hold: a ring closes inside the button over 1.5 seconds. Let go early and it unwinds; tap and it teaches you to hold. At the end the ring turns into a spinner while it sends, then into a check.',
+      tryIt: ['Press and hold the button until the ring closes', 'Let go halfway and watch it unwind', 'Just tap it once', 'Tap the dimmed screen to close the sheet, then Review transfer to open it again', 'Tab to the button and hold Space'],
+      why: [
+        'One value drives it: how long you have held. The ring is two half-rings turning inside clipped halves, so it is all transform and stays smooth on a phone.',
+        'A positive action gets a shorter hold (1.5s) than a destructive one (Hold to delete is 2s), and letting go always unwinds fast (200ms).',
+        'A tap is not ignored: the line under the button tells you to hold. People tap what they should hold.',
+        'The ring, the spinner and the check share one spot, so the same object carries you from holding to sending to sent.',
+        'The success green arrives as a layer over the dark button, so no colour animates; on Android you also feel a tick on press, finish and success.'
+      ],
+      states: [['hp-review', 'Review'], ['hp-holding', 'Holding'], ['hp-almost', 'Almost there'], ['hp-early', 'Let go early'], ['hp-sending', 'Sending'], ['hp-sent', 'Sent']]
     }
   ]
 };

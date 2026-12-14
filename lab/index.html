@@ -840,6 +840,74 @@ html[data-mode=dark]{--um-nbg:#262626;--um-ntx:#D4D4D4}
   .ct-si>*,.ct-rc>*{transform:none!important}.ct-stop:active,.ct-card.ct-set .ct-chip:active{transform:none}
 }
 
+/* ── Hold to pay (Figma: Hold to pay (mobile) · draft v1, polished: photo avatar, blurred scrim) ──
+   Phone 390×844. The sheet, amount and details never move; only the ring, the label and the press scale change.
+   The ring is two half-rings rotating inside clipped halves (transform only), driven by CSS transitions so the
+   1.5s sweep stays on the compositor. Release unwinds in 200ms. Colour never animates: the success fill is a layer. */
+.frame[data-scene=pay] #chat,.frame:not([data-scene=pay]) #pay{display:none}
+.hp{--eo:cubic-bezier(.23,1,.32,1);--drawer:cubic-bezier(.32,.72,0,1);position:relative;width:430px;height:884px}
+.hp-ph{position:absolute;left:20px;top:20px;width:390px;height:844px;border-radius:48px;overflow:hidden;clip-path:inset(0 round 48px);background:var(--canvas);isolation:isolate}   /* clip-path keeps the blur and the moving sheet inside the corners */
+.hp-ph::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--hair);pointer-events:none}   /* the phone's edge, drawn over the sheet */
+.hp-app{position:absolute;inset:0;display:flex;flex-direction:column;gap:24px;padding:20px 24px 0}
+.hp-sb{font-weight:500;font-size:15px;line-height:20px}
+.hp-ti{font-weight:500;font-size:28px;line-height:34px;letter-spacing:-.02em}
+.hp-am0{font-weight:500;font-size:48px;line-height:56px;letter-spacing:-.02em;color:var(--t2)}
+.hp-rv{position:absolute;left:24px;right:24px;bottom:34px;height:56px;border-radius:28px;background:var(--t1);color:var(--tinv);font-size:16px;line-height:22px;font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
+.hp-rv:active,.hp-rv.press{transform:scale(.97)}
+.hp-rv:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* the blur behind the sheet is a pre-blurred copy of the screen that cross-fades with the scrim (backdrop-filter left a ghost digit at the edge) */
+.hp-app{transition:opacity calc(400ms*var(--t)) var(--drawer);opacity:0}.hp-appb{filter:blur(8px);opacity:1}
+.hp.hp-closed .hp-app{opacity:1;transition-duration:calc(260ms*var(--t));transition-timing-function:var(--eo)}.hp.hp-closed .hp-appb{opacity:0}
+.hp-scrim{position:absolute;inset:0;background:rgba(0,0,0,.4);transition:opacity calc(400ms*var(--t)) var(--drawer)}
+html[data-mode=dark] .hp-scrim{background:rgba(0,0,0,.6)}
+.hp-sh{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:24px;padding:8px 24px 34px;border-radius:28px 28px 0 0;background:var(--elevated);
+  transition:transform calc(400ms*var(--t)) var(--drawer)}
+.hp.hp-closed .hp-sh{transform:translateY(100%);transition-duration:calc(260ms*var(--t));transition-timing-function:var(--eo)}
+.hp.hp-closed .hp-scrim{opacity:0;pointer-events:none;transition-duration:calc(260ms*var(--t));transition-timing-function:var(--eo)}
+.hp-gr{align-self:center;width:36px;height:5px;border-radius:3px;background:var(--strong);transition:opacity calc(200ms*var(--t)) var(--eo)}
+.hp[data-s=sending] .hp-gr{opacity:.4}   /* can't be swiped away while it sends */
+.hp-rc{display:flex;align-items:center;gap:12px}
+.hp-av{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--subtle)}
+.hp-nm{font-weight:500;font-size:16px;line-height:22px}.hp-bk{margin-top:2px;font-size:14px;line-height:20px;color:var(--t2)}
+.hp-am{font-weight:500;font-size:48px;line-height:56px;letter-spacing:-.02em}
+.hp-an{margin-top:4px;font-size:14px;line-height:20px;color:var(--t2)}
+.hp-dl{border:1px solid var(--hair);border-radius:16px}
+.hp-dr{display:flex;justify-content:space-between;padding:14px 16px;font-size:15px;line-height:20px}.hp-dr+.hp-dr{border-top:1px solid var(--hair)}
+.hp-dr span{color:var(--t2)}
+.hp-act{display:flex;flex-direction:column;align-items:center;gap:12px}
+/* the pill */
+.hp-btn{position:relative;width:100%;height:56px;border-radius:28px;color:var(--tinv);font-size:16px;line-height:22px;font-weight:500;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform calc(160ms*var(--t)) var(--eo)}
+.hp-btn.hp-down{transform:scale(.97);transition-duration:calc(100ms*var(--t))}
+.hp-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hp-bg,.hp-ok{position:absolute;inset:0;border-radius:inherit}
+.hp-bg{background:var(--t1)}.hp-ok{background:var(--ok);opacity:0;transition:opacity calc(240ms*var(--t)) var(--eo)}
+.hp[data-s=sent] .hp-ok{opacity:1}
+.hp-in{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;height:100%}
+.hp-lb{display:grid;white-space:nowrap}.hp-lb>*{grid-area:1/1}
+/* ring: track, two clipped halves, a spinner arc and the check share one 22px cell */
+.hp-ri{position:relative;width:22px;height:22px;display:grid}
+.hp-ri>*{grid-area:1/1;width:22px;height:22px}
+.hp-tr{border-radius:50%;box-shadow:inset 0 0 0 2.2px color-mix(in srgb,var(--tinv) 25%,transparent);transition:opacity calc(200ms*var(--t)) var(--eo)}
+.hp-pg{position:relative;transition:opacity calc(240ms*var(--t)) var(--eo)}
+.hp-hf{position:absolute;inset:0}.hp-hf.r{clip-path:inset(0 0 0 50%)}.hp-hf.l{clip-path:inset(0 50% 0 0)}
+.hp-arc{position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 2.2px var(--tinv);transform:rotate(0deg)}
+.hp-hf.r .hp-arc{clip-path:inset(0 50% 0 0)}.hp-hf.l .hp-arc{clip-path:inset(0 0 0 50%)}
+.hp-sp{border-radius:50%;border:2.2px solid transparent;border-top-color:var(--tinv);border-right-color:var(--tinv);opacity:0;transition:opacity calc(240ms*var(--t)) var(--eo);animation:spin calc(800ms*var(--t)) linear infinite}
+.hp-ck{--s:22px;color:var(--tinv);clip-path:inset(0 100% 0 0);opacity:0}
+.hp[data-s=sending] .hp-pg{opacity:0}.hp[data-s=sending] .hp-sp{opacity:1}
+.hp[data-s=sent] .hp-pg,.hp[data-s=sent] .hp-tr,.hp[data-s=sent] .hp-sp{opacity:0}
+.hp[data-s=sent] .hp-ck{opacity:1;clip-path:inset(0 0 0 0);transition:clip-path calc(260ms*var(--t)) var(--eo) calc(120ms*var(--t)),opacity 0s calc(120ms*var(--t))}
+.hp-hp{display:grid;justify-items:center;font-size:13px;line-height:18px;color:var(--t2);text-align:center}.hp-hp>*{grid-area:1/1}
+.hp-hp .hp-teach{color:var(--t1);font-weight:500}
+.hp-xf{display:grid}.hp-xf>*{grid-area:1/1}
+@media (prefers-reduced-motion:reduce){
+  .hp-btn.hp-down,.hp-rv:active{transform:none}
+  .hp.hp-closed .hp-sh{transform:none;opacity:0}.hp-sh{transition:opacity calc(160ms*var(--t)) linear}
+  .hp-sp{animation:none;border-left-color:var(--tinv);opacity:0}.hp[data-s=sending] .hp-sp{opacity:.6}
+}
+
 /* ── embed mode (library site) ── */
 body.embed{background:transparent}
 body.embed .frame{background:transparent!important;border-radius:0}
@@ -878,6 +946,9 @@ html.rm .ct .spin{animation:none}
 html.rm .ct-bm,html.rm .ct-bb,html.rm .ct-cv{transition-duration:0s!important}
 html.rm .ct-si>*,html.rm .ct-rc>*{transform:none!important}
 html.rm .ct-stop:active,html.rm .ct-card.ct-set .ct-chip:active{transform:none}
+html.rm .hp-btn.hp-down,html.rm .hp-rv:active{transform:none}
+html.rm .hp.hp-closed .hp-sh{transform:none;opacity:0}html.rm .hp-sh{transition:opacity calc(160ms*var(--t)) linear}
+html.rm .hp-sp{animation:none;border-left-color:var(--tinv);opacity:0}html.rm .hp[data-s=sending] .hp-sp{opacity:.6}
 </style>
 </head>
 <body>
@@ -896,18 +967,19 @@ html.rm .ct-stop:active,html.rm .ct-card.ct-set .ct-chip:active{transform:none}
     <button data-set="scene" data-v="invite">Invite teammates</button>
     <button data-set="scene" data-v="meter">Usage meter</button>
     <button data-set="scene" data-v="cost">Cost ticker</button>
+    <button data-set="scene" data-v="pay">Hold to pay</button>
   </div>
   <button class="play" id="play"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Play demo <kbd>D</kbd></button>
   <div class="grp"><span class="lbl">State</span>
     <select id="snap" aria-label="Jump to a still state">
-      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup><optgroup label="Copy and share"><option value="s-idle">01 Idle</option><option value="s-open">02 Open</option><option value="s-role">03 Role menu</option><option value="s-role-changed">04 Role changed</option><option value="s-copied">05 Copied</option><option value="s-inline">06 Inline copy</option><option value="s-inline-copied">07 Inline copied</option><option value="s-blocked">08 Clipboard blocked</option><option value="s-keyboard">09 Keyboard</option></optgroup><optgroup label="Invite teammates"><option value="i-empty">01 Empty</option><option value="i-typing">02 Typing, suggestions</option><option value="i-chip">03 Chip added</option><option value="i-pasted">04 Pasted list</option><option value="i-fixing">05 Fixing a chip</option><option value="i-backspace">06 Backspace selects</option><option value="i-sent">07 Sent</option></optgroup><optgroup label="Usage meter"><option value="um-ok">01 On track</option><option value="um-near">02 Near the limit</option><option value="um-almost">03 Almost out</option><option value="um-raised">05 Limit raised</option><option value="um-reached">06 Limit reached</option></optgroup><optgroup label="Cost ticker"><option value="ct-start">01 Starting</option><option value="ct-stream">02 Streaming</option><option value="ct-over">03 Past the estimate</option><option value="ct-done">04 Settled</option><option value="ct-receipt">05 Receipt open</option><option value="ct-stopped">06 Stopped early</option></optgroup>
+      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup><optgroup label="Copy and share"><option value="s-idle">01 Idle</option><option value="s-open">02 Open</option><option value="s-role">03 Role menu</option><option value="s-role-changed">04 Role changed</option><option value="s-copied">05 Copied</option><option value="s-inline">06 Inline copy</option><option value="s-inline-copied">07 Inline copied</option><option value="s-blocked">08 Clipboard blocked</option><option value="s-keyboard">09 Keyboard</option></optgroup><optgroup label="Invite teammates"><option value="i-empty">01 Empty</option><option value="i-typing">02 Typing, suggestions</option><option value="i-chip">03 Chip added</option><option value="i-pasted">04 Pasted list</option><option value="i-fixing">05 Fixing a chip</option><option value="i-backspace">06 Backspace selects</option><option value="i-sent">07 Sent</option></optgroup><optgroup label="Usage meter"><option value="um-ok">01 On track</option><option value="um-near">02 Near the limit</option><option value="um-almost">03 Almost out</option><option value="um-raised">05 Limit raised</option><option value="um-reached">06 Limit reached</option></optgroup><optgroup label="Cost ticker"><option value="ct-start">01 Starting</option><option value="ct-stream">02 Streaming</option><option value="ct-over">03 Past the estimate</option><option value="ct-done">04 Settled</option><option value="ct-receipt">05 Receipt open</option><option value="ct-stopped">06 Stopped early</option></optgroup><optgroup label="Hold to pay"><option value="hp-review">01 Review</option><option value="hp-holding">02 Holding</option><option value="hp-almost">03 Almost there</option><option value="hp-early">04 Let go early</option><option value="hp-sending">05 Sending</option><option value="hp-sent">06 Sent</option></optgroup>
     </select></div>
   <div class="grp"><button data-set="mode" data-v="light">Light</button><button data-set="mode" data-v="dark">Dark</button></div>
   <div class="grp"><span class="lbl">Frame</span><button data-set="ratio" data-v="fill">Fill</button><button data-set="ratio" data-v="1:1">1:1</button><button data-set="ratio" data-v="4:5">4:5</button><button data-set="ratio" data-v="4:3">4:3</button><button data-set="ratio" data-v="16:9">16:9</button></div>
   <div class="grp"><span class="lbl">Size</span><button data-set="size" data-v="1">1×</button><button data-set="size" data-v="1.25">1.25×</button><button data-set="size" data-v="1.5">1.5×</button></div>
   <div class="grp"><span class="lbl">Speed</span><button data-set="slow" data-v="1">1×</button><button data-set="slow" data-v="2">0.5×</button></div>
   <div class="grp"><button data-tog="cursor">Cursor</button><button data-tog="keys">Keys</button><button data-tog="loop">Loop</button></div>
-  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · Share: copy the link · Invite: type or paste emails · Meter: click the bar, then Raise limit · Cost: Stop it, or open the receipt when it settles · <kbd>R</kbd> reset</span>
+  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · Share: copy the link · Invite: type or paste emails · Meter: click the bar, then Raise limit · Cost: Stop it, or open the receipt when it settles · Pay: press and hold the button · <kbd>R</kbd> reset</span>
 </header>
 
 <main class="frame" id="frame">
@@ -1158,6 +1230,28 @@ html.rm .ct-stop:active,html.rm .ct-card.ct-set .ct-chip:active{transform:none}
         </div>
       </div>
       <div class="sr" aria-live="polite" id="ctlive"></div>
+    </section>
+    <section class="hp" id="pay" aria-label="Hold to pay">
+      <div class="hp-ph">
+        <div class="hp-app" aria-hidden="true"><div class="hp-sb">9:41</div><div class="hp-ti">Send money</div><div class="hp-am0">₦250,000</div></div>
+        <div class="hp-app hp-appb" aria-hidden="true"><div class="hp-sb">9:41</div><div class="hp-ti">Send money</div><div class="hp-am0">₦250,000</div></div>
+        <button class="hp-rv" id="hprv" type="button" tabindex="-1">Review transfer</button>
+        <div class="hp-scrim" id="hpscrim"></div>
+        <div class="hp-sh" id="hpsh" role="dialog" aria-label="Confirm transfer">
+          <div class="hp-gr"></div>
+          <div class="hp-rc"><img class="hp-av" src="assets/avatars/adaeze.jpg" alt="" width="48" height="48"><div><div class="hp-nm hp-xf" id="hpnm"></div><div class="hp-bk">GTBank · 0123456789</div></div></div>
+          <div><div class="hp-am">₦250,000</div><div class="hp-an hp-xf" id="hpan"></div></div>
+          <div class="hp-dl"><div class="hp-dr"><span>From</span>Everyday ·· 4417</div><div class="hp-dr"><span>Note</span>January rent</div></div>
+          <div class="hp-act">
+            <button class="hp-btn" id="hpbtn" type="button" aria-describedby="hphp">
+              <span class="hp-bg"></span><span class="hp-ok"></span>
+              <span class="hp-in"><span class="hp-ri" aria-hidden="true"><span class="hp-tr"></span><span class="hp-pg"><span class="hp-hf r"><span class="hp-arc" id="hpar"></span></span><span class="hp-hf l"><span class="hp-arc" id="hpal"></span></span></span><span class="hp-sp"></span><span class="i hp-ck" style="--m:url(assets/tick-02.svg)"></span></span><span class="hp-lb" id="hplb"></span></span>
+            </button>
+            <div class="hp-hp" id="hphp"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sr" aria-live="polite" id="hplive"></div>
     </section>
   </div>
   <div class="cur" id="cur"><svg viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.3 3 6.6 2.7-1.2-3-6.5h6.2z" fill="#0A0A0A" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
@@ -3131,6 +3225,113 @@ async function costClear(id){
 }
 costReset();
 
+/* ── Hold to pay ──
+   Press and hold the pill: the ring closes over 1.5s (linear) while the pill sits at .97. Let go early and it
+   unwinds in 200ms; a press under 250ms is a tap, and the helper teaches the gesture instead of doing nothing.
+   At 100% the ring gives way to a spinner in the same cell, then the success layer fades over the dark pill and
+   a check draws in. Nothing moves until you touch it; the scrim closes the sheet, "Review transfer" reopens it. */
+const HP={el:$('#pay'),btn:$('#hpbtn'),ar:$('#hpar'),al:$('#hpal'),lb:$('#hplb'),hp:$('#hphp'),nm:$('#hpnm'),an:$('#hpan'),scrim:$('#hpscrim'),rv:$('#hprv'),live:$('#hplive'),
+  s:'idle',t0:0,tm:[],hold:0,teachT:0};
+const HP_MS=1500,HP_TAP=250,HP_LABEL='Hold to send ₦250,050',HP_HELP='Hold for 1.5 seconds · let go to cancel';
+const hpBuzz=p=>{try{if(!playing)navigator.vibrate?.(p)}catch(e){}};   // Android only; a no-op elsewhere
+const hpAng=e=>{const m=new DOMMatrix(getComputedStyle(e).transform);return ((Math.atan2(m.b,m.a)*180/Math.PI)+360)%360};
+function hpLine(box,txt,cls){const n=tLine(txt);if(cls)n.classList.add(cls);if(instant||!box.children.length||box.textContent===txt&&!cls)box.replaceChildren(n);else swapIn(box,n)}
+function hpLabel(t){if(HP.lb.textContent!==t)hpLine(HP.lb,t)}
+function hpHelp(t,teach){clearTimeout(HP.teachT);hpLine(HP.hp,t,teach?'hp-teach':'')}
+/* ring: right half covers 0–50%, left half 50–100%; each turns 0→180deg */
+function hpRing(p,how){
+  const r=Math.min(p,.5)*360,l=Math.max(0,p-.5)*360;
+  if(how==='set'||instant){for(const e of [HP.ar,HP.al])e.style.transition='none';HP.ar.style.transform=`rotate(${r}deg)`;HP.al.style.transform=`rotate(${l}deg)`;HP.ar.offsetWidth;return}
+  if(how==='fill'){   // from wherever the ring is now, at the hold's constant speed
+    const pr=Math.min(hpAng(HP.ar),180)/360,pl=hpAng(HP.al)>180?0:hpAng(HP.al)/360;
+    const msR=(.5-pr)*HP_MS*S.slow,msL=(.5-pl)*HP_MS*S.slow;
+    HP.ar.style.transition=`transform ${msR}ms linear`;HP.al.style.transition=`transform ${msL}ms linear ${msR}ms`;
+    HP.ar.style.transform='rotate(180deg)';HP.al.style.transform='rotate(180deg)';
+    return (1-(pr+pl))*HP_MS;
+  }
+  if(how==='unwind'){for(const e of [HP.ar,HP.al])e.style.transition=`transform ${200*S.slow}ms ${EO}`;HP.ar.style.transform=`rotate(${r}deg)`;HP.al.style.transform=`rotate(${l}deg)`}
+}
+function hpDown(){
+  if(HP.s!=='idle')return;
+  HP.s='hold';HP.t0=performance.now();HP.btn.classList.add('hp-down');
+  hpLabel('Keep holding…');hpHelp('Let go to cancel');hpBuzz(8);
+  const left=hpRing(1,'fill');
+  HP.hold=setTimeout(hpDone,instant?0:left*S.slow);
+}
+function hpUp(){
+  if(HP.s!=='hold')return;
+  const held=(performance.now()-HP.t0)/S.slow;clearTimeout(HP.hold);
+  HP.s='idle';HP.btn.classList.remove('hp-down');hpRing(0,'unwind');hpLabel(HP_LABEL);
+  hpHelp(held<HP_TAP?"Hold, don't tap. It takes 1.5 seconds.":'Keep holding until the ring closes',true);
+  HP.teachT=setTimeout(()=>{if(HP.s==='idle')hpLine(HP.hp,HP_HELP)},3000*S.slow);
+}
+function hpDone(){
+  if(HP.s!=='hold')return;
+  HP.s='sending';HP.el.dataset.s='sending';HP.btn.classList.remove('hp-down');HP.btn.setAttribute('aria-disabled','true');
+  hpLabel('Sending…');hpHelp('This takes a second or two');hpBuzz(16);HP.live.textContent='Sending ₦250,050 to Adaeze Okafor';
+  const id=run;HP.tm.push(setTimeout(()=>{if(id===run)hpSent()},instant?0:1200*S.slow));
+}
+function hpSent(){
+  HP.s='sent';HP.el.dataset.s='sent';
+  hpLabel('Sent');hpHelp('Receipt saved to Activity');hpBuzz([10,40,10]);
+  xf(HP.nm,'Sent to Adaeze Okafor');xf(HP.an,'Sent just now · ref TX-8K0W2Q');
+  HP.live.textContent='Sent. ₦250,050 to Adaeze Okafor. Receipt saved to Activity.';
+}
+function hpClose(now){
+  if(HP.s==='hold'||HP.s==='sending')return;
+  if(now){root.classList.add('instant');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}))}
+  HP.el.classList.add('hp-closed');HP.rv.tabIndex=0;HP.btn.tabIndex=-1;HP.s='closed';
+  if(!now&&document.activeElement&&HP.el.contains(document.activeElement))HP.rv.focus({preventScroll:true});
+}
+function hpOpen(){   // reset behind the scenes first, then let the sheet rise on the drawer curve
+  payReset(true);requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{HP.s='idle';HP.btn.tabIndex=0;HP.rv.tabIndex=-1;HP.el.classList.remove('hp-closed');if(!playing)HP.btn.focus({preventScroll:true})})));
+}
+HP.btn.addEventListener('pointerdown',e=>{if(playing||e.button>0)return;HP.btn.setPointerCapture?.(e.pointerId);hpDown()});   // native focus, so no keyboard ring after a mouse press
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])HP.btn.addEventListener(ev,()=>{if(!playing)hpUp()});
+HP.btn.addEventListener('contextmenu',e=>e.preventDefault());   // a long press must not open the OS menu
+HP.btn.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();e.stopPropagation();if(!e.repeat&&!playing)hpDown()}});
+HP.btn.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!playing)hpUp()}});
+HP.btn.addEventListener('blur',()=>{if(!playing)hpUp()});
+HP.scrim.addEventListener('click',()=>{if(!playing)hpClose()});
+HP.rv.addEventListener('click',()=>{if(!playing)hpOpen()});
+function payReset(keepClosed){
+  HP.tm.forEach(clearTimeout);HP.tm=[];clearTimeout(HP.hold);clearTimeout(HP.teachT);
+  const i0=instant;instant=true;root.classList.add('instant');
+  HP.s='idle';HP.el.dataset.s='idle';HP.btn.classList.remove('hp-down');HP.btn.removeAttribute('aria-disabled');HP.btn.tabIndex=0;HP.rv.tabIndex=-1;
+  if(!keepClosed){HP.el.classList.remove('hp-closed')}else{HP.s='closed';HP.btn.tabIndex=-1;HP.rv.tabIndex=0}
+  hpRing(0,'set');hpLabel(HP_LABEL);HP.lb.replaceChildren(tLine(HP_LABEL));HP.hp.replaceChildren(tLine(HP_HELP));
+  xf(HP.nm,'Adaeze Okafor');xf(HP.an,'+ ₦50 fee · arrives instantly');HP.live.textContent='';
+  HP.btn.setAttribute('aria-label','Hold to send ₦250,050. Press and hold for 1.5 seconds.');
+  instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
+}
+/* stills matching Figma frames 01–06 (07 is the Dark toggle) */
+function paySnap(state){
+  payReset();const i0=instant;instant=true;root.classList.add('instant');
+  if(state==='hp-holding'||state==='hp-almost'){HP.s='hold';HP.btn.classList.add('hp-down');hpRing(state==='hp-holding'?.4:.9,'set');hpLabel('Keep holding…');hpHelp('Let go to cancel')}
+  if(state==='hp-early'){hpRing(.3,'set');hpHelp("Hold, don't tap. It takes 1.5 seconds.",true)}
+  if(state==='hp-sending'){HP.s='hold';hpRing(1,'set');hpDone()}
+  if(state==='hp-sent'){HP.s='hold';hpRing(1,'set');hpDone();hpSent()}
+  HP.live.textContent='';
+  instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));
+}
+async function payTake(id,home){
+  hpClose(true);await sleep(700,id);
+  curTo(HP.rv,900,.5,.5);await sleep(950,id);await click(id,HP.rv);hpOpen();
+  await sleep(1100,id);
+  curTo(HP.btn,700,.86,.55);await sleep(760,id);   // rest at the pill's end so the label stays readable
+  cur.classList.add('down');hpDown();await sleep(120,id);hpUp();cur.classList.remove('down');   // a tap: it teaches
+  await sleep(1500,id);
+  cur.classList.add('down');hpDown();await sleep(HP_MS+120,id);cur.classList.remove('down');hpUp();   // a real hold
+  await waitFor(()=>HP.s==='sent',id);await sleep(1600,id);
+  curTo(HP.scrim,700,.5,.25);await sleep(760,id);await click(id);hpClose();
+  await sleep(500,id);curTo(home,900);await sleep(1000,id);
+}
+async function payClear(id){
+  const ph=HP.el.querySelector('.hp-ph');ph.style.transition=`opacity ${220*S.slow}ms ${EO}`;ph.style.opacity=0;
+  await sleep(240,id);payReset();await sleep(60,id);ph.style.opacity=1;await sleep(260,id);ph.style.transition='';
+}
+payReset();
+
 /* stage */
 function layout(){
   const off=body.classList.contains('ui-off');
@@ -3140,7 +3341,7 @@ function layout(){
   let w=aw,h=ah;
   if(r){if(aw/ah>r){w=ah*r}else{h=aw/r}}
   Object.assign(frame.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',top:top+(ah-h)/2+'px'});
-  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',shr=S.scene==='share',ivs=S.scene==='invite',bw=ag?520:shr?640:600,bh=ag?440:kp?500:tsc?480:upl||shr?560:ivs||S.scene==='meter'?460:S.scene==='cost'?480:700;const cm=S.scene==='cmdk';
+  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',shr=S.scene==='share',ivs=S.scene==='invite',bw=ag?520:shr?640:S.scene==='pay'?430:600,bh=ag?440:kp?500:tsc?480:upl||shr?560:ivs||S.scene==='meter'?460:S.scene==='cost'?480:S.scene==='pay'?884:700;const cm=S.scene==='cmdk';
   scale=cm?Math.min(S.size,(w*.9)/700,(h*.92)/660):Math.min(S.size,(w*.9)/bw,(h*.92)/bh);
   zoom.style.transform=`translate(-50%,-50%) scale(${scale})`;
   cur.style.width=cur.style.height=Math.round(22*Math.max(1,scale*.85))+'px';
@@ -3213,7 +3414,7 @@ async function pickerTake(id,home){
 }
 async function demo(){
   $('#snap').value='';
-  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();
+  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();payReset();
   const id=run;playing=true;
   frame.classList.add('demo');body.classList.add('ui-off');layout();
   try{
@@ -3221,7 +3422,7 @@ async function demo(){
       const f=frame.getBoundingClientRect(),home={x:f.width*.8,y:f.height*.9};
       curTo(home,0);if(S.cursor)cur.classList.add('show');
       await sleep(600,id);
-      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else if(S.scene==='share')await shareTake(id,home);else if(S.scene==='invite')await inviteTake(id,home);else if(S.scene==='meter')await meterTake(id,home);else if(S.scene==='cost')await costTake(id,home);else await chatTake(id,home);
+      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else if(S.scene==='share')await shareTake(id,home);else if(S.scene==='invite')await inviteTake(id,home);else if(S.scene==='meter')await meterTake(id,home);else if(S.scene==='cost')await costTake(id,home);else if(S.scene==='pay')await payTake(id,home);else await chatTake(id,home);
       if(!S.loop)break;
       cur.classList.remove('show');
       if(S.scene==='agent'){await agentClear(id);continue}
@@ -3234,6 +3435,7 @@ async function demo(){
       if(S.scene==='invite'){await inviteClear(id);continue}
       if(S.scene==='meter'){await meterClear(id);continue}
       if(S.scene==='cost'){await costClear(id);continue}
+      if(S.scene==='pay'){await payClear(id);continue}
       await clear(true,id);
       if(S.scene==='picker'){resetPicker();await sleep(300,id)}
       await sleep(500,id);
@@ -3250,7 +3452,7 @@ $('#play').addEventListener('click',()=>demo().catch(noop));
 /* still states, for pairing a clip with a static shot */
 async function jump(state){
   if(playing)endDemo(false);
-  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();
+  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();payReset();
   if(!state)return;
   if(state.startsWith('a-')){if(S.scene!=='agent'){S.scene='agent';save();sync()}agentSnap(state);return}
   if(state.startsWith('k-')){if(S.scene!=='kpi'){S.scene='kpi';save();sync()}kpiSnap(state);return}
@@ -3262,7 +3464,8 @@ async function jump(state){
   if(state.startsWith('i-')){if(S.scene!=='invite'){S.scene='invite';save();sync()}inviteSnap(state);return}
   if(state.startsWith('um-')){if(S.scene!=='meter'){S.scene='meter';save();sync()}meterSnap(state);return}
   if(state.startsWith('ct-')){if(S.scene!=='cost'){S.scene='cost';save();sync()}costSnap(state);return}
-  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'||S.scene==='share'||S.scene==='invite'||S.scene==='meter'||S.scene==='cost'){S.scene='chat';save();sync()}
+  if(state.startsWith('hp-')){if(S.scene!=='pay'){S.scene='pay';save();sync()}paySnap(state);return}
+  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'||S.scene==='share'||S.scene==='invite'||S.scene==='meter'||S.scene==='cost'||S.scene==='pay'){S.scene='chat';save();sync()}
   const id=run;instant=true;root.classList.add('instant');
   try{
     if(state==='typed'){C.ta.value=DEMO_TEXT;onInput();C.comp.classList.add('focus')}
@@ -3289,7 +3492,7 @@ addEventListener('keydown',e=>{
   if(S.scene==='cmdk'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!playing)X.toggle();return}
   if(e.target===X.inp&&!playing)return;
   if(e.key==='Escape'){
-    if(playing){reset(false);tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();endDemo(!EMBED)}
+    if(playing){reset(false);tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();payReset();endDemo(!EMBED)}
     else if(C.pop.classList.contains('open'))closePicker();
     else if(body.classList.contains('ui-off')){body.classList.remove('ui-off');layout()}
     else if(typing)C.ta.blur();
@@ -3309,6 +3512,7 @@ addEventListener('keydown',e=>{
   else if(k==='r'&&S.scene==='invite'&&!playing){run++;inviteReset()}
   else if(k==='r'&&S.scene==='meter'&&!playing){run++;meterReset()}
   else if(k==='r'&&S.scene==='cost'&&!playing){run++;costReset()}
+  else if(k==='r'&&S.scene==='pay'&&!playing){run++;payReset()}
 });
 
 if(EMBED){
