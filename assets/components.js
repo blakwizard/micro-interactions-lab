@@ -153,6 +153,21 @@ window.MIL = {
         'Only the digits that change roll. Real usage that ticks often would snap; only meaningful steps animate.'
       ],
       states: [['um-ok', 'On track'], ['um-near', 'Near the limit'], ['um-almost', 'Almost out'], ['um-raised', 'Limit raised'], ['um-reached', 'Limit reached']]
+    },
+    {
+      slug: 'cost', scene: 'cost', tag: 'AI', card: 'wave',
+      name: 'Live cost ticker',
+      blurb: 'An AI run’s cost counts up as it writes, turns amber past the estimate, and settles into a receipt.',
+      about: 'The footer of an AI research run. The cost starts at what reading the sources cost, climbs as the answer streams, and turns amber the moment it passes the estimate you saw before the run. When it finishes, the number becomes a button for a small receipt; stop it early and the receipt opens to show what you were charged.',
+      tryIt: ['Watch the chip while the answer streams in', 'Press R and hit Stop partway through', 'When it settles, click the amount to open the receipt', 'Tab to the amount and press Enter to close it again'],
+      why: [
+        'Tokens arrive dozens of times a second, so the chip only samples 4× a second. The fractions of a cent snap; only the cents roll.',
+        'It starts at the input cost, because reading the sources is billed first. It never counts up from $0.',
+        'Amber means something: it appears in the sample where the total passes the estimate you were given.',
+        'When the run ends, Stop and the estimate leave while the amount slides into place and reveals its chevron, all in one movement.',
+        'The receipt grows the card from the bottom edge (no height animation), and its rows arrive 50ms apart.'
+      ],
+      states: [['ct-start', 'Starting'], ['ct-stream', 'Streaming'], ['ct-over', 'Past the estimate'], ['ct-done', 'Settled'], ['ct-receipt', 'Receipt'], ['ct-stopped', 'Stopped']]
     }
   ]
 };

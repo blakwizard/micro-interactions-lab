@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&family=Instrument+Serif&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet product craft; the component is the only thing on stage.
    IDEA: a recording studio for one component: stage, scripted take, cut.
@@ -775,6 +775,70 @@ html[data-mode=dark]{--um-nbg:#262626;--um-ntx:#D4D4D4}
   .um-btn:active,.um-undo:active{transform:none}
 }
 
+/* ── Cost ticker (Figma: Cost ticker · draft v1, polished; card 520, padding 20, chip hug 30h p6/10) ──
+   Counting is high-frequency: the ticker samples 4× a second, the fractions of a cent snap and only the cents roll.
+   Colour never animates: the chip is two stacked copies (neutral, amber) that swap by opacity. On settle Stop and
+   the estimate leave on stand-ins while the chip FLIPs to its new place and clips its chevron in. The receipt grows
+   the card in three slices (top still, sides scaleY, bottom edge translateY), as the usage meter does. */
+.frame[data-scene=cost] #chat,.frame:not([data-scene=cost]) #cost{display:none}
+.ct{--eo:cubic-bezier(.23,1,.32,1);position:relative;width:600px;height:480px;font-variant-numeric:tabular-nums}
+.ct-card{position:absolute;left:40px;top:40px;width:520px}
+.ct-bt,.ct-bm,.ct-bb{position:absolute;left:0;right:0;background:var(--surface);border:1px solid var(--hair)}
+.ct-bt{top:0;bottom:calc(var(--d,36px) + 15px);border-bottom:0;border-radius:16px 16px 0 0}   /* 1px overlap with the bottom edge: no seam at fractional scales */
+.ct-bm{bottom:15px;height:calc(var(--d,36px) + 2px);border-top:0;border-bottom:0;transform-origin:50% 0;transform:scaleY(0)}
+.ct-bb{bottom:var(--d,36px);height:16px;border-top:0;border-radius:0 0 16px 16px}
+.ct-bm,.ct-bb{transition:transform calc(200ms*var(--t)) var(--eo)}
+.ct-card.ct-open .ct-bm{transform:none}.ct-card.ct-open .ct-bb{transform:translateY(var(--d,36px))}
+.ct-card.ct-open .ct-bm,.ct-card.ct-open .ct-bb{transition-duration:calc(280ms*var(--t))}
+.ct-in{position:relative;padding:20px 20px 16px;display:flex;flex-direction:column;gap:16px}
+.ct-q{font-weight:500;font-size:14px;line-height:20px}
+.ct-m{margin-top:2px;font-size:13px;line-height:18px;color:var(--t2)}
+.ct-a{min-height:20px;font-size:14px;line-height:20px;color:var(--t1)}
+.ct-a:empty{display:none}.ct-th{font-size:14px;line-height:20px;color:var(--t2)}.ct-th[hidden]{display:none}
+/* footer */
+.ct-ft{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:14px;border-top:1px solid var(--hair)}
+.ct-st{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--t2);white-space:nowrap}
+.ct-si{display:grid;width:16px;height:16px;color:var(--icon)}.ct-si>*{grid-area:1/1;opacity:0;transform:scale(.8);transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
+.ct-si[data-s=run]>.r,.ct-si[data-s=done]>.k,.ct-si[data-s=stop]>.x{opacity:1;transform:none}
+.ct-sx{display:grid}.ct-sx>*{grid-area:1/1;white-space:nowrap}
+.ct-cg{display:flex;align-items:center;gap:8px}
+.ct-es{font-size:12px;line-height:16px;color:var(--t2);white-space:nowrap;justify-items:end}.ct-es .o{color:var(--warn-tx)}
+/* the chip: two complete copies stacked; tone swaps by opacity, digits update in both */
+.ct-chip{position:relative;display:grid;border-radius:8px;cursor:default;margin-right:-18px;clip-path:inset(0 18px 0 0 round 8px);opacity:0;
+  transition:clip-path calc(240ms*var(--t)) var(--eo),opacity calc(200ms*var(--t)) var(--eo)}
+.ct-card.ct-live .ct-chip{opacity:1}
+.ct-card.ct-set .ct-chip{margin-right:0;clip-path:inset(0 0 0 0 round 8px);cursor:pointer}
+.ct-ly{grid-area:1/1;display:flex;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;font:500 13px/18px 'Geist Mono',ui-monospace,monospace;white-space:nowrap;transition:opacity calc(240ms*var(--t)) var(--eo)}
+.ct-ly.n{background:var(--subtle);color:var(--t1)}.ct-ly.w{background:var(--warn-bg);color:var(--warn-tx);opacity:0}
+.ct-card[data-tone=w] .ct-ly.w{opacity:1}.ct-card[data-tone=w] .ct-ly.n{opacity:0}
+.ct-ly .roll .rst{transition-duration:calc(180ms*var(--t))}
+.ct-cv{--s:14px;color:var(--icon);opacity:0;transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
+.ct-card.ct-set .ct-cv{opacity:1}.ct-card.ct-open .ct-cv{transform:rotate(180deg)}
+@media (hover:hover) and (pointer:fine){.ct-card.ct-set .ct-chip:hover .ct-ly.n{background:var(--hair)}}
+.ct-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px;clip-path:none}
+.ct-stop{height:30px;padding:0 12px;border-radius:8px;background:var(--subtle);font-size:13px;line-height:18px;font-weight:500;transition:transform calc(160ms*var(--t)) var(--eo)}
+@media (hover:hover) and (pointer:fine){.ct-stop:hover{background:var(--hair)}}
+.ct-stop:active,.ct-stop.press,.ct-card.ct-set .ct-chip:active,.ct-chip.press{transform:scale(.97)}
+.ct-stop:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ct-gone{display:none!important}
+.ct-ghost{position:absolute;margin:0;pointer-events:none;transition:opacity calc(140ms*var(--t)) var(--eo)}
+/* receipt: revealed from the top on the bottom edge's own curve; rows arrive 50ms apart */
+.ct-rw{opacity:0;clip-path:inset(-6px -6px 100% -6px);transition:clip-path calc(200ms*var(--t)) var(--eo),opacity 0s calc(200ms*var(--t))}
+.ct-card.ct-open .ct-rw{opacity:1;clip-path:inset(-6px);transition:opacity calc(280ms*var(--t)) var(--eo),clip-path calc(280ms*var(--t)) var(--eo)}
+.ct-rw{padding-bottom:4px}
+.ct-rc{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:12px;background:var(--subtle)}
+.ct-rc>*{opacity:0;transform:translateY(4px);transition:opacity calc(200ms*var(--t)) var(--eo),transform calc(200ms*var(--t)) var(--eo)}
+.ct-card.ct-open .ct-rc>*{opacity:1;transform:none;transition-delay:calc(var(--i,0)*50ms*var(--t) + 60ms*var(--t))}
+.ct-rr{display:flex;justify-content:space-between;gap:12px;font-size:13px;line-height:18px;color:var(--t2)}
+.ct-rr b{font:400 13px/18px 'Geist Mono',ui-monospace,monospace;color:var(--t1)}
+.ct-rr.t{color:var(--t1);font-weight:500}.ct-rr.t b{font-weight:500}
+.ct-dv{height:0;border-top:1px dashed var(--strong)}
+.ct-nt{font-size:12px;line-height:16px;color:var(--t2)}
+@media (prefers-reduced-motion:reduce){
+  .ct .spin{animation:none}.ct-bm,.ct-bb,.ct-cv{transition-duration:0s!important}
+  .ct-si>*,.ct-rc>*{transform:none!important}.ct-stop:active,.ct-card.ct-set .ct-chip:active{transform:none}
+}
+
 /* ── embed mode (library site) ── */
 body.embed{background:transparent}
 body.embed .frame{background:transparent!important;border-radius:0}
@@ -809,6 +873,10 @@ html.rm .iv-dd{transform:none!important}
 html.rm .iv-sd .b1 .i{transform:none!important}
 html.rm .um-fl,html.rm .um-fc,html.rm .um-old,html.rm .um-old .lb,html.rm .um-bm,html.rm .um-bb{transition-duration:0s!important}
 html.rm .um-btn:active,html.rm .um-undo:active{transform:none}
+html.rm .ct .spin{animation:none}
+html.rm .ct-bm,html.rm .ct-bb,html.rm .ct-cv{transition-duration:0s!important}
+html.rm .ct-si>*,html.rm .ct-rc>*{transform:none!important}
+html.rm .ct-stop:active,html.rm .ct-card.ct-set .ct-chip:active{transform:none}
 </style>
 </head>
 <body>
@@ -826,18 +894,19 @@ html.rm .um-btn:active,html.rm .um-undo:active{transform:none}
     <button data-set="scene" data-v="share">Copy and share</button>
     <button data-set="scene" data-v="invite">Invite teammates</button>
     <button data-set="scene" data-v="meter">Usage meter</button>
+    <button data-set="scene" data-v="cost">Cost ticker</button>
   </div>
   <button class="play" id="play"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Play demo <kbd>D</kbd></button>
   <div class="grp"><span class="lbl">State</span>
     <select id="snap" aria-label="Jump to a still state">
-      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup><optgroup label="Copy and share"><option value="s-idle">01 Idle</option><option value="s-open">02 Open</option><option value="s-role">03 Role menu</option><option value="s-role-changed">04 Role changed</option><option value="s-copied">05 Copied</option><option value="s-inline">06 Inline copy</option><option value="s-inline-copied">07 Inline copied</option><option value="s-blocked">08 Clipboard blocked</option><option value="s-keyboard">09 Keyboard</option></optgroup><optgroup label="Invite teammates"><option value="i-empty">01 Empty</option><option value="i-typing">02 Typing, suggestions</option><option value="i-chip">03 Chip added</option><option value="i-pasted">04 Pasted list</option><option value="i-fixing">05 Fixing a chip</option><option value="i-backspace">06 Backspace selects</option><option value="i-sent">07 Sent</option></optgroup><optgroup label="Usage meter"><option value="um-ok">01 On track</option><option value="um-near">02 Near the limit</option><option value="um-almost">03 Almost out</option><option value="um-raised">05 Limit raised</option><option value="um-reached">06 Limit reached</option></optgroup>
+      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup><optgroup label="Copy and share"><option value="s-idle">01 Idle</option><option value="s-open">02 Open</option><option value="s-role">03 Role menu</option><option value="s-role-changed">04 Role changed</option><option value="s-copied">05 Copied</option><option value="s-inline">06 Inline copy</option><option value="s-inline-copied">07 Inline copied</option><option value="s-blocked">08 Clipboard blocked</option><option value="s-keyboard">09 Keyboard</option></optgroup><optgroup label="Invite teammates"><option value="i-empty">01 Empty</option><option value="i-typing">02 Typing, suggestions</option><option value="i-chip">03 Chip added</option><option value="i-pasted">04 Pasted list</option><option value="i-fixing">05 Fixing a chip</option><option value="i-backspace">06 Backspace selects</option><option value="i-sent">07 Sent</option></optgroup><optgroup label="Usage meter"><option value="um-ok">01 On track</option><option value="um-near">02 Near the limit</option><option value="um-almost">03 Almost out</option><option value="um-raised">05 Limit raised</option><option value="um-reached">06 Limit reached</option></optgroup><optgroup label="Cost ticker"><option value="ct-start">01 Starting</option><option value="ct-stream">02 Streaming</option><option value="ct-over">03 Past the estimate</option><option value="ct-done">04 Settled</option><option value="ct-receipt">05 Receipt open</option><option value="ct-stopped">06 Stopped early</option></optgroup>
     </select></div>
   <div class="grp"><button data-set="mode" data-v="light">Light</button><button data-set="mode" data-v="dark">Dark</button></div>
   <div class="grp"><span class="lbl">Frame</span><button data-set="ratio" data-v="fill">Fill</button><button data-set="ratio" data-v="1:1">1:1</button><button data-set="ratio" data-v="4:5">4:5</button><button data-set="ratio" data-v="4:3">4:3</button><button data-set="ratio" data-v="16:9">16:9</button></div>
   <div class="grp"><span class="lbl">Size</span><button data-set="size" data-v="1">1×</button><button data-set="size" data-v="1.25">1.25×</button><button data-set="size" data-v="1.5">1.5×</button></div>
   <div class="grp"><span class="lbl">Speed</span><button data-set="slow" data-v="1">1×</button><button data-set="slow" data-v="2">0.5×</button></div>
   <div class="grp"><button data-tog="cursor">Cursor</button><button data-tog="keys">Keys</button><button data-tog="loop">Loop</button></div>
-  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · Share: copy the link · Invite: type or paste emails · Meter: click the bar, then Raise limit · <kbd>R</kbd> reset</span>
+  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · Share: copy the link · Invite: type or paste emails · Meter: click the bar, then Raise limit · Cost: Stop it, or open the receipt when it settles · <kbd>R</kbd> reset</span>
 </header>
 
 <main class="frame" id="frame">
@@ -1065,6 +1134,29 @@ html.rm .um-btn:active,html.rm .um-undo:active{transform:none}
         </div>
       </div>
       <div class="sr" aria-live="polite" id="umlive"></div>
+    </section>
+    <section class="ct" id="cost" aria-label="Live cost ticker">
+      <div class="ct-card" id="ctcard" data-tone="n">
+        <div class="ct-bt"></div><div class="ct-bm"></div><div class="ct-bb"></div>
+        <div class="ct-in">
+          <div><div class="ct-q">Summarise last week's churn and flag anything odd</div><div class="ct-m">Atlas 2 · Research run</div></div>
+          <div class="ct-th shim" id="ctth" hidden>Reading 3 sources…</div>
+          <div class="ct-a" id="cta"></div>
+          <div class="ct-ft">
+            <div class="ct-st"><span class="ct-si" id="ctsi" data-s="run"><span class="r spin"><span class="i" style="--s:16px;--m:url(assets/loading-03.svg)"></span></span><span class="k i" style="--s:16px;--m:url(assets/tick-02.svg)"></span><span class="x i" style="--s:16px;--m:url(assets/cancel-01.svg)"></span></span><span class="ct-sx" id="ctsx"></span></div>
+            <div class="ct-cg">
+              <span class="ct-es xf" id="ctes"></span>
+              <button class="ct-chip" id="ctchip" type="button" tabindex="-1" aria-expanded="false" aria-controls="ctrw" aria-label="Run cost">
+                <span class="ct-ly n"><span><span class="ct-r"></span><span class="ct-f"></span></span><span class="i ct-cv" style="--m:url(assets/arrow-down-01.svg)"></span></span>
+                <span class="ct-ly w" aria-hidden="true"><span><span class="ct-r"></span><span class="ct-f"></span></span><span class="i ct-cv" style="--m:url(assets/arrow-down-01.svg)"></span></span>
+              </button>
+              <button class="ct-stop" id="ctstop" type="button">Stop</button>
+            </div>
+          </div>
+          <div class="ct-rw" id="ctrw"><div class="ct-rc" id="ctrc"></div></div>
+        </div>
+      </div>
+      <div class="sr" aria-live="polite" id="ctlive"></div>
     </section>
   </div>
   <div class="cur" id="cur"><svg viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.3 3 6.6 2.7-1.2-3-6.5h6.2z" fill="#0A0A0A" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
@@ -2869,6 +2961,144 @@ function umShown(){if(S.scene==='meter')umMeasure()}
 meterReset();
 document.fonts&&document.fonts.ready.then(umShown);
 
+/* ── Cost ticker ──
+   A run reads (input is billed first, so the chip appears at $0.0055), then streams. Tokens arrive far faster than
+   anything should animate, so the chip samples 4× a second: the fractions of a cent snap, only the cents roll.
+   Passing the estimate swaps the chip to amber in the sample it happens. Done or Stop: the estimate and Stop leave
+   on stand-ins while the chip slides to its new place and clips its chevron in; Stop also opens the receipt. */
+const CT={card:$('#ctcard'),a:$('#cta'),th:$('#ctth'),si:$('#ctsi'),sx:$('#ctsx'),es:$('#ctes'),chip:$('#ctchip'),stop:$('#ctstop'),
+  rw:$('#ctrw'),rc:$('#ctrc'),live:$('#ctlive'),phase:'idle',out:0,t0:0,iv:0,tm:[],k:0,gen:0};
+const CT_IN=1820,CT_PIN=3e-6,CT_POUT=15e-6,CT_EST=.04,CT_OUT=2960;
+const CTB1="Churn was 2.8% last week, up from 2.1% the week before. Most of the jump came from the Starter plan: 41 of 63 cancellations,";
+const CTB2=CTB1+" and 29 of those left within their first 14 days. One thing looks odd: 18 cancellation notes mention the new invoice export,";
+const CTB3=CTB2+" all after Tuesday's release. I'd look at that first, then check whether the onboarding emails went out on time.";
+const ctCost=out=>CT_IN*CT_PIN+out*CT_POUT;
+const ctMoney=c=>'$'+(Math.round(c*1e4)/1e4).toFixed(4);
+new ResizeObserver(()=>CT.card.style.setProperty('--d',CT.rw.offsetHeight+16+'px')).observe(CT.rw);
+function ctSetCost(c){
+  const s=ctMoney(c),cents=s.slice(0,5),frac=s.slice(5);   // "$0.04" rolls · "99" snaps
+  CT.chip.querySelectorAll('.ct-ly').forEach(l=>{const r=l.querySelector('.ct-r');if(!r.dataset.v||instant)mkRoll(r,cents);else setRoll(r,cents);l.querySelector('.ct-f').textContent=frac});
+  CT.cost=c;
+}
+function ctStatus(icon,txt,swap){CT.si.dataset.s=icon;
+  if(swap&&!instant&&CT.sx.children.length)swapIn(CT.sx,tLine(txt));else CT.sx.replaceChildren(tLine(txt))}
+function ctTone(t){CT.card.dataset.tone=t}
+function ctEst(over){xf(CT.es,over?`<span class="o">over est. ${ctMoney(CT_EST).replace(/0+$/,'')}</span>`:`est. ≈ ${ctMoney(CT_EST).replace(/0+$/,'')}`)}
+function ctSample(){   // 4× a second while it runs: no tween on the fast digits, no flicker on the status line
+  const c=ctCost(CT.out);ctSetCost(c);
+  if(CT.phase==='write'){const l=CT.sx.firstChild;if(l)l.textContent='Writing · '+nfmt(CT.out)+' tokens'}
+  if(c>CT_EST&&CT.card.dataset.tone!=='w'&&CT.phase!=='done'){ctTone('w');ctEst(true)}
+}
+function ctReceipt(kind){
+  const c=ctCost(CT.out),rows=[['Input · '+nfmt(CT_IN)+' tokens',ctMoney(CT_IN*CT_PIN)],['Output · '+nfmt(CT.out)+' tokens',ctMoney(CT.out*CT_POUT)]];
+  const pct=Math.round(Math.abs(c-CT_EST)/CT_EST*100);
+  const note=kind==='stopped'?'Charged for what was written before you stopped'
+    :`Estimate was ${ctMoney(CT_EST).replace(/0+$/,'')} · ${pct}% ${c>CT_EST?'over':'under'} · Atlas 2 at $3 in / $15 out per 1M tokens`;
+  CT.rc.innerHTML=rows.map(([l,v],i)=>`<div class="ct-rr" style="--i:${i}"><span>${l}</span><b>${v}</b></div>`).join('')
+    +`<div class="ct-dv" style="--i:2"></div><div class="ct-rr t" style="--i:2"><span>Total</span><b>${ctMoney(c)}</b></div><div class="ct-nt" style="--i:3">${note}</div>`;
+}
+function ctOpen(on){
+  if(!CT.card.classList.contains('ct-set'))return;
+  CT.card.classList.toggle('ct-open',on);CT.chip.setAttribute('aria-expanded',String(on));CT.rw.inert=!on;
+}
+function ctLeave(e){   // exit on a stand-in so the real element can leave the layout in the same frame
+  if(e.classList.contains('ct-gone'))return;
+  if(!instant){const ft=CT.card.querySelector('.ct-ft'),fr=ft.getBoundingClientRect(),r=e.getBoundingClientRect(),g=e.cloneNode(true);
+    g.removeAttribute('id');g.classList.add('ct-ghost');g.setAttribute('aria-hidden','true');g.tabIndex=-1;
+    Object.assign(g.style,{left:(r.left-fr.left)/scale+'px',top:(r.top-fr.top)/scale+'px'});ft.append(g);
+    requestAnimationFrame(()=>{g.style.opacity=0;setTimeout(()=>g.remove(),200*S.slow)})}
+  e.classList.add('ct-gone');
+}
+function ctSettle(kind){
+  clearInterval(CT.iv);CT.phase=kind;CT.th.hidden=true;
+  ctSample();   // one last sample, so the chip, the receipt and the announcement all show the same charge
+  const secs=instant?(kind==='done'?14.2:5.1):Math.max(.1,(performance.now()-CT.t0)/1000/S.slow);
+  const tok=nfmt(CT_IN+CT.out);
+  ctStatus(kind==='done'?'done':'stop',kind==='done'?`Done in ${secs.toFixed(1)}s · ${tok} tokens`:`Stopped by you at ${secs.toFixed(1)}s · ${tok} tokens`,true);
+  ctReceipt(kind);
+  const had=document.activeElement===CT.stop;
+  const f=CT.chip.getBoundingClientRect();
+  ctLeave(CT.es);ctLeave(CT.stop);ctTone('n');
+  CT.card.classList.add('ct-set');CT.chip.tabIndex=0;CT.chip.setAttribute('aria-label','Run cost '+ctMoney(CT.cost)+', show receipt');
+  if(!instant&&!root.classList.contains('rm')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){   // FLIP: the chip slides to where it now lives
+    const l=CT.chip.getBoundingClientRect(),dx=(f.left-l.left)/scale;
+    if(Math.abs(dx)>.5){CT.chip.style.transition='none';CT.chip.style.transform=`translateX(${dx}px)`;CT.chip.offsetWidth;
+      CT.chip.style.transition=`transform ${300*S.slow}ms ${EO},clip-path ${240*S.slow}ms ${EO},opacity ${200*S.slow}ms ${EO}`;CT.chip.style.transform='';
+      setTimeout(()=>{CT.chip.style.transition=''},320*S.slow)}
+  }
+  if(had)CT.chip.focus({preventScroll:true});
+  CT.live.textContent=(kind==='done'?'Run finished. ':'Stopped. ')+'Cost '+ctMoney(CT.cost);
+  if(kind==='stopped'){const id=run;CT.tm.push(setTimeout(()=>{if(id===run)ctOpen(true)},instant?0:380*S.slow))}
+}
+async function ctRun(id,stopAt){
+  if(CT.phase!=='idle')return;
+  const g=++CT.gen,live=()=>g===CT.gen;   // a reset or a still state retires this run
+  CT.phase='read';CT.t0=performance.now();CT.out=0;
+  CT.th.hidden=false;CT.card.classList.add('ct-live');ctStatus('run','Reading · '+nfmt(CT_IN)+' tokens in');ctEst(false);ctSetCost(ctCost(0));
+  clearInterval(CT.iv);CT.iv=setInterval(()=>{if(id!==run||!live()){clearInterval(CT.iv);return}ctSample()},250*S.slow);
+  try{
+    await sleep(1300,id);
+    if(!live()||CT.phase!=='read')return;
+    CT.phase='write';CT.th.hidden=true;ctStatus('run','Writing · 0 tokens');
+    const words=CTB3.split(' ');let text='';
+    for(let i=0;i<words.length;i++){
+      text+=(i?' ':'')+words[i];CT.a.textContent=text;CT.out=Math.round(CT_OUT*text.length/CTB3.length);
+      if(stopAt&&CT.out>=stopAt){ctSettle('stopped');return}
+      await sleep(85+rnd()*45,id);
+      if(!live()||CT.phase!=='write')return;
+    }
+    ctSettle('done');
+  }catch(e){if(!(e instanceof Cancel))throw e}
+}
+function ctStopNow(){if(CT.phase==='read'||CT.phase==='write')ctSettle('stopped')}
+CT.stop.addEventListener('click',()=>{if(!playing)ctStopNow()});
+CT.chip.addEventListener('click',()=>{if(!playing&&CT.card.classList.contains('ct-set'))ctOpen(!CT.card.classList.contains('ct-open'))});
+function costReset(){
+  clearInterval(CT.iv);CT.tm.forEach(clearTimeout);CT.tm=[];CT.gen++;CT.phase='idle';CT.out=0;
+  const i0=instant;instant=true;root.classList.add('instant');
+  CT.card.classList.remove('ct-live','ct-set','ct-open');ctTone('n');CT.chip.style.transform='';CT.chip.tabIndex=-1;CT.chip.setAttribute('aria-expanded','false');CT.chip.setAttribute('aria-label','Run cost');
+  CT.card.querySelectorAll('.ct-ghost').forEach(g=>g.remove());CT.es.classList.remove('ct-gone');CT.stop.classList.remove('ct-gone');
+  CT.a.textContent='';CT.th.hidden=false;CT.rc.replaceChildren();CT.rw.inert=true;
+  ctStatus('run','Reading · '+nfmt(CT_IN)+' tokens in');ctEst(false);ctSetCost(ctCost(0));CT.live.textContent='';
+  instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!instant)root.classList.remove('instant')}));
+}
+/* live: a run starts whenever the scene is shown fresh (R replays it) */
+function ctAuto(){if(S.scene==='cost'&&!playing&&CT.phase==='idle')ctRun(run).catch(noop)}
+/* stills matching Figma frames 01–06 (07 is the Dark toggle) */
+function costSnap(state){
+  costReset();const i0=instant;instant=true;root.classList.add('instant');
+  CT.phase='snap';CT.card.classList.add('ct-live');
+  const at=(out,body,txt)=>{CT.out=out;CT.a.textContent=body;CT.th.hidden=!!body;ctSetCost(ctCost(out));ctStatus('run',txt)};
+  if(state==='ct-start')at(0,'','Reading · 1,820 tokens in');
+  if(state==='ct-stream')at(1180,CTB1,'Writing · 1,180 tokens');
+  if(state==='ct-over'){at(2400,CTB2,'Writing · 2,400 tokens');ctTone('w');ctEst(true)}
+  if(state==='ct-done'||state==='ct-receipt'){at(CT_OUT,CTB3,'');ctSettle('done');if(state==='ct-receipt')ctOpen(true)}
+  if(state==='ct-stopped'){at(880,CTB1,'');ctSettle('stopped');ctOpen(true)}
+  CT.live.textContent='';
+  instant=i0;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')));
+}
+async function costTake(id,home){
+  const stopRun=CT.k++%2===1;                       // every other loop: stop it partway
+  ctRun(id).catch(noop);
+  await sleep(1600,id);curTo(CT.chip,1100,.5,.6);await sleep(1200,id);
+  if(stopRun){
+    await waitFor(()=>CT.out>=640,id);curTo(CT.stop,520,.5,.5);await sleep(560,id);await click(id,CT.stop);ctStopNow();
+    await sleep(2800,id);
+  }else{
+    await waitFor(()=>CT.phase==='done',id);
+    await sleep(1300,id);curTo(CT.chip,500,.4,.55);await sleep(550,id);await click(id,CT.chip);ctOpen(true);
+    await sleep(2600,id);
+  }
+  curTo(home,900);await sleep(1200,id);
+}
+async function costClear(id){
+  CT.card.style.transition=`opacity ${220*S.slow}ms ${EO}`;CT.card.style.opacity=0;
+  await sleep(240,id);costReset();await sleep(60,id);
+  CT.card.style.opacity=1;await sleep(260,id);CT.card.style.transition='';
+}
+costReset();
+document.fonts&&document.fonts.ready.then(()=>{if(S.scene==='cost')ctAuto()});
+
 /* stage */
 function layout(){
   const off=body.classList.contains('ui-off');
@@ -2878,7 +3108,7 @@ function layout(){
   let w=aw,h=ah;
   if(r){if(aw/ah>r){w=ah*r}else{h=aw/r}}
   Object.assign(frame.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',top:top+(ah-h)/2+'px'});
-  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',shr=S.scene==='share',ivs=S.scene==='invite',bw=ag?520:shr?640:600,bh=ag?440:kp?500:tsc?480:upl||shr?560:ivs||S.scene==='meter'?460:700;const cm=S.scene==='cmdk';
+  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',shr=S.scene==='share',ivs=S.scene==='invite',bw=ag?520:shr?640:600,bh=ag?440:kp?500:tsc?480:upl||shr?560:ivs||S.scene==='meter'?460:S.scene==='cost'?480:700;const cm=S.scene==='cmdk';
   scale=cm?Math.min(S.size,(w*.9)/700,(h*.92)/660):Math.min(S.size,(w*.9)/bw,(h*.92)/bh);
   zoom.style.transform=`translate(-50%,-50%) scale(${scale})`;
   cur.style.width=cur.style.height=Math.round(22*Math.max(1,scale*.85))+'px';
@@ -2887,7 +3117,7 @@ function sync(){
   root.dataset.mode=S.mode;root.style.setProperty('--t',S.slow);frame.dataset.scene=S.scene;
   document.querySelectorAll('[data-set]').forEach(b=>b.setAttribute('aria-pressed',String(S[b.dataset.set])===b.dataset.v));
   document.querySelectorAll('[data-tog]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.tog]));
-  layout();kShown();umShown();
+  layout();kShown();umShown();ctAuto();
 }
 bar.addEventListener('click',e=>{
   const b=e.target.closest('[data-set],[data-tog]');if(!b)return;
@@ -2951,7 +3181,7 @@ async function pickerTake(id,home){
 }
 async function demo(){
   $('#snap').value='';
-  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();
+  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();
   const id=run;playing=true;
   frame.classList.add('demo');body.classList.add('ui-off');layout();
   try{
@@ -2959,7 +3189,7 @@ async function demo(){
       const f=frame.getBoundingClientRect(),home={x:f.width*.8,y:f.height*.9};
       curTo(home,0);if(S.cursor)cur.classList.add('show');
       await sleep(600,id);
-      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else if(S.scene==='share')await shareTake(id,home);else if(S.scene==='invite')await inviteTake(id,home);else if(S.scene==='meter')await meterTake(id,home);else await chatTake(id,home);
+      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else if(S.scene==='share')await shareTake(id,home);else if(S.scene==='invite')await inviteTake(id,home);else if(S.scene==='meter')await meterTake(id,home);else if(S.scene==='cost')await costTake(id,home);else await chatTake(id,home);
       if(!S.loop)break;
       cur.classList.remove('show');
       if(S.scene==='agent'){await agentClear(id);continue}
@@ -2971,6 +3201,7 @@ async function demo(){
       if(S.scene==='share'){await shareClear(id);continue}
       if(S.scene==='invite'){await inviteClear(id);continue}
       if(S.scene==='meter'){await meterClear(id);continue}
+      if(S.scene==='cost'){await costClear(id);continue}
       await clear(true,id);
       if(S.scene==='picker'){resetPicker();await sleep(300,id)}
       await sleep(500,id);
@@ -2987,8 +3218,8 @@ $('#play').addEventListener('click',()=>demo().catch(noop));
 /* still states, for pairing a clip with a static shot */
 async function jump(state){
   if(playing)endDemo(false);
-  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();
-  if(!state)return;
+  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();
+  if(!state){ctAuto();return}
   if(state.startsWith('a-')){if(S.scene!=='agent'){S.scene='agent';save();sync()}agentSnap(state);return}
   if(state.startsWith('k-')){if(S.scene!=='kpi'){S.scene='kpi';save();sync()}kpiSnap(state);return}
   if(state.startsWith('x-')){if(S.scene!=='cmdk'){S.scene='cmdk';save();sync()}cmdkSnap(state);return}
@@ -2998,7 +3229,8 @@ async function jump(state){
   if(state.startsWith('s-')){if(S.scene!=='share'){S.scene='share';save();sync()}shareSnap(state);return}
   if(state.startsWith('i-')){if(S.scene!=='invite'){S.scene='invite';save();sync()}inviteSnap(state);return}
   if(state.startsWith('um-')){if(S.scene!=='meter'){S.scene='meter';save();sync()}meterSnap(state);return}
-  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'||S.scene==='share'||S.scene==='invite'||S.scene==='meter'){S.scene='chat';save();sync()}
+  if(state.startsWith('ct-')){if(S.scene!=='cost'){S.scene='cost';save();sync()}costSnap(state);return}
+  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'||S.scene==='share'||S.scene==='invite'||S.scene==='meter'||S.scene==='cost'){S.scene='chat';save();sync()}
   const id=run;instant=true;root.classList.add('instant');
   try{
     if(state==='typed'){C.ta.value=DEMO_TEXT;onInput();C.comp.classList.add('focus')}
@@ -3025,7 +3257,7 @@ addEventListener('keydown',e=>{
   if(S.scene==='cmdk'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!playing)X.toggle();return}
   if(e.target===X.inp&&!playing)return;
   if(e.key==='Escape'){
-    if(playing){reset(false);tReset();hReset();uReset();shareReset();inviteReset();meterReset();endDemo(!EMBED)}
+    if(playing){reset(false);tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();endDemo(!EMBED)}
     else if(C.pop.classList.contains('open'))closePicker();
     else if(body.classList.contains('ui-off')){body.classList.remove('ui-off');layout()}
     else if(typing)C.ta.blur();
@@ -3044,6 +3276,7 @@ addEventListener('keydown',e=>{
   else if(k==='r'&&S.scene==='share'&&!playing&&!X2.open){run++;shareReset()}
   else if(k==='r'&&S.scene==='invite'&&!playing){run++;inviteReset()}
   else if(k==='r'&&S.scene==='meter'&&!playing){run++;meterReset()}
+  else if(k==='r'&&S.scene==='cost'&&!playing){run++;costReset();ctAuto()}
 });
 
 if(EMBED){
