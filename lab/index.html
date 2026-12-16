@@ -3525,13 +3525,15 @@ function crTotal(val,anim){
   e.querySelectorAll('.cr-gone').forEach(s=>s.remove());
   if(!anim||!old.length){e.replaceChildren(...ch.map(crSlot));return}
   const sc=crSc(),er=e.getBoundingClientRect(),x0=new Map(old.map(s=>[s,s.getBoundingClientRect().left]));
-  const next=[];let n=0;
+  const next=[],roll=[];
   ch.forEach((c,j)=>{let s=old[old.length-ch.length+j];
-    if(s&&/\d/.test(s.dataset.c)===/\d/.test(c)){if(s.dataset.c!==c){s.dataset.c=c;if(/\d/.test(c)){s.lastChild.style.transitionDelay=(n++*30*S.slow)+'ms';s.lastChild.style.transform=`translateY(${-c*10}%)`}}next.push(s)}
+    if(s&&/\d/.test(s.dataset.c)===/\d/.test(c)){if(s.dataset.c!==c){s.dataset.c=c;if(/\d/.test(c))roll.push([s.lastChild,c])}next.push(s)}
     else{const n=crSlot(c);n.classList.add('cr-new');next.push(n)}});
   const gone=old.filter(s=>!next.includes(s));
   gone.forEach(s=>{s.style.left=(x0.get(s)-er.left)/sc+'px'});
   e.replaceChildren(...next,...gone);gone.forEach(s=>s.classList.add('cr-gone'));
+  e.offsetWidth;   // re-inserted slots lose their transition state: settle them at the old digit first, then roll (KPI timing: changed digits 30ms apart)
+  roll.forEach(([st,c],n)=>{st.style.transitionDelay=(n*30*S.slow)+'ms';st.style.transform=`translateY(${-c*10}%)`});
   next.forEach(s=>{if(!x0.has(s))return;const dx=(x0.get(s)-s.getBoundingClientRect().left)/sc;if(Math.abs(dx)<.5)return;
     s.style.transition='none';s.style.transform=`translateX(${dx}px)`;s.offsetWidth;s.style.transition='';s.style.transform=''});
   requestAnimationFrame(()=>next.forEach(s=>s.classList.remove('cr-new')));
