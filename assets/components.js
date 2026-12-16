@@ -184,6 +184,21 @@ window.MIL = {
         'On Android you also feel a tick on press, finish and success.'
       ],
       states: [['hp-review', 'Review'], ['hp-holding', 'Holding'], ['hp-almost', 'Almost there'], ['hp-early', 'Let go early'], ['hp-sending', 'Sending'], ['hp-sent', 'Sent']]
+    },
+    {
+      slug: 'chart', scene: 'chart', tag: 'Data', card: 'wave',
+      name: 'Chart range switch',
+      blurb: 'Switch between 7, 30 and 90 days and the same line zooms out from today, while only the changing digits roll.',
+      about: 'A dashboard card for API requests with a 7d / 30d / 90d switch. Every range is the same daily line on one fixed scale, pinned to today, so switching is a real zoom: older days slide in from the left, the line keeps its shape, and today never moves. The total rolls only the digits that change, and hovering the line shows the exact day.',
+      tryIt: ['Switch to 30d, then 90d, then back to 7d', 'Switch again before the zoom finishes', 'Hover the line to read any day', 'Tab to the switch and use the arrow keys'],
+      why: [
+        'All 90 days are one path. A range is a horizontal scale of it anchored at the right edge, so the switch is transform only and the 2px stroke stays 2px (non-scaling stroke).',
+        'The y-axis stays 0–250k for every range, so the zoom is honest: a day is the same height in every view, and today, its dot and its label never move.',
+        'The old dates ride the zoom as they fade, and the new ones fade in near the end, so you see where they came from.',
+        'The total keeps its digits aligned from the right: the ones that change roll, and when 90 days adds a digit, the rest glide over while the new one fades in.',
+        'Hover and arrow keys are frequent, so they get no animation: the tooltip follows the pointer exactly and the arrows switch instantly.'
+      ],
+      states: [['cr-7d', '7 days'], ['cr-switch', 'Switching'], ['cr-30d', '30 days'], ['cr-90d', '90 days'], ['cr-scrub', 'Scrub']]
     }
   ]
 };

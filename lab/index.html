@@ -934,6 +934,62 @@ html[data-mode=dark] .hp-dl,html[data-mode=dark] .hp-dr+.hp-dr{border-color:var(
   .hp-in{transition:none}.hp.hp-full .hp-bd{animation-name:hp-fade}.hp.hp-full .hp-pp{animation:none}
 }
 
+/* ── Chart range switch (Figma: Chart range switch · draft v1, approved without polish) ──
+   One daily series of 90 days on a fixed 0–250k scale, pinned to today. A range is a horizontal scale of that one
+   path anchored at the right edge, so switching is an honest zoom: today, its dot and its label never move.
+   Transform only (the stroke is non-scaling). The pill slides; only the digits that change roll. */
+.frame[data-scene=chart] #chat,.frame:not([data-scene=chart]) #chart{display:none}
+.cr{--eo:cubic-bezier(.23,1,.32,1);--eio:cubic-bezier(.77,0,.175,1);width:560px;padding:24px;display:flex;flex-direction:column;gap:24px;background:var(--surface);border:1px solid var(--hair);border-radius:16px;color:var(--t1)}
+.cr-hd{display:flex;justify-content:space-between;align-items:flex-start}
+.cr-lb,.cr-cmp{font-size:13px;line-height:18px;color:var(--t2)}
+.cr-tr{display:flex;align-items:center;gap:10px;margin:4px 0}
+.cr-tot{position:relative;display:inline-flex;font-weight:500;font-size:36px;line-height:44px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:pre}
+.cr-sl{position:relative;display:inline-block;height:44px;transition:transform calc(300ms*var(--t)) var(--eo),opacity calc(200ms*var(--t)) var(--eo)}
+.cr-dg{overflow:hidden}.cr-dg>.cr-gh{visibility:hidden}
+.cr-st{position:absolute;left:0;top:0;display:flex;flex-direction:column;transition:transform calc(300ms*var(--t)) var(--eo)}
+.cr-sl.cr-new{opacity:0}.cr-sl.cr-gone{position:absolute;top:0;opacity:0;transition-duration:calc(160ms*var(--t))}
+.cr-dp{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:66px;padding:2px 0;border-radius:999px;background:var(--ok-bg);color:var(--ok-tx);font-weight:500;font-size:12px;line-height:16px;transition:transform calc(300ms*var(--t)) var(--eo)}
+.cr-dp .i{--s:12px}
+.cr-n{position:relative}.cr-n>.xout{position:absolute;left:0;top:0}.cr-tail{display:inline-block;transition:transform calc(300ms*var(--t)) var(--eo)}
+/* range switch: one indicator layer slides; each label is two stacked layers so no colour animates */
+.cr-sw{position:relative;display:flex;padding:3px;border-radius:10px;background:var(--subtle)}
+.cr-ind{position:absolute;left:3px;top:3px;width:48px;height:28px;border-radius:8px;background:var(--surface);box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(0,0,0,.06);transition:transform calc(260ms*var(--t)) var(--eio)}
+.cr-sw button{position:relative;width:48px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:500;font-size:13px;line-height:18px}
+.cr-sw button>span{grid-area:1/1;transition:opacity calc(200ms*var(--t)) var(--eo)}
+.cr-sw .off{color:var(--t2)}.cr-sw .on{color:var(--t1);opacity:0}
+.cr-sw [aria-checked=true] .on{opacity:1}.cr-sw [aria-checked=true] .off{opacity:0}
+@media (hover:hover) and (pointer:fine){.cr-sw button:not([aria-checked=true]):hover .on{opacity:.7}.cr-sw button:not([aria-checked=true]):hover .off{opacity:0}}
+.cr-sw button.press{transform:scale(.97)}
+/* chart */
+.cr-ch{display:flex;gap:8px}
+.cr-plot{position:relative;width:472px;height:180px;touch-action:pan-y;cursor:crosshair}
+.cr-gl{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--hair)}.cr-gl.base{border-top-style:solid}
+.cr-svg{position:absolute;inset:0;overflow:hidden;display:block}
+.cr-z{transform-box:view-box;transform-origin:472px 0;transition:transform calc(480ms*var(--t)) var(--eio)}
+.cr-area{fill:var(--accent);fill-opacity:.12}
+.cr-line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.cr-dot{position:absolute;left:466px;width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--surface)}
+.cr-sc{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity calc(120ms*var(--t)) var(--eo)}
+.cr-plot.scrub .cr-sc{opacity:1;transition:none}
+.cr-sx{position:absolute;left:0;top:0;width:1px;height:180px;background:var(--t3)}
+.cr-sd{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--accent)}
+.cr-tip{position:absolute;left:0;top:0;padding:8px 10px;border-radius:8px;background:var(--inverse);color:var(--tinv);white-space:nowrap}
+.cr-tip b{display:block;font-weight:500;font-size:13px;line-height:18px}
+.cr-tip span{display:block;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:14px;opacity:.7}
+.cr-xl{position:relative;height:16px;margin-top:8px}
+.cr-x{position:absolute;left:0;top:0;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:16px;color:var(--t3);white-space:nowrap;
+  transition:transform calc(480ms*var(--t)) var(--eio),opacity calc(200ms*var(--t)) var(--eo)}
+.cr-x>span{display:block}.cr-x.c>span{transform:translateX(-50%)}.cr-x.r>span{transform:translateX(-100%)}
+.cr-x.gone{opacity:0}.cr-x.in{opacity:0}
+.cr-yl{position:relative;width:32px;height:180px;font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;line-height:14px;color:var(--t3)}
+.cr-yl span{position:absolute;right:0}
+.cr-hid{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cr.now *,.cr.now{transition:none!important}
+@keyframes cr-fade{from{opacity:0}}
+.cr-svg.fade{animation:cr-fade calc(150ms*var(--t)) var(--eo)}
+@media (prefers-reduced-motion:reduce){.cr-z,.cr-x,.cr-sl,.cr-st,.cr-dp,.cr-tail,.cr-ind{transition:none!important}}
+html.rm .cr-z,html.rm .cr-x,html.rm .cr-sl,html.rm .cr-st,html.rm .cr-dp,html.rm .cr-tail,html.rm .cr-ind{transition:none!important}
+
 /* ── embed mode (library site) ── */
 body.embed{background:transparent}
 body.embed .frame{background:transparent!important;border-radius:0}
@@ -995,18 +1051,19 @@ html.rm .hp-in{transition:none!important}html.rm .hp.hp-full .hp-bd{animation-na
     <button data-set="scene" data-v="meter">Usage meter</button>
     <button data-set="scene" data-v="cost">Cost ticker</button>
     <button data-set="scene" data-v="pay">Hold to pay</button>
+    <button data-set="scene" data-v="chart">Chart range</button>
   </div>
   <button class="play" id="play"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Play demo <kbd>D</kbd></button>
   <div class="grp"><span class="lbl">State</span>
     <select id="snap" aria-label="Jump to a still state">
-      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup><optgroup label="Copy and share"><option value="s-idle">01 Idle</option><option value="s-open">02 Open</option><option value="s-role">03 Role menu</option><option value="s-role-changed">04 Role changed</option><option value="s-copied">05 Copied</option><option value="s-inline">06 Inline copy</option><option value="s-inline-copied">07 Inline copied</option><option value="s-blocked">08 Clipboard blocked</option><option value="s-keyboard">09 Keyboard</option></optgroup><optgroup label="Invite teammates"><option value="i-empty">01 Empty</option><option value="i-typing">02 Typing, suggestions</option><option value="i-chip">03 Chip added</option><option value="i-pasted">04 Pasted list</option><option value="i-fixing">05 Fixing a chip</option><option value="i-backspace">06 Backspace selects</option><option value="i-sent">07 Sent</option></optgroup><optgroup label="Usage meter"><option value="um-ok">01 On track</option><option value="um-near">02 Near the limit</option><option value="um-almost">03 Almost out</option><option value="um-raised">05 Limit raised</option><option value="um-reached">06 Limit reached</option></optgroup><optgroup label="Cost ticker"><option value="ct-start">01 Starting</option><option value="ct-stream">02 Streaming</option><option value="ct-over">03 Past the estimate</option><option value="ct-done">04 Settled</option><option value="ct-receipt">05 Receipt open</option><option value="ct-stopped">06 Stopped early</option></optgroup><optgroup label="Hold to pay"><option value="hp-review">01 Review</option><option value="hp-holding">02 Holding</option><option value="hp-almost">03 Almost there</option><option value="hp-early">04 Let go early</option><option value="hp-sending">05 Sending</option><option value="hp-sent">06 Sent</option></optgroup>
+      <option value="">Live</option><option value="empty">01 Empty</option><option value="typed">Typed</option><option value="thinking">02 Thinking</option><option value="streaming">03 Streaming</option><option value="stopped">04 Stopped</option><option value="answer">Answer</option><option value="steps">05 Answer + steps</option><option value="picker">06 Model picker</option><optgroup label="Agent run"><option value="a-starting">01 Starting</option><option value="a-running">02 Running</option><option value="a-attention">03 Needs attention</option><option value="a-done">04 Done</option><option value="a-collapsed">05 Collapsed</option></optgroup><optgroup label="Usage KPI"><option value="k-30">01 30 days</option><option value="k-7">02 7 days</option><option value="k-hover">03 Hover</option><option value="k-over">04 Over 80%</option><option value="k-limit">05 Limit set</option></optgroup><optgroup label="⌘K palette"><option value="x-open">01 Open</option><option value="x-typing">02 Typing</option><option value="x-drill">03 Drill in</option><option value="x-ask">04 No match → Ask Atlas</option><option value="x-running">05 Running inline</option><option value="x-done">06 Done inline</option></optgroup><optgroup label="Toast stack"><option value="t-enter">01 Enter</option><option value="t-stacked">02 Stacked</option><option value="t-expanded">03 Expanded on hover</option><option value="t-working">04 Working</option><option value="t-swipe">05 Swipe to dismiss</option><option value="t-error">06 Error stays</option></optgroup><optgroup label="Hold to delete"><option value="h-idle">01 Idle</option><option value="h-holding">02 Holding</option><option value="h-almost">03 Almost there</option><option value="h-letgo">04 Let go early</option><option value="h-deleted">05 Deleted</option><option value="h-empty">06 Empty state</option><option value="h-keyboard">07 Keyboard</option></optgroup><optgroup label="Upload dropzone"><option value="u-idle">01 Idle</option><option value="u-over">02 Drag over</option><option value="u-bad">03 Rejected</option><option value="u-uploading">04 Uploading</option><option value="u-reading">05 Reading</option><option value="u-large">06 Too large</option><option value="u-done">07 Done</option></optgroup><optgroup label="Copy and share"><option value="s-idle">01 Idle</option><option value="s-open">02 Open</option><option value="s-role">03 Role menu</option><option value="s-role-changed">04 Role changed</option><option value="s-copied">05 Copied</option><option value="s-inline">06 Inline copy</option><option value="s-inline-copied">07 Inline copied</option><option value="s-blocked">08 Clipboard blocked</option><option value="s-keyboard">09 Keyboard</option></optgroup><optgroup label="Invite teammates"><option value="i-empty">01 Empty</option><option value="i-typing">02 Typing, suggestions</option><option value="i-chip">03 Chip added</option><option value="i-pasted">04 Pasted list</option><option value="i-fixing">05 Fixing a chip</option><option value="i-backspace">06 Backspace selects</option><option value="i-sent">07 Sent</option></optgroup><optgroup label="Usage meter"><option value="um-ok">01 On track</option><option value="um-near">02 Near the limit</option><option value="um-almost">03 Almost out</option><option value="um-raised">05 Limit raised</option><option value="um-reached">06 Limit reached</option></optgroup><optgroup label="Cost ticker"><option value="ct-start">01 Starting</option><option value="ct-stream">02 Streaming</option><option value="ct-over">03 Past the estimate</option><option value="ct-done">04 Settled</option><option value="ct-receipt">05 Receipt open</option><option value="ct-stopped">06 Stopped early</option></optgroup><optgroup label="Hold to pay"><option value="hp-review">01 Review</option><option value="hp-holding">02 Holding</option><option value="hp-almost">03 Almost there</option><option value="hp-early">04 Let go early</option><option value="hp-sending">05 Sending</option><option value="hp-sent">06 Sent</option></optgroup><optgroup label="Chart range switch"><option value="cr-7d">01 7 days</option><option value="cr-switch">02 Switching</option><option value="cr-30d">03 30 days</option><option value="cr-90d">04 90 days</option><option value="cr-scrub">05 Scrub</option></optgroup>
     </select></div>
   <div class="grp"><button data-set="mode" data-v="light">Light</button><button data-set="mode" data-v="dark">Dark</button></div>
   <div class="grp"><span class="lbl">Frame</span><button data-set="ratio" data-v="fill">Fill</button><button data-set="ratio" data-v="1:1">1:1</button><button data-set="ratio" data-v="4:5">4:5</button><button data-set="ratio" data-v="4:3">4:3</button><button data-set="ratio" data-v="16:9">16:9</button></div>
   <div class="grp"><span class="lbl">Size</span><button data-set="size" data-v="1">1×</button><button data-set="size" data-v="1.25">1.25×</button><button data-set="size" data-v="1.5">1.5×</button></div>
   <div class="grp"><span class="lbl">Speed</span><button data-set="slow" data-v="1">1×</button><button data-set="slow" data-v="2">0.5×</button></div>
   <div class="grp"><button data-tog="cursor">Cursor</button><button data-tog="keys">Keys</button><button data-tog="loop">Loop</button></div>
-  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · Share: copy the link · Invite: type or paste emails · Meter: click the bar, then Raise limit · Cost: Stop it, or open the receipt when it settles · Pay: press and hold the button · <kbd>R</kbd> reset</span>
+  <span class="hint"><kbd>H</kbd> hide bar · <kbd>Esc</kbd> stop · Agent: click card to run · KPI: click the meter to add usage · Palette: <kbd>⌘K</kbd> · Toasts: hover the pile, drag one away · Delete: press and hold · Upload: drop real files · Share: copy the link · Invite: type or paste emails · Meter: click the bar, then Raise limit · Cost: Stop it, or open the receipt when it settles · Pay: press and hold the button · Chart: switch the range, hover the line · <kbd>R</kbd> reset</span>
 </header>
 
 <main class="frame" id="frame">
@@ -1280,6 +1337,35 @@ html.rm .hp-in{transition:none!important}html.rm .hp.hp-full .hp-bd{animation-na
         </div>
       </div>
       <div class="sr" aria-live="polite" id="hplive"></div>
+    </section>
+    <section class="cr" id="chart" aria-label="Chart range switch">
+      <div class="cr-hd">
+        <div>
+          <div class="cr-lb" id="crlb">API requests</div>
+          <div class="cr-tr"><span class="cr-tot" id="crtot" aria-hidden="true"></span><span class="cr-dp" id="crdp"><span class="i" style="--m:url(assets/arrow-up-right-01.svg)"></span><span class="xf" id="crdv"></span></span></div>
+          <div class="cr-cmp">vs previous <span class="xf cr-n" id="crcn"></span><span class="cr-tail" id="crtail">&nbsp;days</span></div>
+        </div>
+        <div class="cr-sw" id="crsw" role="radiogroup" aria-label="Range">
+          <span class="cr-ind" id="crind"></span>
+          <button role="radio" data-r="7d" aria-label="7 days"><span class="off">7d</span><span class="on">7d</span></button>
+          <button role="radio" data-r="30d" aria-label="30 days"><span class="off">30d</span><span class="on">30d</span></button>
+          <button role="radio" data-r="90d" aria-label="90 days"><span class="off">90d</span><span class="on">90d</span></button>
+        </div>
+      </div>
+      <div class="cr-ch">
+        <div>
+          <div class="cr-plot" id="crplot" role="img" aria-labelledby="crlb crsum">
+            <div class="cr-gl" style="top:0"></div><div class="cr-gl" style="top:90px"></div><div class="cr-gl base" style="top:180px"></div>
+            <svg class="cr-svg" id="crsvg" width="472" height="180" viewBox="0 0 472 180" aria-hidden="true"><g class="cr-z" id="crz"><path class="cr-area" id="crarea"/><path class="cr-line" id="crline"/></g></svg>
+            <span class="cr-dot" id="crdot"></span>
+            <div class="cr-sc" aria-hidden="true"><span class="cr-sx" id="crsx"></span><span class="cr-sd" id="crsd"></span><div class="cr-tip" id="crtip"><span id="crtd"></span><b id="crtv"></b></div></div>
+          </div>
+          <div class="cr-xl" id="crxl" aria-hidden="true"></div>
+        </div>
+        <div class="cr-yl" aria-hidden="true"><span style="top:-7px">250k</span><span style="top:83px">125k</span><span style="top:173px">0</span></div>
+      </div>
+      <span class="cr-hid" id="crsum"></span>
+      <div class="cr-hid" aria-live="polite" id="crlive"></div>
     </section>
   </div>
   <div class="cur" id="cur"><svg viewBox="0 0 24 24"><path d="M5 2.5v17l4.4-4.3 3 6.6 2.7-1.2-3-6.5h6.2z" fill="#0A0A0A" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
@@ -3403,6 +3489,134 @@ async function payClear(id){
 }
 payReset();
 
+/* ── Chart range switch ── */
+const CR=(()=>{
+  // the same seeded daily series as the Figma draft (90 days ending Dec 16)
+  let a=7;const r=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],end=Date.UTC(2026,11,16);
+  const days=[];for(let i=0;i<90;i++){const d=new Date(end-(89-i)*864e5),we=d.getUTCDay()%6===0;
+    days.push({v:Math.round((118000+82000*Math.pow(i/89,1.1))*(we?.78:1)*(1+(r()-.5)*.1)),lab:MON[d.getUTCMonth()]+' '+d.getUTCDate(),tip:WD[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]})}
+  const sum=n=>days.slice(90-n).reduce((s,x)=>s+x.v,0);
+  return {el:$('#chart'),days,sw:$('#crsw'),ind:$('#crind'),z:$('#crz'),svg:$('#crsvg'),plot:$('#crplot'),xl:$('#crxl'),tot:$('#crtot'),dp:$('#crdp'),dv:$('#crdv'),cn:$('#crcn'),tail:$('#crtail'),live:$('#crlive'),sum:$('#crsum'),
+    sx:$('#crsx'),sd:$('#crsd'),tip:$('#crtip'),td:$('#crtd'),tv:$('#crtv'),
+    R:{'7d':{n:7,i:0,delta:'12.4%',labs:[83,86],tot:sum(7)},'30d':{n:30,i:1,delta:'8.1%',labs:[60,75],tot:sum(30)},'90d':{n:90,i:2,delta:'23.6%',labs:[0,45],tot:sum(90)}},
+    range:'',scrubX:null,track:0}
+})();
+const CR_W=472,CR_H=180,CR_MAX=250000,CR_SP=CR_W/89;
+const crY=v=>CR_H-v/CR_MAX*CR_H,crK=n=>89/(n-1),crX=(i,k)=>CR_W-(89-i)*CR_SP*k;
+(()=>{ // one path for all 90 days; ranges only scale it
+  const p=CR.days.map((d,i)=>[crX(i,1),crY(d.v)]);
+  let s=`M${p[0][0].toFixed(2)} ${p[0][1].toFixed(2)}`;
+  for(let i=0;i<p.length-1;i++){const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
+    s+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(2)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(2)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(2)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(2)} ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`}
+  $('#crline').setAttribute('d',s);$('#crarea').setAttribute('d',s+` L${CR_W} ${CR_H} L0 ${CR_H} Z`);
+  $('#crdot').style.top=(crY(CR.days[89].v)-6)+'px';
+})();
+const crRM=()=>root.classList.contains('rm')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+const crSc=()=>{const r=CR.el.getBoundingClientRect();return r.width/CR.el.offsetWidth||1};
+/* total: digits aligned from the right; shared slots roll and glide, a new leading digit fades in */
+function crSlot(c){
+  const s=el('span','cr-sl');s.dataset.c=c;
+  if(/\d/.test(c)){s.classList.add('cr-dg');s.innerHTML=`<span class="cr-gh">0</span><span class="cr-st">${[...'0123456789'].map(d=>`<span>${d}</span>`).join('')}</span>`;s.lastChild.style.transform=`translateY(${-c*10}%)`}
+  else s.textContent=c;
+  return s}
+function crTotal(val,anim){
+  const e=CR.tot,old=[...e.children].filter(s=>!s.classList.contains('cr-gone')),ch=[...val];
+  e.querySelectorAll('.cr-gone').forEach(s=>s.remove());
+  if(!anim||!old.length){e.replaceChildren(...ch.map(crSlot));return}
+  const sc=crSc(),er=e.getBoundingClientRect(),x0=new Map(old.map(s=>[s,s.getBoundingClientRect().left]));
+  const next=[];
+  ch.forEach((c,j)=>{let s=old[old.length-ch.length+j];
+    if(s&&/\d/.test(s.dataset.c)===/\d/.test(c)){if(s.dataset.c!==c){s.dataset.c=c;if(/\d/.test(c))s.lastChild.style.transform=`translateY(${-c*10}%)`}next.push(s)}
+    else{const n=crSlot(c);n.classList.add('cr-new');next.push(n)}});
+  const gone=old.filter(s=>!next.includes(s));
+  gone.forEach(s=>{s.style.left=(x0.get(s)-er.left)/sc+'px'});
+  e.replaceChildren(...next,...gone);gone.forEach(s=>s.classList.add('cr-gone'));
+  next.forEach(s=>{if(!x0.has(s))return;const dx=(x0.get(s)-s.getBoundingClientRect().left)/sc;if(Math.abs(dx)<.5)return;
+    s.style.transition='none';s.style.transform=`translateX(${dx}px)`;s.offsetWidth;s.style.transition='';s.style.transform=''});
+  requestAnimationFrame(()=>next.forEach(s=>s.classList.remove('cr-new')));
+  setTimeout(()=>gone.forEach(s=>s.remove()),220*S.slow);
+}
+function crLabel(i,cls){const x=el('div','cr-x '+cls);x.dataset.i=i;x.innerHTML=`<span>${CR.days[i].lab}</span>`;return x}
+function crSet(range,how='anim'){
+  if(CR.range===range)return;
+  const prev=CR.range,R=CR.R[range],k=crK(R.n),anim=how==='anim'&&!instant&&prev&&!crRM();
+  CR.range=range;CR.el.dataset.r=range;
+  if(!anim){CR.el.classList.add('now');requestAnimationFrame(()=>requestAnimationFrame(()=>CR.el.classList.remove('now')))}
+  if(how==='anim'&&prev&&crRM()&&!instant){CR.svg.classList.remove('fade');CR.svg.offsetWidth;CR.svg.classList.add('fade')}
+  CR.sw.querySelectorAll('button').forEach(b=>{const on=b.dataset.r===range;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+  CR.ind.style.transform=`translateX(${48*R.i}px)`;
+  CR.z.style.transform=`scaleX(${k})`;
+  // x labels: the old ones ride the zoom and fade, the new ones fade in near the end; today never moves
+  if(!CR.xl.querySelector('.r')){const t=crLabel(89,'r');t.style.transform=`translateX(${CR_W}px)`;CR.xl.append(t)}
+  CR.xl.querySelectorAll('.cr-x:not(.r)').forEach(x=>{
+    if(!anim){x.remove();return}
+    x.classList.add('gone');x.style.transform=`translateX(${crX(+x.dataset.i,k)}px)`;setTimeout(()=>x.remove(),500*S.slow)});
+  R.labs.forEach((i,j)=>{const x=crLabel(i,j?'c':'l');x.style.transform=`translateX(${crX(i,k)}px)`;
+    if(anim){x.classList.add('in');x.style.transition=`opacity ${220*S.slow}ms var(--eo) ${330*S.slow}ms`;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{x.classList.remove('in');setTimeout(()=>{x.style.transition=''},600*S.slow)}))}
+    CR.xl.append(x)});
+  // numbers: the pill and " days" glide if the total or the count changes width
+  const sc=crSc(),f=[CR.dp,CR.tail],x0=f.map(e=>e.getBoundingClientRect().left);
+  crTotal(nfmt(R.tot),anim);
+  const was=instant;if(!anim)instant=true;
+  xf(CR.dv,R.delta);xf(CR.cn,String(R.n));instant=was;
+  if(anim)f.forEach((e,j)=>{const dx=(x0[j]-e.getBoundingClientRect().left)/sc;if(Math.abs(dx)<.5)return;e.style.transition='none';e.style.transform=`translateX(${dx}px)`;e.offsetWidth;e.style.transition='';e.style.transform=''});
+  const txt=`Last ${R.n} days: ${nfmt(R.tot)} API requests, up ${R.delta} on the previous ${R.n} days`;
+  CR.sum.textContent=txt;if(prev)CR.live.textContent=txt;
+  if(CR.scrubX!=null)crScrub(CR.scrubX);
+}
+/* scrub: follows the pointer with no easing (high-frequency) */
+function crScrub(x){
+  CR.scrubX=x;
+  const m=new DOMMatrix(getComputedStyle(CR.z).transform),k=m.a||crK(CR.R[CR.range].n);
+  const lo=Math.max(0,Math.ceil(89-89/k-1e-6));
+  const i=Math.min(89,Math.max(lo,Math.round(89-(CR_W-x)/(CR_SP*k)))),d=CR.days[i],px=crX(i,k),py=crY(d.v);
+  CR.sx.style.transform=`translateX(${px}px)`;CR.sd.style.transform=`translate(${px-5}px,${py-5}px)`;
+  CR.td.textContent=d.tip;CR.tv.textContent=nfmt(d.v)+' requests';
+  const w=CR.tip.offsetWidth,h=CR.tip.offsetHeight;
+  CR.tip.style.transform=`translate(${Math.min(CR_W-w,Math.max(0,px-w/2))}px,${py-h-14}px)`;
+  CR.plot.classList.add('scrub');
+}
+function crUnscrub(){CR.scrubX=null;CR.plot.classList.remove('scrub')}
+const crLocal=cx=>{const r=CR.plot.getBoundingClientRect();return (cx-r.left)*CR_W/r.width};
+CR.plot.addEventListener('pointermove',e=>{if(!playing)crScrub(crLocal(e.clientX))});
+CR.plot.addEventListener('pointerdown',e=>{if(!playing)crScrub(crLocal(e.clientX))});
+CR.plot.addEventListener('pointerleave',()=>{if(!playing)crUnscrub()});
+CR.sw.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!playing)crSet(b.dataset.r)});
+CR.sw.addEventListener('keydown',e=>{   // arrows switch instantly: no slide, no zoom, no roll
+  const o=['7d','30d','90d'],d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!d||playing)return;
+  e.preventDefault();e.stopPropagation();key({ArrowRight:'→',ArrowDown:'↓',ArrowLeft:'←',ArrowUp:'↑'}[e.key]);const n=o[(o.indexOf(CR.range)+d+3)%3];crSet(n,'instant');CR.sw.querySelector(`[data-r="${n}"]`).focus();
+});
+function chartReset(){cancelAnimationFrame(CR.track);crUnscrub();CR.range='';CR.xl.replaceChildren();CR.dv.dataset.h='';CR.cn.dataset.h='';crSet('7d','instant');CR.live.textContent=''}
+async function chartSnap(state){
+  if(state==='cr-switch'){   // a real switch, frozen 200ms in (wait out the reset's no-transition frames first)
+    await new Promise(r=>setTimeout(r,80));crSet('30d');
+    for(let f=0;f<3;f++)await new Promise(r=>requestAnimationFrame(r));
+    for(const an of CR.el.getAnimations({subtree:true})){an.pause();an.currentTime=Math.min(330*S.slow,an.effect.getComputedTiming().endTime-1)}return}
+  const id=run;instant=true;root.classList.add('instant');
+  try{
+    if(state==='cr-30d'||state==='cr-scrub')crSet('30d','instant');
+    if(state==='cr-90d')crSet('90d','instant');
+    if(state==='cr-scrub')requestAnimationFrame(()=>crScrub(crX(80,crK(30))));
+  }finally{instant=false;requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.remove('instant')))}
+}
+async function chartTake(id,home){
+  const btn=r=>CR.sw.querySelector(`[data-r="${r}"]`);
+  await sleep(500,id);
+  for(const [r,w] of [['30d',1700],['90d',1900]]){curTo(btn(r),800);await sleep(850,id);await click(id,btn(r));crSet(r);await sleep(w,id)}
+  // scrub: the tooltip follows the cursor itself
+  curTo(CR.plot,700,.42,.62);await sleep(720,id);
+  const f=frame.getBoundingClientRect();
+  const follow=()=>{const c=cur.getBoundingClientRect();crScrub(crLocal(c.left+4*scale*.85));CR.track=requestAnimationFrame(follow)};follow();
+  curTo(CR.plot,1500,.86,.5);await sleep(1550,id);curTo(CR.plot,1100,.62,.58);await sleep(1300,id);
+  cancelAnimationFrame(CR.track);
+  curTo(btn('7d'),800);await sleep(120,id);crUnscrub();await sleep(700,id);await click(id,btn('7d'));crSet('7d');await sleep(1700,id);
+  curTo(home,900);await sleep(1000,id);
+}
+async function chartClear(id){await sleep(300,id)}
+chartReset();
+
 /* stage */
 function layout(){
   const off=body.classList.contains('ui-off');
@@ -3412,7 +3626,7 @@ function layout(){
   let w=aw,h=ah;
   if(r){if(aw/ah>r){w=ah*r}else{h=aw/r}}
   Object.assign(frame.style,{width:w+'px',height:h+'px',left:(innerWidth-w)/2+'px',top:top+(ah-h)/2+'px'});
-  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',shr=S.scene==='share',ivs=S.scene==='invite',bw=ag?520:shr?640:S.scene==='pay'?430:600,bh=ag?440:kp?500:tsc?480:upl||shr?560:ivs||S.scene==='meter'?460:S.scene==='cost'?480:S.scene==='pay'?884:700;const cm=S.scene==='cmdk';
+  const ag=S.scene==='agent',kp=S.scene==='kpi',tsc=S.scene==='toast'||S.scene==='hold',upl=S.scene==='upload',shr=S.scene==='share',ivs=S.scene==='invite',bw=ag?520:shr?640:S.scene==='pay'?430:S.scene==='chart'?600:600,bh=ag?440:kp?500:tsc?480:upl||shr?560:ivs||S.scene==='meter'?460:S.scene==='cost'?480:S.scene==='pay'?884:S.scene==='chart'?440:700;const cm=S.scene==='cmdk';
   scale=cm?Math.min(S.size,(w*.9)/700,(h*.92)/660):Math.min(S.size,(w*.9)/bw,(h*.92)/bh);
   zoom.style.transform=`translate(-50%,-50%) scale(${scale})`;
   cur.style.width=cur.style.height=Math.round(22*Math.max(1,scale*.85))+'px';
@@ -3485,7 +3699,7 @@ async function pickerTake(id,home){
 }
 async function demo(){
   $('#snap').value='';
-  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();payReset();
+  await reset(true);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();payReset();chartReset();
   const id=run;playing=true;
   frame.classList.add('demo');body.classList.add('ui-off');layout();
   try{
@@ -3493,7 +3707,7 @@ async function demo(){
       const f=frame.getBoundingClientRect(),home={x:f.width*.8,y:f.height*.9};
       curTo(home,0);if(S.cursor)cur.classList.add('show');
       await sleep(600,id);
-      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else if(S.scene==='share')await shareTake(id,home);else if(S.scene==='invite')await inviteTake(id,home);else if(S.scene==='meter')await meterTake(id,home);else if(S.scene==='cost')await costTake(id,home);else if(S.scene==='pay')await payTake(id,home);else await chatTake(id,home);
+      if(S.scene==='picker')await pickerTake(id,home);else if(S.scene==='agent')await agentTake(id,home);else if(S.scene==='kpi')await kpiTake(id,home);else if(S.scene==='cmdk')await cmdkTake(id);else if(S.scene==='toast')await toastTake(id,home);else if(S.scene==='hold')await holdTake(id,home);else if(S.scene==='upload')await uploadTake(id,home);else if(S.scene==='share')await shareTake(id,home);else if(S.scene==='invite')await inviteTake(id,home);else if(S.scene==='meter')await meterTake(id,home);else if(S.scene==='cost')await costTake(id,home);else if(S.scene==='pay')await payTake(id,home);else if(S.scene==='chart')await chartTake(id,home);else await chatTake(id,home);
       if(!S.loop)break;
       cur.classList.remove('show');
       if(S.scene==='agent'){await agentClear(id);continue}
@@ -3507,6 +3721,7 @@ async function demo(){
       if(S.scene==='meter'){await meterClear(id);continue}
       if(S.scene==='cost'){await costClear(id);continue}
       if(S.scene==='pay'){await payClear(id);continue}
+      if(S.scene==='chart'){await chartClear(id);continue}
       await clear(true,id);
       if(S.scene==='picker'){resetPicker();await sleep(300,id)}
       await sleep(500,id);
@@ -3523,7 +3738,7 @@ $('#play').addEventListener('click',()=>demo().catch(noop));
 /* still states, for pairing a clip with a static shot */
 async function jump(state){
   if(playing)endDemo(false);
-  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();payReset();
+  await reset(false);resetPicker();aReset();kReset();cmdkReset();tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();payReset();chartReset();
   if(!state)return;
   if(state.startsWith('a-')){if(S.scene!=='agent'){S.scene='agent';save();sync()}agentSnap(state);return}
   if(state.startsWith('k-')){if(S.scene!=='kpi'){S.scene='kpi';save();sync()}kpiSnap(state);return}
@@ -3536,7 +3751,8 @@ async function jump(state){
   if(state.startsWith('um-')){if(S.scene!=='meter'){S.scene='meter';save();sync()}meterSnap(state);return}
   if(state.startsWith('ct-')){if(S.scene!=='cost'){S.scene='cost';save();sync()}costSnap(state);return}
   if(state.startsWith('hp-')){if(S.scene!=='pay'){S.scene='pay';save();sync()}paySnap(state);return}
-  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'||S.scene==='share'||S.scene==='invite'||S.scene==='meter'||S.scene==='cost'||S.scene==='pay'){S.scene='chat';save();sync()}
+  if(state.startsWith('cr-')){if(S.scene!=='chart'){S.scene='chart';save();sync()}await chartSnap(state);return}
+  if(S.scene==='agent'||S.scene==='kpi'||S.scene==='cmdk'||S.scene==='toast'||S.scene==='hold'||S.scene==='upload'||S.scene==='share'||S.scene==='invite'||S.scene==='meter'||S.scene==='cost'||S.scene==='pay'||S.scene==='chart'){S.scene='chat';save();sync()}
   const id=run;instant=true;root.classList.add('instant');
   try{
     if(state==='typed'){C.ta.value=DEMO_TEXT;onInput();C.comp.classList.add('focus')}
@@ -3563,7 +3779,7 @@ addEventListener('keydown',e=>{
   if(S.scene==='cmdk'&&(e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(!playing)X.toggle();return}
   if(e.target===X.inp&&!playing)return;
   if(e.key==='Escape'){
-    if(playing){reset(false);tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();payReset();endDemo(!EMBED)}
+    if(playing){reset(false);tReset();hReset();uReset();shareReset();inviteReset();meterReset();costReset();payReset();chartReset();endDemo(!EMBED)}
     else if(C.pop.classList.contains('open'))closePicker();
     else if(body.classList.contains('ui-off')){body.classList.remove('ui-off');layout()}
     else if(typing)C.ta.blur();
@@ -3584,6 +3800,7 @@ addEventListener('keydown',e=>{
   else if(k==='r'&&S.scene==='meter'&&!playing){run++;meterReset()}
   else if(k==='r'&&S.scene==='cost'&&!playing){run++;costReset()}
   else if(k==='r'&&S.scene==='pay'&&!playing){run++;payReset()}
+  else if(k==='r'&&S.scene==='chart'&&!playing){run++;chartReset()}
 });
 
 if(EMBED){
