@@ -946,7 +946,7 @@ html[data-mode=dark] .hp-dl,html[data-mode=dark] .hp-dr+.hp-dr{border-color:var(
 .cr-tot{position:relative;display:inline-flex;font-weight:500;font-size:36px;line-height:44px;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:pre}
 .cr-sl{position:relative;display:inline-block;height:44px;transition:transform calc(300ms*var(--t)) var(--eo),opacity calc(200ms*var(--t)) var(--eo)}
 .cr-dg{overflow:hidden}.cr-dg>.cr-gh{visibility:hidden}
-.cr-st{position:absolute;left:0;top:0;display:flex;flex-direction:column;transition:transform calc(300ms*var(--t)) var(--eo)}
+.cr-st{position:absolute;left:0;top:0;display:flex;flex-direction:column;transition:transform calc(460ms*var(--t)) var(--eo)}   /* same roll as the Usage KPI: 460ms, changed digits 30ms apart */
 .cr-sl.cr-new{opacity:0}.cr-sl.cr-gone{position:absolute;top:0;opacity:0;transition-duration:calc(160ms*var(--t))}
 .cr-dp{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:66px;padding:2px 0;border-radius:999px;background:var(--ok-bg);color:var(--ok-tx);font-weight:500;font-size:12px;line-height:16px;transition:transform calc(300ms*var(--t)) var(--eo)}
 .cr-dp .i{--s:12px}
@@ -3525,9 +3525,9 @@ function crTotal(val,anim){
   e.querySelectorAll('.cr-gone').forEach(s=>s.remove());
   if(!anim||!old.length){e.replaceChildren(...ch.map(crSlot));return}
   const sc=crSc(),er=e.getBoundingClientRect(),x0=new Map(old.map(s=>[s,s.getBoundingClientRect().left]));
-  const next=[];
+  const next=[];let n=0;
   ch.forEach((c,j)=>{let s=old[old.length-ch.length+j];
-    if(s&&/\d/.test(s.dataset.c)===/\d/.test(c)){if(s.dataset.c!==c){s.dataset.c=c;if(/\d/.test(c))s.lastChild.style.transform=`translateY(${-c*10}%)`}next.push(s)}
+    if(s&&/\d/.test(s.dataset.c)===/\d/.test(c)){if(s.dataset.c!==c){s.dataset.c=c;if(/\d/.test(c)){s.lastChild.style.transitionDelay=(n++*30*S.slow)+'ms';s.lastChild.style.transform=`translateY(${-c*10}%)`}}next.push(s)}
     else{const n=crSlot(c);n.classList.add('cr-new');next.push(n)}});
   const gone=old.filter(s=>!next.includes(s));
   gone.forEach(s=>{s.style.left=(x0.get(s)-er.left)/sc+'px'});
